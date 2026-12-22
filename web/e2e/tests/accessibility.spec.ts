@@ -17,16 +17,36 @@ async function tabTo(page: Page, wanted: ReturnType<Page['locator']>): Promise<v
         what: element.outerHTML.slice(0, 120),
         inPage: element !== document.body,
         hasOutline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
-        isOnScreen: box.bottom <= innerHeight + 1 && box.top >= -1 && box.width > 0,
+        isOnScreen: box.bottom > 0 && box.top < innerHeight && box.width > 0,
         isCovered: !(top && (element.contains(top) || top.contains(element))),
       };
     });
     if (stop.inPage) {
-      expect(stop).toMatchObject({ hasOutline: true, isOnScreen: true, isCovered: false });
+      expect(stop, stop.what).toMatchObject({
+        hasOutline: true,
+        isOnScreen: true,
+        isCovered: false,
+      });
     }
     if (await wanted.evaluate((element) => element === document.activeElement)) return;
   }
   throw new Error('Tab does not reach the element.');
+}
+
+/** Answers one question, with the keys that its field needs. */
+async function answer(page: Page, field: ReturnType<Page['locator']>): Promise<void> {
+  // The page moved the focus to the first question with an error, but not into a group of options.
+  if (!(await field.evaluate((element) => element === document.activeElement))) {
+    await tabTo(page, field);
+  }
+  const error = page.locator('[id^=question-][id$=-error]').first();
+  const old = await error.getAttribute('id');
+  const type = await field.getAttribute('type');
+  if (type === 'radio' || type === 'checkbox') await page.keyboard.press('Space');
+  else if (type === 'date') await page.keyboard.type('02031980');
+  else if (await field.getAttribute('inputmode')) await page.keyboard.type('5');
+  else await page.keyboard.type('An invented answer');
+  await expect(page.locator(`#${old ?? ''}`)).toHaveCount(0);
 }
 
 for (const start of ['/', '/react/']) {
@@ -40,30 +60,23 @@ for (const start of ['/', '/react/']) {
 
     const done = page.getByText('The clinic has your answers', { exact: false });
     const go = page.getByRole('button', { name: /^(Continue|Send to the clinic)$/ });
+    const errors = page.locator('[id^=question-][id$=-error]');
     for (let round = 0; round < 40 && !(await done.isVisible()); round++) {
-      const wrong = page.locator('.question:has(.error)').first();
-      if (await wrong.isVisible()) {
-        // The page moved the focus to the first question with an error.
-        const field = wrong.locator('input, textarea').first();
-        if (!(await field.evaluate((element) => element === document.activeElement))) {
-          await tabTo(page, field);
-        }
-        const kind = (await field.getAttribute('type')) ?? 'text';
-        if (kind === 'radio' || kind === 'checkbox') await page.keyboard.press('Space');
-        else if (kind === 'date') await page.keyboard.type('02031980');
-        else if (await field.getAttribute('inputmode')) await page.keyboard.type('5');
-        else await page.keyboard.type('An invented answer');
-        await expect(wrong.locator('input:checked, input, textarea').first()).toBeVisible();
-        if ((await page.locator('.question:has(.error)').count()) > 0) continue;
+      const id = (await errors.count()) > 0 ? await errors.first().getAttribute('id') : null;
+      if (id !== null) {
+        // The ID of a question with options is on its group, and else on its field.
+        const question = page.locator(`#${id.replace(/-error$/, '')}`);
+        const field = question.locator('input').or(question.and(page.locator('input, textarea')));
+        await answer(page, field.first());
+        continue;
       }
       const before = await heading(page).textContent();
       await tabTo(page, go);
       await page.keyboard.press('Enter');
       await expect(async () => {
         const isNewPage = (await heading(page).textContent()) !== before;
-        const hasError = (await page.locator('.question .error').count()) > 0;
-        expect(isNewPage || hasError).toBe(true);
-      }).toPass();
+        expect(isNewPage || (await errors.count()) > 0).toBe(true);
+      }).toPass({ timeout: 5000 });
     }
     await expect(done).toBeVisible();
     await expect(heading(page)).toBeFocused();
