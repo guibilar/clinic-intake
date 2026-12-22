@@ -1,14 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter, TitleStrategy, withNavigationErrorHandler } from '@angular/router';
 import { routes } from './app.routes';
+import { loadPageAgain } from './core/load-page-again';
 import { PageTitle } from './core/page-title';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
-    provideRouter(routes),
+    provideRouter(routes, withNavigationErrorHandler(loadPageAgain)),
     { provide: TitleStrategy, useExisting: PageTitle },
   ],
 };

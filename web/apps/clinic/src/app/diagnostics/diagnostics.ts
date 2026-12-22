@@ -12,7 +12,9 @@ import { ProblemMessage } from '../core/problem-message';
   template: `
     <h1>Diagnostics</h1>
     <p>Cause an error on the server, then use its ID to find the log and the trace.</p>
-    <button type="button" [disabled]="running()" (click)="causeError()">Cause an error</button>
+    <button type="button" [attr.aria-disabled]="running()" (click)="causeError()">
+      Cause an error
+    </button>
     @if (problem(); as problem) {
       <app-problem-message [problem]="problem" />
     }
@@ -24,6 +26,7 @@ export class Diagnostics {
   protected readonly problem = signal<ApiProblem | null>(null);
 
   protected async causeError(): Promise<void> {
+    if (this.running()) return;
     this.running.set(true);
     this.problem.set(null);
     try {

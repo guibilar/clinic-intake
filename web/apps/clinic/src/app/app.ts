@@ -6,10 +6,12 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   imports: [RouterLink, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <p class="demo-notice">
-      <strong>Demo.</strong> Use invented information only. Do not enter real health data.
-    </p>
-    <header><a routerLink="/">Clinic Intake</a></header>
+    <header>
+      <p class="demo-notice">
+        <strong>Demo.</strong> Use invented information only. Do not enter real health data.
+      </p>
+      <p class="home"><a routerLink="/">Clinic Intake</a></p>
+    </header>
     <main><router-outlet /></main>
   `,
   styles: `
@@ -19,13 +21,13 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       background: var(--notice);
       text-align: center;
     }
-    header,
+    .home,
     main {
       max-width: 44rem;
       margin: 0 auto;
       padding: 1rem;
     }
-    header a {
+    .home a {
       font-weight: 700;
       text-decoration: none;
     }

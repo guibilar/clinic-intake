@@ -12,7 +12,7 @@
     },
     "url": {
       "type": "string",
-      "pattern": "^https://[^\\s|#]+$"
+      "pattern": "^https://[!\"$-{}~]+$"
     },
     "version": {
       "type": "string",
@@ -89,7 +89,7 @@
       "properties": {
         "system": {
           "type": "string",
-          "pattern": "^[^\\s|]+$"
+          "pattern": "^[!-{}~]+$"
         },
         "code": {
           "type": "string",

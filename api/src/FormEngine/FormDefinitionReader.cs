@@ -118,9 +118,10 @@ public static partial class FormDefinitionReader
 
     private static bool IsLinkId(string text) => text.Length <= MaxCodeLength && LinkIdPattern().IsMatch(text);
 
-    private static bool IsText(string text) => text.Length <= MaxTextLength && Value.Trim(text).Length > 0;
+    /// <summary>JSON Schema counts code points, so an emoji is one character here.</summary>
+    private static bool IsText(string text) => text.EnumerateRunes().Count() <= MaxTextLength && Value.Trim(text).Length > 0;
 
-    [GeneratedRegex(@"^https://[^\s|#]+\z")]
+    [GeneratedRegex(@"^https://[!""$-{}~]+\z")]
     private static partial Regex UrlPattern();
 
     [GeneratedRegex(@"^[1-9][0-9]{0,8}\z")]
@@ -132,7 +133,7 @@ public static partial class FormDefinitionReader
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]*\z")]
     private static partial Regex CodePattern();
 
-    [GeneratedRegex(@"^[^\s|]+\z")]
+    [GeneratedRegex(@"^[!-{}~]+\z")]
     private static partial Regex SystemPattern();
 
     [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}\z")]

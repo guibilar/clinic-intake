@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -19,6 +20,8 @@ public static class FormJson
             RespectNullableAnnotations = true,
             Converters =
             {
+                new ListConverterFactory(),
+                new NumberConverter(),
                 new CodeConverter<ItemType>(new()
                 {
                     ["group"] = ItemType.Group,
@@ -49,6 +52,54 @@ public static class FormJson
         [">="] = Operator.GreaterOrEqual,
         ["<="] = Operator.LessOrEqual,
     };
+
+    /// <summary>
+    /// Reads a number as JavaScript does, so that both engines see the same value. Without this, a digit beyond the
+    /// precision of a double counts only here, and 1e-30 becomes 0.
+    /// </summary>
+    private sealed class NumberConverter : JsonConverter<decimal>
+    {
+        public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.Number || !reader.TryGetDouble(out var number))
+            {
+                throw new JsonException();
+            }
+            var isInRange = decimal.TryParse(
+                number.ToString("R", CultureInfo.InvariantCulture),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var value);
+            return isInRange && (value != 0 || number == 0) ? value : throw new JsonException();
+        }
+
+        public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) =>
+            writer.WriteNumberValue(value);
+    }
+
+    /// <summary>The framework accepts null inside a list, also when the element type does not allow it.</summary>
+    private sealed class ListConverterFactory : JsonConverterFactory
+    {
+        public override bool CanConvert(Type typeToConvert) =>
+            typeToConvert.IsGenericType && typeToConvert.GetGenericTypeDefinition() == typeof(IReadOnlyList<>);
+
+        public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
+            (JsonConverter)Activator.CreateInstance(
+                typeof(ListConverter<>).MakeGenericType(typeToConvert.GenericTypeArguments))!;
+    }
+
+    private sealed class ListConverter<T> : JsonConverter<IReadOnlyList<T>>
+    {
+        public override IReadOnlyList<T> Read(
+            ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            var items = JsonSerializer.Deserialize<T[]>(ref reader, options)!;
+            return Array.TrueForAll(items, item => item is not null) ? items : throw new JsonException();
+        }
+
+        public override void Write(Utf8JsonWriter writer, IReadOnlyList<T> value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, value.ToArray(), options);
+    }
 
     /// <summary>Exact codes only. The converter of the framework also accepts another letter case.</summary>
     private sealed class CodeConverter<T>(Dictionary<string, T> values) : JsonConverter<T>

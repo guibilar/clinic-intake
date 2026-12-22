@@ -80,6 +80,15 @@ public sealed class DefinitionTests
     }
 
     [Fact]
+    public void Counts_characters_as_the_schema_does()
+    {
+        var form = Contracts.FormWith(Section([Question("q")]));
+        form["title"] = string.Concat(Enumerable.Repeat("😀", 1000));
+
+        Assert.Empty(FormDefinitionReader.Read(form.Bytes()).Errors);
+    }
+
+    [Fact]
     public void Limits_the_size() =>
         AssertError(DefinitionErrors.TooLarge, null, FormDefinitionReader.Read(new byte[FormDefinitionReader.MaxBytes + 1]));
 

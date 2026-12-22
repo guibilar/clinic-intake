@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using ClinicIntake.Host.Errors;
 using ClinicIntake.Modules.Access;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace ClinicIntake.Host.Tests;
@@ -52,6 +53,30 @@ public sealed class ApiTests(DatabaseFixture database)
                 .Concat(span.Events.SelectMany(item => item.Tags.Select(tag => tag.ToString())))));
         Assert.DoesNotContain(Diagnostics.SecretDetail, body);
         Assert.DoesNotContain(Diagnostics.SecretDetail, telemetry);
+    }
+
+    [Fact]
+    public async Task A_client_that_asks_for_html_gets_the_same_problem_and_one_log_entry()
+    {
+        await using var api = new ApiFactory(database.AppConnectionString);
+        var client = api.CreateClient();
+        client.DefaultRequestHeaders.Add("Accept", "text/html");
+
+        var response = await client.PostAsync("/api/diagnostics/error", content: null, Cancel);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Cancel);
+
+        Assert.Equal("unexpected_error", problem.GetProperty("code").GetString());
+        Assert.Single(api.Logs, entry => entry.Exception is not null || entry.LogLevel == LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task Responses_are_not_stored()
+    {
+        await using var api = new ApiFactory(database.AppConnectionString);
+
+        var response = await api.CreateClient().GetAsync("/api/workspace", Cancel);
+
+        Assert.True(response.Headers.CacheControl?.NoStore);
     }
 
     [Fact]

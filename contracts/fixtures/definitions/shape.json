@@ -1712,6 +1712,66 @@
           }
         ]
       }
+    },
+    {
+      "name": "next-line control character in the url",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/a\u0085b",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "space character in the url",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/a\ufeffb",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
