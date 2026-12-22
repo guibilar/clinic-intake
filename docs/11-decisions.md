@@ -28,6 +28,9 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D22 | Native controls with own styles, without Angular CDK (closes O4) | Radio buttons, check boxes, and date fields are accessible without a library | The look of the date field depends on the browser |
 | D23 | `Sec-Fetch-Site` and `SameSite` instead of anti-forgery tokens | No token to store, send, or renew; all current browsers send the header | A very old browser has only `SameSite` |
 | D24 | One session is one response | A patient needs no account, and a shared device keeps no history | Starting another form ends access to the first |
+| D25 | Staff sessions in the database, and only the password hash of ASP.NET Core Identity | One kind of session for all users, immediate sign-out, and no shared encryption keys between instances | One query for each staff request; no password reset or second factor |
+| D26 | A draft is only a title and items | An author cannot set a wrong version or address | The server has to complete the form |
+| D27 | A bulk publish starts from the active version, not from the draft | Unfinished work never reaches patients | Each version also stores its source |
 
 ## Open decisions
 

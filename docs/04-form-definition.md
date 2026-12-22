@@ -116,6 +116,27 @@ These limits bound evaluation cost and storage. Requests above them are rejected
 
 A flag rule reuses the `enableWhen` condition format. It evaluates its own question's answer after a submission without errors. Flag messages describe the answer, such as "Patient reports a penicillin allergy", and never suggest a diagnosis. The API does not send flag rules to patients.
 
+## Drafts and shared sections
+
+A draft has only a `title` and the `item` list. The server adds the other fields on publish: `url`, `version`, `status`, and the format version. A draft can be incomplete, because only a publication checks its items.
+
+A shared section is a list of questions with a title. A draft uses one exact version of it:
+
+```json
+{
+  "linkId": "medications",
+  "type": "group",
+  "extension": [
+    {
+      "url": "https://example.org/clinic-intake/fhir/shared-section",
+      "valueCanonical": "https://example.org/clinic-intake/sections/medications|1"
+    }
+  ]
+}
+```
+
+The text and the questions come from the section. The reference can also have `enableWhen` and `enableBehavior`, and no other field. A condition in a section can refer only to questions of the same section, and a section cannot contain another one.
+
 ## Validation on publish
 
 Beyond the JSON Schema, publishing checks that:

@@ -19,4 +19,27 @@ public static class ModuleDatabase
                 (CoreEventId.SaveChangesFailed, LogLevel.Debug),
                 // Expected when two tabs save the same response. The caller handles it.
                 (CoreEventId.OptimisticConcurrencyException, LogLevel.Debug)));
+
+    /// <summary>Any number that no other lock in this database uses.</summary>
+    private const long MigrationLockId = 7_301_944_120_552;
+
+    /// <summary>
+    /// Applies the migrations of one module. Two instances can start a release at the same time. The lock of EF Core
+    /// ends after each migration, so without this one both can run the second migration.
+    /// </summary>
+    public static async Task MigrateAloneAsync(this DbContext database, CancellationToken cancellationToken)
+    {
+        // The lock belongs to the connection, and closing the connection releases it.
+        await database.Database.OpenConnectionAsync(cancellationToken);
+        try
+        {
+            await database.Database.ExecuteSqlAsync($"SELECT pg_advisory_lock({MigrationLockId})", cancellationToken);
+            await database.Database.MigrateAsync(cancellationToken);
+            await database.Database.ExecuteSqlAsync($"SELECT pg_advisory_unlock({MigrationLockId})", cancellationToken);
+        }
+        finally
+        {
+            await database.Database.CloseConnectionAsync();
+        }
+    }
 }

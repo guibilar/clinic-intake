@@ -23,6 +23,8 @@ internal static class ApiErrors
     {
         StatusCodes.Status400BadRequest => "malformed_request",
         StatusCodes.Status413PayloadTooLarge => "request_too_large",
+        StatusCodes.Status401Unauthorized => "not_signed_in",
+        StatusCodes.Status403Forbidden => "role_not_allowed",
         StatusCodes.Status404NotFound => "not_found",
         StatusCodes.Status405MethodNotAllowed => "method_not_allowed",
         StatusCodes.Status415UnsupportedMediaType => "unsupported_media_type",

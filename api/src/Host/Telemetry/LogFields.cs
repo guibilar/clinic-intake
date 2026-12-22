@@ -13,6 +13,9 @@ internal static class LogFields
         "formId",
         "formVersion",
         "responseId",
+        "sectionId",
+        "sectionVersion",
+        "staffId",
         "workspaceId",
     };
 

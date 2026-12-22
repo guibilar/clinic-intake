@@ -17,7 +17,7 @@ public static partial class FormDefinitionReader
     private const int MaxTextLength = 1000;
     private const int MaxCodeLength = 64;
     private const int MaxAnswerLength = 10_000;
-    private const int FormatVersion = 1;
+    internal const int FormatVersion = 1;
 
     public static FormDefinitionResult Read(ReadOnlyMemory<byte> json)
     {

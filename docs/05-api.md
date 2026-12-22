@@ -17,6 +17,14 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `POST /api/responses/current/submit` | Validate and submit |
 | `GET /api/lookups/medications?q=` | Search; returns `available: false` when the service cannot answer |
 
+### Staff
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /api/staff/session` | Sign in with an email address and a password |
+| `GET /api/staff/session` | Name and role, or 204 when nobody is signed in |
+| `DELETE /api/staff/session` | Sign out |
+
 ### Admin
 
 | Method and path | Purpose |
@@ -27,7 +35,8 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `POST /api/admin/forms/{id}/versions` | Publish the draft |
 | `GET /api/admin/forms/{id}/versions` | Version history |
 | `PUT /api/admin/forms/{id}/active-version` | Activate a version (rollback) |
-| `/api/admin/sections/...` | The same draft and version operations for shared sections |
+| `/api/admin/sections/...` | The same draft and version operations for shared sections, which have no active version |
+| `GET /api/admin/sections/{id}/dependents` | Active forms with an older version of the section |
 | `POST /api/admin/sections/{id}/publish-dependents` | Publish all affected forms |
 | `GET /api/admin/audit` | Audit log |
 | `GET /api/admin/deliveries` | Delivery status and attempts, without answers |
@@ -54,8 +63,9 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 
 ## Behaviour
 
-- **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`, whatever the client accepts. An error from the proxy (413, 503) has no `traceId`. Validation errors list the `linkId`, never the rejected value.
+- **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`, whatever the client accepts. An error from the proxy (413, 503) has no `traceId`. Validation errors list the `linkId`, and the `formId` in a bulk publish, but never the rejected value.
 - **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412. The tag names the response and its revision, so a tab with an earlier form cannot save into a new one.
+- **Publishing** needs the revision of the draft, so nobody publishes a change that they have not seen. A draft with the content of the active version returns 409 (`no_changes`), which also stops a double click.
 - **Submit is idempotent.** Submitting a submitted response returns its existing result.
 - **Drafts** can be incomplete, and can break a limit, such as a maximum, so that one wrong number does not stop the save of other answers. A wrong type, an unknown option, or an answer to a disabled question is rejected at once.
 - **A list of errors** has at most 100 entries.

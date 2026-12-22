@@ -17,7 +17,12 @@ if (args is ["migrate"])
 {
     var owner = builder.Configuration.RequireConnectionString("Owner");
     await AccessModule.MigrateAsync(owner, CancellationToken.None);
+    if (builder.Configuration["Demo:StaffPassword"] is { Length: > 0 } password)
+    {
+        await AccessModule.SeedStaffAsync(owner, AccessModule.SeededWorkspaceId, password, CancellationToken.None);
+    }
     await FormsModule.MigrateAsync(owner, CancellationToken.None);
+    await FormsModule.SeedAsync(owner, AccessModule.SeededWorkspaceId, CancellationToken.None);
     await IntakeModule.MigrateAsync(owner, CancellationToken.None);
     return;
 }
@@ -28,16 +33,18 @@ builder.Services.ConfigureHttpJsonOptions(options => FormJson.Configure(options.
 builder.Services.AddApiDescription();
 builder.Services.AddApiErrors();
 builder.Services.AddDatabaseHealth(connectionString);
-builder.Services.AddAccessModule(connectionString);
+builder.Services.AddAccessModule(
+    connectionString, secureCookies: builder.Configuration.GetValue("SecureCookies", defaultValue: true));
 builder.Services.AddFormsModule(connectionString);
-builder.Services.AddIntakeModule(
-    connectionString, secureCookie: builder.Configuration.GetValue("Intake:SecureCookie", defaultValue: true));
+builder.Services.AddIntakeModule(connectionString);
 
 var app = builder.Build();
 
 app.UseApiConventions();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealth();
 app.MapAccessModule();

@@ -7,6 +7,7 @@ using static ClinicIntake.Host.Tests.PatientClient;
 
 namespace ClinicIntake.Host.Tests;
 
+[Collection("forms")]
 public sealed class IntakeTests(DatabaseFixture database)
 {
     private const string Dermatology = "Dermatology intake";
@@ -316,7 +317,7 @@ public sealed class IntakeTests(DatabaseFixture database)
     public async Task The_cookie_is_protected_and_the_database_has_only_its_hash()
     {
         await using var api = Api();
-        await using var secure = api.WithWebHostBuilder(builder => builder.UseSetting("Intake:SecureCookie", "true"));
+        await using var secure = api.WithWebHostBuilder(builder => builder.UseSetting("SecureCookies", "true"));
 
         var cookie = (await new PatientClient(secure.CreateClient()).StartAsync(Dermatology))
             .Headers.GetValues("Set-Cookie").Single();
@@ -381,6 +382,7 @@ public sealed class IntakeTests(DatabaseFixture database)
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => database.MigrateAsync()));
 
         Assert.Equal(3L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
+        Assert.Equal(1L, await database.SqlAsync("SELECT count(*) FROM forms.section_version"));
     }
 
     [Fact]
