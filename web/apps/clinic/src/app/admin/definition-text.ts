@@ -38,10 +38,26 @@ function inOrder(value: unknown): unknown {
 export function fromText(text: string): readonly unknown[] | string {
   try {
     const value: unknown = JSON.parse(text);
-    return Array.isArray(value) ? value : 'The questions must be a list: [ … ].';
+    if (!Array.isArray(value)) return 'The questions must be a list: [ … ].';
+    // The parser keeps only the last one, and the author does not notice what is lost.
+    return countFields(value) < countNames(text)
+      ? 'A field appears twice in the same place. Remove one of them.'
+      : value;
   } catch (error) {
     return `This is not correct JSON. ${error instanceof Error ? error.message : ''}`;
   }
+}
+
+function countFields(value: unknown): number {
+  if (typeof value !== 'object' || value === null) return 0;
+  const children: unknown[] = Object.values(value);
+  const own = Array.isArray(value) ? 0 : children.length;
+  return children.reduce<number>((sum, child) => sum + countFields(child), own);
+}
+
+/** In correct JSON, only the name of a field has a colon after it. */
+function countNames(text: string): number {
+  return [...text.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/g)].filter(([, colon]) => colon).length;
 }
 
 const PROBLEMS: Partial<Record<string, string>> = {

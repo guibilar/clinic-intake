@@ -119,7 +119,7 @@ Rollback only moves `active_version_id`. No version is edited or deleted.
 
 Publishing a shared section does not silently change any form. The admin sees the affected forms and can publish new versions for all of them in one transaction. If one form is invalid, none is published. Each new version starts from the active version, not from the draft, so unfinished work stays unpublished. The draft gets the new section too.
 
-The seeded forms come with the system. After an admin publishes a version of one, a later release no longer changes it.
+The seeded forms come with the system. After an admin publishes a version of one, a later release no longer changes it. A release also keeps an older version active when an admin chose it.
 
 ### Fill and submit
 

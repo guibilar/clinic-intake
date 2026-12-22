@@ -105,7 +105,8 @@ internal sealed class PublishingEndpoints(
         }
         var active = await database.Versions.AsNoTracking()
             .SingleOrDefaultAsync(version => version.Id == form.ActiveVersionId, cancellationToken);
-        if (active is not null && IsSameContent(definition, active))
+        if (active is not null && IsSameContent(definition, active)
+            && await HasSameSectionsAsync(active, composed.Sections, cancellationToken))
         {
             // Also the second click of a double click.
             return Problems.Of(StatusCodes.Status409Conflict, "no_changes");
@@ -321,6 +322,18 @@ internal sealed class PublishingEndpoints(
         {
             Version = version.Number.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }).AsSpan().SequenceEqual(version.ContentHash);
+
+    /// <summary>
+    /// A shared section can replace equal questions that an admin typed before. Patients see no difference, but from then
+    /// on the form follows the section.
+    /// </summary>
+    private async Task<bool> HasSameSectionsAsync(
+        FormVersion version, IReadOnlyList<SectionVersion> sections, CancellationToken cancellationToken)
+    {
+        var before = await database.FormVersionSections.Where(link => link.FormVersionId == version.Id)
+            .Select(link => link.SectionVersionId).ToListAsync(cancellationToken);
+        return before.ToHashSet().SetEquals(sections.Select(section => section.Id));
+    }
 
     private static string TitleOf(FormVersion version) =>
         FormDefinitionReader.Read(Encoding.UTF8.GetBytes(version.Definition)).Definition?.Title

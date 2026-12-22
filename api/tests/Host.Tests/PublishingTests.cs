@@ -372,6 +372,50 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Equal("Medicine", (string?)(await admin.DraftAsync(section)).Content["title"]);
     }
 
+    [Fact]
+    public async Task A_shared_section_can_replace_equal_questions_and_the_form_then_follows_it()
+    {
+        await using var api = await ApiAsync();
+        var admin = await StaffClient.SignedInAsync(api);
+        await CreateAsync(admin, "sections", "eyes", "Eyes");
+        var section = await admin.FindAsync("sections", "eyes");
+        await admin.ChangeAndPublishAsync(section, draft => draft["item"] = new JsonArray(Question("glasses")));
+        await CreateAsync(admin, "forms", "eye-test", "Eye test");
+        var form = await admin.FindAsync("forms", "eye-test");
+        var typed = Section("eyes", Question("glasses"));
+        typed[0]!["text"] = "Eyes";
+        await admin.ChangeAndPublishAsync(form, draft => draft["item"] = typed);
+
+        var linked = await admin.ChangeAndPublishAsync(form, draft => draft["item"] = JsonNode.Parse("""
+            [{"linkId":"eyes","type":"group","extension":[{
+              "url":"https://example.org/clinic-intake/fhir/shared-section",
+              "valueCanonical":"https://example.org/clinic-intake/sections/eyes|1"}]}]
+            """));
+        await admin.ChangeAndPublishAsync(section, draft => draft["title"] = "Your eyes");
+
+        Assert.Equal(HttpStatusCode.Created, linked.StatusCode);
+        Assert.Single((await admin.ReadAsync($"{section}/dependents")).AsArray());
+        var (_, revision) = await admin.DraftAsync(form);
+        Assert.Equal("no_changes", await CodeAsync(await admin.PublishAsync(form, revision)));
+    }
+
+    /// <summary>An admin can take a version back because it has a problem. The next release must respect that.</summary>
+    [Fact]
+    public async Task A_release_does_not_replace_a_version_that_an_admin_made_active()
+    {
+        var workspace = await database.CreateWorkspaceAsync();
+        await using var api = new ApiFactory(database.AppConnectionString, workspaceId: workspace);
+        var admin = await StaffClient.SignedInAsync(api);
+        var path = await admin.FindAsync("forms", "cardiology");
+        await admin.ActivateAsync(path, 1);
+        await RemoveCardiologyVersion3Async(workspace);
+
+        await database.SeedFormsAsync(workspace);
+
+        var versions = (await admin.ReadAsync($"{path}/versions")).AsArray();
+        Assert.Equal([false, false, true], versions.Select(version => (bool)version!["active"]!));
+    }
+
     /// <summary>A draft that nobody edited must not take the new rules of a release back at its next publication.</summary>
     [Theory]
     [InlineData(false, true)]
@@ -382,17 +426,13 @@ public sealed class PublishingTests(DatabaseFixture database)
         await using var api = new ApiFactory(database.AppConnectionString, workspaceId: workspace);
         var admin = await StaffClient.SignedInAsync(api);
         var path = await admin.FindAsync("forms", "cardiology");
-        // Back to the release before version 3.
         await database.SqlAsync($"""
             UPDATE forms.form f SET active_version_id = v.id FROM forms.form_version v
                 WHERE f.workspace_id = '{workspace}' AND f.slug = 'cardiology' AND v.form_id = f.id AND v.number = 2;
             UPDATE forms.form_draft d SET item = v.source_item FROM forms.form f, forms.form_version v
                 WHERE d.form_id = f.id AND f.active_version_id = v.id AND f.workspace_id = '{workspace}';
-            DELETE FROM forms.form_version_section l USING forms.form_version v, forms.form f
-                WHERE l.form_version_id = v.id AND v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
-            DELETE FROM forms.form_version v USING forms.form f
-                WHERE v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
             """);
+        await RemoveCardiologyVersion3Async(workspace);
         var (draft, revision) = await admin.DraftAsync(path);
         Assert.DoesNotContain("not-in-future", draft.ToJsonString(), StringComparison.Ordinal);
         if (isEdited)
@@ -426,6 +466,14 @@ public sealed class PublishingTests(DatabaseFixture database)
             Assert.Equal(Npgsql.PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
         }
     }
+
+    /// <summary>Back to the release before version 3.</summary>
+    private Task<object?> RemoveCardiologyVersion3Async(Guid workspace) => database.SqlAsync($"""
+            DELETE FROM forms.form_version_section l USING forms.form_version v, forms.form f
+                WHERE l.form_version_id = v.id AND v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
+            DELETE FROM forms.form_version v USING forms.form f
+                WHERE v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
+            """);
 
     private async Task<ApiFactory> ApiAsync() =>
         new(database.AppConnectionString, workspaceId: await database.CreateWorkspaceAsync());

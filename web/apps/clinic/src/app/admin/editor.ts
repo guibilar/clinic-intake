@@ -18,6 +18,7 @@ import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
 import { AdminApi, Kind, problemOf } from './admin-api';
 import { fromText, problemText, toText } from './definition-text';
+import { FocusOnShow } from './focus-on-show';
 import { StaffSession } from './staff-session';
 
 interface Version {
@@ -36,7 +37,7 @@ interface Listed extends DefinitionError {
 /** Edits the draft of one form or shared section as JSON, publishes it, and moves between its versions. */
 @Component({
   selector: 'app-editor',
-  imports: [DatePipe, ProblemMessage, RouterLink],
+  imports: [DatePipe, FocusOnShow, ProblemMessage, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   templateUrl: './editor.html',
@@ -65,11 +66,30 @@ export class Editor {
       }
     },
   });
-  protected readonly versions = signal<readonly Version[]>([]);
-  protected readonly dependents = signal<readonly DependentForm[]>([]);
+  private readonly history = resource({
+    params: () => ({ kind: this.kind(), id: this.id() }),
+    loader: async ({ params: { kind, id } }) => {
+      try {
+        const [versions, dependents] = await Promise.all([
+          this.api.versions(kind, id),
+          kind === 'forms' ? [] : this.api.dependents(id),
+        ]);
+        return { versions, dependents };
+      } catch (error) {
+        this.fail(error);
+        throw error;
+      }
+    },
+  });
+  protected readonly versions = computed<readonly Version[]>(() =>
+    this.history.hasValue() ? this.history.value().versions : [],
+  );
+  protected readonly dependents = computed<readonly DependentForm[]>(() =>
+    this.history.hasValue() ? this.history.value().dependents : [],
+  );
 
   /** What the page shows. The next save names the revision. */
-  private readonly saved = linkedSignal(() =>
+  protected readonly saved = linkedSignal(() =>
     this.draft.hasValue() ? this.draft.value() : { title: '', text: '', revision: '' },
   );
   protected readonly title = linkedSignal(() => this.saved().title);
@@ -87,12 +107,20 @@ export class Editor {
   protected readonly problemText = problemText;
 
   constructor() {
-    // The first load, and again when the session ended before it was complete.
+    // The session can end before a page is complete, so a new sign-in loads the rest.
     effect(() => {
       if (!this.session.isAdmin()) return;
       untracked(() => {
         if (this.draft.status() === 'error') this.draft.reload();
-        void this.run(() => this.loadVersions());
+        if (this.history.status() === 'error') this.history.reload();
+      });
+    });
+    // A link can open another form in the same editor.
+    effect(() => {
+      this.id();
+      untracked(() => {
+        this.clear();
+        this.outdated.set(false);
       });
     });
   }
@@ -123,7 +151,7 @@ export class Editor {
   }
 
   protected publish(): Promise<void> {
-    return this.run(async () => {
+    return this.runAndReload(async () => {
       if (!(await this.saveDraft())) return;
       const { number } = await this.api.publish(this.kind(), this.id(), this.saved().revision);
       this.result.set(
@@ -131,27 +159,27 @@ export class Editor {
           ? `Version ${String(number)} is active. New patients get it now.`
           : `Version ${String(number)} is published. No form uses it yet.`,
       );
-      await this.loadVersions();
     });
   }
 
   protected activate(version: Version): Promise<void> {
-    return this.run(async () => {
+    return this.runAndReload(async () => {
       if (!version.id) return;
       await this.api.activate(this.id(), version.id);
       this.result.set(`Version ${String(version.number)} is active. New patients get it now.`);
-      await this.loadVersions();
     });
   }
 
   protected publishDependents(): Promise<void> {
-    return this.run(async () => {
+    return this.runAndReload(async () => {
       const latest = this.versions()[0]?.number ?? 0;
       const forms = await this.api.publishDependents(this.id(), latest);
+      const names = forms.map(({ slug }) => slug).join(', ');
       this.result.set(
-        `New patients get version ${String(latest)} of this section in: ${forms.map(({ slug }) => slug).join(', ')}.`,
+        names
+          ? `New patients get version ${String(latest)} of this section in: ${names}.`
+          : 'Another admin updated these forms already.',
       );
-      await this.loadVersions();
     });
   }
 
@@ -159,7 +187,8 @@ export class Editor {
   protected loadAgain(): void {
     this.outdated.set(false);
     this.draft.reload();
-    void this.run(() => this.loadVersions());
+    this.clear();
+    this.history.reload();
   }
 
   /** False when the text is not correct JSON. */
@@ -185,23 +214,29 @@ export class Editor {
     return true;
   }
 
-  private async loadVersions(): Promise<void> {
-    const [versions, dependents] = await Promise.all([
-      this.api.versions(this.kind(), this.id()),
-      this.isForm() ? [] : this.api.dependents(this.id()),
-    ]);
-    this.versions.set(versions);
-    this.dependents.set(dependents);
+  /** Afterwards, also when an answer was lost, the page shows what the API has now. */
+  private runAndReload(action: () => Promise<void>): Promise<void> {
+    return this.run(async () => {
+      try {
+        await action();
+      } finally {
+        this.history.reload();
+      }
+    });
+  }
+
+  private clear(): void {
+    this.result.set('');
+    this.refusal.set('');
+    this.errors.set([]);
+    this.problem.set(null);
   }
 
   /** One action at a time, with one place for its result. */
   private async run(action: () => Promise<void>): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    this.result.set('');
-    this.refusal.set('');
-    this.errors.set([]);
-    this.problem.set(null);
+    this.clear();
     try {
       await action();
     } catch (error) {
@@ -214,7 +249,9 @@ export class Editor {
   private fail(error: unknown): void {
     if (this.session.hasEnded(error)) return;
     const { status, code, errors } = problemOf(error);
-    if (status === 412) {
+    if (status === 404) {
+      this.refusal.set('This page does not exist. Choose a form or section from the list.');
+    } else if (status === 412) {
       this.outdated.set(true);
     } else if (code === 'definition_rejected') {
       const slugs = new Map(this.dependents().map((form) => [form.id, form.slug]));

@@ -110,6 +110,9 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
         var published = await database.Versions.Where(version => version.FormId == form.Id)
             .ToDictionaryAsync(version => version.Number, cancellationToken);
         var isSeeded = published.Values.All(version => version.PublishedBy is null);
+        // An admin can make an older version active, and a release must not take that back.
+        var followsSeeds = form.ActiveVersionId is null
+            || published.Values.MaxBy(version => version.Number)?.Id == form.ActiveVersionId;
         (string Title, string Item)? latest = null;
         (string Title, string Item)? previous = null;
         foreach (var seed in seeds)
@@ -143,7 +146,7 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
                 };
                 database.Versions.Add(version);
                 await database.SaveChangesAsync(cancellationToken);
-                form.ActiveVersionId = version.Id;
+                form.ActiveVersionId = followsSeeds ? version.Id : form.ActiveVersionId;
             }
             else
             {

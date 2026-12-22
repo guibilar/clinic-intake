@@ -61,7 +61,7 @@ export class AdminApi {
   draft(kind: Kind, id: string): Promise<RevisedDraft> {
     return firstValueFrom(
       this.http
-        .get<DraftContent>(`/api/admin/${kind}/${id}/draft`, { observe: 'response', timeout })
+        .get<DraftContent>(`${pathOf(kind, id)}/draft`, { observe: 'response', timeout })
         .pipe(
           map((reply) => ({
             content: reply.body as DraftContent,
@@ -75,7 +75,7 @@ export class AdminApi {
   save(kind: Kind, id: string, content: DraftContent, revision: string): Promise<string> {
     return firstValueFrom(
       this.http
-        .put(`/api/admin/${kind}/${id}/draft`, content, {
+        .put(`${pathOf(kind, id)}/draft`, content, {
           headers: ifMatch(revision),
           observe: 'response',
           timeout,
@@ -89,14 +89,14 @@ export class AdminApi {
       this.http
         .post<{
           errors: readonly DefinitionError[];
-        }>(`/api/admin/${kind}/${id}/draft/validate`, null, { timeout })
+        }>(`${pathOf(kind, id)}/draft/validate`, null, { timeout })
         .pipe(map(({ errors }) => errors)),
     );
   }
 
   publish(kind: Kind, id: string, revision: string): Promise<PublishedVersion> {
     return firstValueFrom(
-      this.http.post<PublishedVersion>(`/api/admin/${kind}/${id}/versions`, null, {
+      this.http.post<PublishedVersion>(`${pathOf(kind, id)}/versions`, null, {
         headers: ifMatch(revision),
         timeout,
       }),
@@ -107,19 +107,19 @@ export class AdminApi {
   versions(kind: Kind, id: string): Promise<readonly (FormVersion | SectionVersion)[]> {
     const versions: Observable<readonly (FormVersion | SectionVersion)[]> = this.http.get<
       readonly (FormVersion | SectionVersion)[]
-    >(`/api/admin/${kind}/${id}/versions`, { timeout });
+    >(`${pathOf(kind, id)}/versions`, { timeout });
     return firstValueFrom(versions);
   }
 
   async activate(formId: string, versionId: string): Promise<void> {
     await firstValueFrom(
-      this.http.put(`/api/admin/forms/${formId}/active-version`, { versionId }, { timeout }),
+      this.http.put(`${pathOf('forms', formId)}/active-version`, { versionId }, { timeout }),
     );
   }
 
   dependents(sectionId: string): Promise<readonly DependentForm[]> {
     return firstValueFrom(
-      this.http.get<readonly DependentForm[]>(`/api/admin/sections/${sectionId}/dependents`, {
+      this.http.get<readonly DependentForm[]>(`${pathOf('sections', sectionId)}/dependents`, {
         timeout,
       }),
     );
@@ -128,7 +128,7 @@ export class AdminApi {
   publishDependents(sectionId: string, sectionVersion: number): Promise<readonly DependentForm[]> {
     return firstValueFrom(
       this.http.post<readonly DependentForm[]>(
-        `/api/admin/sections/${sectionId}/publish-dependents`,
+        `${pathOf('sections', sectionId)}/publish-dependents`,
         { sectionVersion },
         { timeout },
       ),
@@ -149,6 +149,11 @@ export function problemOf(error: unknown): {
     code: typeof body?.code === 'string' ? body.code : '',
     errors: Array.isArray(body?.errors) ? (body.errors as DefinitionError[]) : [],
   };
+}
+
+/** The ID comes from the address of the page, so it can contain anything. */
+function pathOf(kind: Kind, id: string): string {
+  return `/api/admin/${kind}/${encodeURIComponent(id)}`;
 }
 
 function ifMatch(revision: string): HttpHeaders {

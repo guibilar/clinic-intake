@@ -94,7 +94,7 @@ describe('Editor', () => {
   it('sends nothing when the text is not correct JSON', async () => {
     await load();
     type('#items', '[');
-    await click('Publish');
+    await click('Save draft');
     expect(field('[role=alert]').textContent).toContain('not correct JSON');
   });
 
@@ -105,6 +105,21 @@ describe('Editor', () => {
       errors: [{ code: 'item.empty_section', linkId: 'eyes' }],
     });
     expect(field('[role=alert]').textContent).toMatch(/eyes\s*:\s*This section has no items/);
+  });
+
+  it('shows only the content of the form that a link opened in the same editor', async () => {
+    await load();
+    await click('Check');
+    await answer(api.expectOne(`${PATH}/draft/validate`), { errors: [] });
+    expect(field('ul').textContent).toContain('Version 1');
+    page.componentRef.setInput('id', 'f2');
+    await settle();
+    expect(element().textContent).not.toContain('Version 1');
+    expect(element().textContent).not.toContain('no problems');
+    const other = PATH.replace('f1', 'f2');
+    await answer(api.expectOne(`${other}/versions`), []);
+    await answer(api.expectOne(`${other}/draft`), { title: 'Ears', item: [] }, '"7"');
+    expect(field('h1').textContent).toBe('Ears');
   });
 
   it('loads after a new sign-in when the session had ended', async () => {

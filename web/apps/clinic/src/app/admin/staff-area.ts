@@ -3,12 +3,13 @@ import { Router, RouterOutlet } from '@angular/router';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
 import { problemOf } from './admin-api';
+import { FocusOnShow } from './focus-on-show';
 import { StaffSession } from './staff-session';
 
 /** The frame of all staff pages. It shows the sign-in form instead of a page until an admin is signed in. */
 @Component({
   selector: 'app-staff-area',
-  imports: [ProblemMessage, RouterOutlet],
+  imports: [FocusOnShow, ProblemMessage, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let staff = session.staff();
@@ -18,7 +19,7 @@ import { StaffSession } from './staff-session';
         <button type="button" class="secondary" (click)="signOut()">Sign out</button>
       </p>
       @if (!session.isAdmin()) {
-        <h1>You have no access to this page</h1>
+        <h1 appFocusOnShow>You have no access to this page</h1>
         <p>Only an admin can edit forms.</p>
       }
     } @else if (staff === null) {
@@ -28,7 +29,7 @@ import { StaffSession } from './staff-session';
         </p>
         <h2>Sign in</h2>
       } @else {
-        <h1>Sign in</h1>
+        <h1 appFocusOnShow>Sign in</h1>
       }
       <form (submit)="$event.preventDefault(); signIn(email.value, password)">
         <label for="email">Email address</label>

@@ -1,6 +1,6 @@
 <p><a routerLink="/admin">Forms and sections</a></p>
 @if (draft.hasValue()) {
-<h1>{{ draft.value().title }}</h1>
+<h1 appFocusOnShow>{{ saved().title }}</h1>
 <form (submit)="$event.preventDefault()">
   <label for="title">Title</label>
   <input #name id="title" autocomplete="off" [value]="title()" (input)="title.set(name.value)" />
@@ -22,6 +22,8 @@
     <button type="button" [attr.aria-disabled]="busy()" (click)="publish()">Publish</button>
   </div>
 </form>
+} @else if (draft.error()) {
+<h1 appFocusOnShow>This page did not open</h1>
 }
 
 <!-- Always present, because screen readers announce only a change in an element that they know. -->

@@ -102,9 +102,23 @@ test('a new version of a shared section reaches its forms in one action', async 
   await expect(page.getByText('Forms with an older version')).toHaveCount(0);
   await publish(page, [question('lenses', 'Do you wear soft lenses?')]);
   await expect(page.getByText('uses version 1')).toBeVisible();
+  // The form opens in the same editor, which must not keep anything of the section.
+  await page.getByRole('link', { name: `lens-test-${run}` }).click();
+  const heading = page.getByRole('heading', { level: 1, name: `Lens test ${run}` });
+  await expect(heading).toBeFocused();
+  await expect(page.getByText('uses version 1')).toHaveCount(0);
+  await expect(page.getByText('Active', { exact: true })).toBeVisible();
+  await page.goBack();
   await page.getByRole('button', { name: 'Update all of these forms' }).click();
   await expect(page.getByRole('status')).toContainText(`in: lens-test-${run}.`);
   await expect(page.getByText('uses version 1')).toHaveCount(0);
+});
+
+test('an address of a form that does not exist says so', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/admin/forms/00000000-0000-0000-0000-000000000000');
+  await expect(page.getByText('This page does not exist.')).toBeVisible();
+  await checkAxe(page);
 });
 
 test('an editor keeps its text when another admin or the end of the session stops a save', async ({
@@ -150,4 +164,10 @@ test('a clinician cannot open the editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'You have no access' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Forms and sections' })).toHaveCount(0);
+
+  // An address of an editor has no editor for a clinician, and leaving it must still work.
+  await page.goto('/admin/forms/00000000-0000-0000-0000-000000000000');
+  await expect(page.getByRole('heading', { name: 'You have no access' })).toBeFocused();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeFocused();
 });

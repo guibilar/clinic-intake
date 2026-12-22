@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
 import { AdminApi, Kind, problemOf } from './admin-api';
+import { FocusOnShow } from './focus-on-show';
 import { StaffSession } from './staff-session';
 
 const REFUSALS: Partial<Record<string, string>> = {
@@ -14,10 +15,10 @@ const REFUSALS: Partial<Record<string, string>> = {
 /** All forms and shared sections of the clinic. */
 @Component({
   selector: 'app-overview',
-  imports: [ProblemMessage, RouterLink],
+  imports: [FocusOnShow, ProblemMessage, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Forms and sections</h1>
+    <h1 appFocusOnShow>Forms and sections</h1>
     @if (all.hasValue()) {
       <h2 id="forms">Forms</h2>
       <ul aria-labelledby="forms">
@@ -85,6 +86,7 @@ export class Overview {
 
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly refusal = signal('');
+  private creating = false;
   protected readonly all = resource({
     // Again after a sign-in, because the session can end while this page is open.
     params: () => (this.session.isAdmin() ? {} : undefined),
@@ -101,6 +103,8 @@ export class Overview {
   });
 
   protected async create(kind: Kind, slug: string, title: string): Promise<void> {
+    if (this.creating) return;
+    this.creating = true;
     this.refusal.set('');
     this.problem.set(null);
     try {
@@ -110,6 +114,8 @@ export class Overview {
       const refusal = REFUSALS[problemOf(error).code];
       if (refusal) this.refusal.set(refusal);
       else this.fail(error);
+    } finally {
+      this.creating = false;
     }
   }
 
