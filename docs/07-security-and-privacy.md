@@ -45,7 +45,7 @@ Endpoints deny access by default. An admin cannot read answers, because form edi
 - Secrets from environment configuration, never from the repository
 - Separate database roles for migrations, the application, and cleanup
 - Containers without root access
-- Dependency, secret, and container scans in CI
+- Dependency and secret scans in CI, and container scans from phase 9, when images are published
 
 ## What we do not claim
 

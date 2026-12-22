@@ -1,0 +1,65 @@
+# The full system on one machine: docker compose up --build --wait
+# The passwords are for local use only. All ports listen on this machine only.
+name: clinic-intake
+
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: clinic
+      POSTGRES_USER: clinic_owner
+      POSTGRES_PASSWORD: local-owner
+      APP_PASSWORD: local-app
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - database:/var/lib/postgresql
+      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP, because the temporary server of the first start listens on a socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "clinic_owner", "-d", "clinic"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: ./api
+    image: clinic-intake-api
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__Owner: Host=database;Database=clinic;Username=clinic_owner;Password=local-owner;GSS Encryption Mode=Disable
+    depends_on:
+      database: { condition: service_healthy }
+
+  api:
+    image: clinic-intake-api
+    pull_policy: never
+    environment:
+      ASPNETCORE_ENVIRONMENT: Local
+      ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;GSS Encryption Mode=Disable
+      Diagnostics__Enabled: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: clinic-intake-web
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [api]
+    healthcheck:
+      # Through the proxy to the database: healthy means that the first page works.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/workspace"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # OpenTelemetry Collector, Prometheus, Loki, Tempo, and Grafana in one development image.
+  telemetry:
+    image: grafana/otel-lgtm:0.44.0
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  database:

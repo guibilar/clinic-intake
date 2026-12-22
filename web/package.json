@@ -1,0 +1,28 @@
+{
+  "name": "clinic-intake-web",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=22.22"
+  },
+  "scripts": {
+    "start": "npm start -w clinic",
+    "build": "npm run build -w clinic",
+    "test": "npm test -w clinic",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "npm test -w e2e"
+  },
+  "devDependencies": {
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.75.0"
+  }
+}

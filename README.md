@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: planning.** This repository contains documentation only. No application code exists yet.
+> **Status: phase 1 of 9.** The system runs from the page to the database, with logs, traces, and CI. Patient forms arrive in phase 3. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -13,6 +13,43 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 - **One set of rules, two runtimes:** the C# and TypeScript rule engines pass the same test fixtures.
 - **Failure isolation:** the intake keeps working when an external service is slow or down.
 - **A real standard:** definitions and answers use a documented subset of HL7 FHIR R4.
+
+## Run it
+
+You need Docker with Compose. From the repository root:
+
+```bash
+docker compose up --build --wait
+```
+
+| Address | What it is |
+| --- | --- |
+| <http://localhost:8080> | The application |
+| <http://localhost:8080/diagnostics> | Causes an error on purpose and shows its ID |
+| <http://localhost:3000> | Grafana, with logs, traces, and metrics |
+
+To follow an error ID in Grafana, open **Explore**, choose **Tempo**, and enter the ID. For its logs, choose **Loki** and run `{service_name="clinic-intake-api"} | trace_id="<ID>"`.
+
+`docker compose down` stops the system. Add `--volumes` to delete the database too.
+
+## Develop
+
+You need the .NET 10 SDK and Node.js 24. Start only the database, then run each part with live reload:
+
+```bash
+docker compose up --wait migrate database
+dotnet run --project api/src/Host     # http://localhost:5080
+cd web && npm ci && npm start         # http://localhost:4200
+```
+
+| Check | Command |
+| --- | --- |
+| API tests (needs Docker) | `cd api && dotnet test` |
+| Web tests and lint | `cd web && npm test && npm run lint` |
+| End to end, against the running system | `cd web && npm run e2e` |
+| Documentation | `python3 scripts/check-docs.py` |
+
+To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/Access -o Persistence/Migrations`.
 
 ## Documentation
 
@@ -30,3 +67,7 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 | [Roadmap](docs/10-roadmap.md) | In which order do we build, and when is a phase done? |
 | [Decisions](docs/11-decisions.md) | What did we choose, why, and what is still open? |
 | [Integrations](docs/12-integrations.md) | How do we call external services without stopping the flow? |
+
+## Licence
+
+[MIT](LICENSE)

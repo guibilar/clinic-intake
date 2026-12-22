@@ -1,0 +1,13 @@
+FROM node:24-alpine AS build
+WORKDIR /src
+COPY package.json package-lock.json ./
+COPY apps/clinic/package.json apps/clinic/
+COPY e2e/package.json e2e/
+RUN npm ci --no-audit --no-fund
+COPY apps/ apps/
+RUN npm run build
+
+# Runs as a user that is not root.
+FROM nginxinc/nginx-unprivileged:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /src/apps/clinic/dist/clinic/browser /usr/share/nginx/html
