@@ -1,4 +1,4 @@
-import { DOCUMENT, ErrorHandler, inject, Injectable } from '@angular/core';
+import { DestroyRef, DOCUMENT, ErrorHandler, inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { ClientError, ClientReport, ClientVital } from '@clinic-intake/api-client';
 
@@ -21,11 +21,19 @@ export class ClientReports {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    this.document.addEventListener('visibilitychange', () => {
+    const page = this.document.defaultView;
+    const onHidden = () => {
       if (this.document.visibilityState === 'hidden') this.send();
-    });
-    this.document.defaultView?.addEventListener('online', () => {
+    };
+    const onOnline = () => {
       this.send();
+    };
+    this.document.addEventListener('visibilitychange', onHidden);
+    page?.addEventListener('online', onOnline);
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      this.document.removeEventListener('visibilitychange', onHidden);
+      page?.removeEventListener('online', onOnline);
     });
   }
 
