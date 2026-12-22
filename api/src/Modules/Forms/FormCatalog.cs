@@ -7,6 +7,7 @@ using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Forms.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 
 namespace ClinicIntake.Modules.Forms;
 
@@ -86,14 +87,19 @@ internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace wor
 }
 
 /// <summary>Published versions never change, so an entry is never old. The limit bounds the memory.</summary>
-internal sealed class FormVersionCache : IDisposable
+internal sealed class FormVersionCache(IConfiguration configuration) : IDisposable
 {
-    private const int MaxEntries = 100;
+    /// <summary>0 turns the cache off, for a load test.</summary>
+    private const string LimitSetting = "Forms:CachedVersions";
+    private const int DefaultLimit = 100;
 
     private static readonly Meter Meter = new("ClinicIntake.Forms");
     private static readonly Counter<long> Requests = Meter.CreateCounter<long>("definitions.cache.requests");
 
-    private readonly MemoryCache _entries = new(new MemoryCacheOptions { SizeLimit = MaxEntries });
+    private readonly MemoryCache _entries = new(new MemoryCacheOptions
+    {
+        SizeLimit = configuration.GetValue(LimitSetting, DefaultLimit),
+    });
 
     public PublishedForm? Find(Guid workspaceId, Guid versionId)
     {

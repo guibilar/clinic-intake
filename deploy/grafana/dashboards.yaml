@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Clinic Intake
+    folder: Clinic Intake
+    type: file
+    options:
+      path: /etc/clinic-intake/dashboards

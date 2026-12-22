@@ -40,6 +40,7 @@ internal static partial class ClientReports
         "/", "/intake/:step", "/admin", "/admin/forms/:id", "/admin/sections/:id", "/admin/integrations", "/admin/audit",
         "/clinic", "/clinic/responses/:id", "/diagnostics",
     };
+    private const string OtherRoute = "other";
     private static readonly HashSet<string> Codes = new(StringComparer.Ordinal)
     {
         "uncaught", "save_failed", "unknown_type",
@@ -66,13 +67,31 @@ internal static partial class ClientReports
             QueueLimit = 0,
         })));
 
-    public static void MapClientReports(this IEndpointRouteBuilder endpoints) => endpoints
-        .MapPost("/api/client-errors", Receive)
-        .WithName("reportClientErrors")
-        .AllowAnonymous()
-        .WithMetadata(new RequestSizeLimitAttribute(MaxBytes))
-        .ProducesProblem(StatusCodes.Status400BadRequest)
-        .ProducesProblem(StatusCodes.Status429TooManyRequests);
+    public static void MapClientReports(this WebApplication app)
+    {
+        app.Lifetime.ApplicationStarted.Register(StartAtZero);
+        app.MapPost("/api/client-errors", Receive)
+            .WithName("reportClientErrors")
+            .AllowAnonymous()
+            .WithMetadata(new RequestSizeLimitAttribute(MaxBytes))
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+    }
+
+    /// <summary>
+    /// Every series starts at zero. A counter that appears with the value 1 shows no increase, and the alert for the
+    /// first unknown type would miss it.
+    /// </summary>
+    private static void StartAtZero()
+    {
+        foreach (var code in Codes)
+        {
+            foreach (var route in Routes.Append(OtherRoute))
+            {
+                Errors.Add(0, new("code", code), new("route", route));
+            }
+        }
+    }
 
     private static Results<NoContent, ProblemHttpResult> Receive(
         ClientReport report, ClientReportLimit limit, HttpContext context, ILogger<ClientReport> logger)
@@ -87,7 +106,7 @@ internal static partial class ClientReports
         {
             return Problems.Of(StatusCodes.Status400BadRequest, "malformed_request");
         }
-        var route = Routes.Contains(report.Route) ? report.Route : "other";
+        var route = Routes.Contains(report.Route) ? report.Route : OtherRoute;
         foreach (var error in report.Errors)
         {
             Errors.Add(1, new("code", error.Code), new("route", route));
