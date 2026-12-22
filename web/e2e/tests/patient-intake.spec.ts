@@ -105,6 +105,18 @@ test('a patient leaves the Dermatology form, returns, and completes it', async (
   await expect(page.getByRole('heading', { name: 'Thank you.' })).toBeVisible();
 });
 
+test('a birth date cannot be in the future', async ({ page }) => {
+  await start(page, 'Dermatology intake');
+  const date = page.getByLabel(/date of birth/i);
+  await date.fill('2999-01-01');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Enter a date that is not in the future.')).toBeVisible();
+  await expect(date).toBeFocused();
+  await date.fill('1988-11-30');
+  await next(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'About you' })).toHaveCount(0);
+});
+
 test('answers survive a lost connection', async ({ page, context }) => {
   await start(page, 'Dermatology intake');
   await context.setOffline(true);

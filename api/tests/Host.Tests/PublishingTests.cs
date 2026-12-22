@@ -21,14 +21,14 @@ public sealed class PublishingTests(DatabaseFixture database)
 
         var published = await admin.ChangeAndPublishAsync(path, AddQuestion("latex-allergy"));
         Assert.Equal(HttpStatusCode.Created, published.StatusCode);
-        Assert.Equal(3, (int)(await JsonAsync(published))["number"]!);
+        Assert.Equal(4, (int)(await JsonAsync(published))["number"]!);
 
         var late = await StartedAsync(api, Cardiology);
         Assert.DoesNotContain("latex-allergy", await DefinitionAsync(early), StringComparison.Ordinal);
         Assert.Contains("latex-allergy", await DefinitionAsync(late), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NoContent, (await early.SaveAsync("[]")).StatusCode);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await admin.ActivateAsync(path, 2)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.ActivateAsync(path, 3)).StatusCode);
 
         Assert.DoesNotContain(
             "latex-allergy", await DefinitionAsync(await StartedAsync(api, Cardiology)), StringComparison.Ordinal);
@@ -50,11 +50,11 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Equal("Medications", (string?)medications["text"]);
         Assert.Equal(5, medications["item"]!.AsArray().Count);
         Assert.Null(medications["extension"]);
-        Assert.Equal("3", (string?)definition["version"]);
+        Assert.Equal("4", (string?)definition["version"]);
 
         var history = (await admin.ReadAsync($"{path}/versions")).AsArray();
-        Assert.Equal([3, 2, 1], history.Select(version => (int)version!["number"]!));
-        Assert.Equal([true, false, false], history.Select(version => (bool)version!["active"]!));
+        Assert.Equal([4, 3, 2, 1], history.Select(version => (int)version!["number"]!));
+        Assert.Equal([true, false, false, false], history.Select(version => (bool)version!["active"]!));
         Assert.Equal("Demo admin", (string?)history[0]!["publishedBy"]);
         Assert.Null(history[1]!["publishedBy"]);
     }
@@ -106,7 +106,7 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Equal(HttpStatusCode.NoContent, saved.StatusCode);
         Assert.Equal("""{"errors":[{"code":"item.empty_section","linkId":"empty"}]}""", (await JsonAsync(check)).ToJsonString());
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "definition_rejected"), (publish.StatusCode, await CodeAsync(publish)));
-        Assert.Single((await admin.ReadAsync($"{path}/versions")).AsArray());
+        Assert.Equal(2, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
     }
 
     /// <summary>PostgreSQL refuses these. Without a check, the answer is an unexpected error.</summary>
@@ -189,7 +189,7 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Single(results, result => result.StatusCode == HttpStatusCode.Created);
         Assert.Equal(4, results.Count(result => result.StatusCode == HttpStatusCode.Conflict));
         Assert.Equal("no_changes", await CodeAsync(results.First(result => result.StatusCode == HttpStatusCode.Conflict)));
-        Assert.Equal(3, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
+        Assert.Equal(4, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public sealed class PublishingTests(DatabaseFixture database)
         var updated = await PublishDependentsAsync(admin, section, 2);
 
         Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
-        Assert.Equal([3, 2], (await JsonAsync(updated)).AsArray().Select(row => (int)row!["activeVersion"]!).OrderDescending());
+        Assert.Equal([4, 3], (await JsonAsync(updated)).AsArray().Select(row => (int)row!["activeVersion"]!).OrderDescending());
         foreach (var title in new[] { Cardiology, Dermatology })
         {
             var definition = await DefinitionAsync(await StartedAsync(api, title));
@@ -270,7 +270,7 @@ public sealed class PublishingTests(DatabaseFixture database)
 
         Assert.All(results, result => Assert.Equal(HttpStatusCode.OK, result.StatusCode));
         var path = await admin.FindAsync("forms", "cardiology");
-        Assert.Equal(3, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
+        Assert.Equal(4, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
     }
 
     [Theory]
@@ -367,9 +367,45 @@ public sealed class PublishingTests(DatabaseFixture database)
         await database.SeedFormsAsync(workspace);
 
         var versions = (await admin.ReadAsync($"{form}/versions")).AsArray();
-        Assert.Equal([false, false, true], versions.Select(version => (bool)version!["active"]!));
+        Assert.Equal([false, false, false, true], versions.Select(version => (bool)version!["active"]!));
         Assert.Contains("extra", (await admin.DraftAsync(form)).Content.ToJsonString(), StringComparison.Ordinal);
         Assert.Equal("Medicine", (string?)(await admin.DraftAsync(section)).Content["title"]);
+    }
+
+    /// <summary>A draft that nobody edited must not take the new rules of a release back at its next publication.</summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task A_release_updates_only_a_draft_that_nobody_edited(bool isEdited, bool hasNewRule)
+    {
+        var workspace = await database.CreateWorkspaceAsync();
+        await using var api = new ApiFactory(database.AppConnectionString, workspaceId: workspace);
+        var admin = await StaffClient.SignedInAsync(api);
+        var path = await admin.FindAsync("forms", "cardiology");
+        // Back to the release before version 3.
+        await database.SqlAsync($"""
+            UPDATE forms.form f SET active_version_id = v.id FROM forms.form_version v
+                WHERE f.workspace_id = '{workspace}' AND f.slug = 'cardiology' AND v.form_id = f.id AND v.number = 2;
+            UPDATE forms.form_draft d SET item = v.source_item FROM forms.form f, forms.form_version v
+                WHERE d.form_id = f.id AND f.active_version_id = v.id AND f.workspace_id = '{workspace}';
+            DELETE FROM forms.form_version_section l USING forms.form_version v, forms.form f
+                WHERE l.form_version_id = v.id AND v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
+            DELETE FROM forms.form_version v USING forms.form f
+                WHERE v.form_id = f.id AND v.number = 3 AND f.workspace_id = '{workspace}';
+            """);
+        var (draft, revision) = await admin.DraftAsync(path);
+        Assert.DoesNotContain("not-in-future", draft.ToJsonString(), StringComparison.Ordinal);
+        if (isEdited)
+        {
+            draft["title"] = "Edited";
+            await admin.SaveDraftAsync(path, draft, revision);
+        }
+
+        await database.SeedFormsAsync(workspace);
+
+        var after = (await admin.DraftAsync(path)).Content;
+        Assert.Equal(hasNewRule, after.ToJsonString().Contains("not-in-future", StringComparison.Ordinal));
+        Assert.Equal(isEdited ? "Edited" : "Cardiology intake", (string?)after["title"]);
     }
 
     [Fact]

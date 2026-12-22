@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Answer, evaluate, FormDefinition, ResponseItem } from '../src/index';
+import { TODAY } from './contracts';
 import { formOf, generate } from './generate';
 
 const forms = generate(7, 200, 10);
@@ -12,14 +13,14 @@ function forAll(check: (form: FormDefinition, answers: readonly ResponseItem[]) 
 }
 
 const enabledOf = (form: FormDefinition, answers: readonly ResponseItem[]) =>
-  evaluate(form, answers, 'submit').enabled;
+  evaluate(form, answers, 'submit', TODAY).enabled;
 
 describe('for every form and set of answers', () => {
   it('a hidden answer changes nothing, so a client can keep it and not send it', () => {
     forAll((form, answers) => {
       const enabled = enabledOf(form, answers);
       const sent = keep(answers, new Set(enabled));
-      const result = evaluate(form, sent, 'submit');
+      const result = evaluate(form, sent, 'submit', TODAY);
       expect(result.enabled).toEqual(enabled);
       expect(result.errors.map(({ code }) => code)).not.toContain('answer.disabled');
     });
@@ -27,8 +28,8 @@ describe('for every form and set of answers', () => {
 
   it('a draft shows the same questions as a submission, and has no other errors', () => {
     forAll((form, answers) => {
-      const draft = evaluate(form, answers, 'draft');
-      const submit = evaluate(form, answers, 'submit');
+      const draft = evaluate(form, answers, 'draft', TODAY);
+      const submit = evaluate(form, answers, 'submit', TODAY);
       expect(draft.enabled).toEqual(submit.enabled);
       expect(submit.errors.filter(({ code }) => code !== 'answer.required')).toEqual(draft.errors);
     });
@@ -36,14 +37,16 @@ describe('for every form and set of answers', () => {
 
   it('the order of the answers has no effect', () => {
     forAll((form, answers) => {
-      expect(evaluate(form, reverse(answers), 'submit')).toEqual(evaluate(form, answers, 'submit'));
+      expect(evaluate(form, reverse(answers), 'submit', TODAY)).toEqual(
+        evaluate(form, answers, 'submit', TODAY),
+      );
     });
   });
 
   it('the inputs do not change', () => {
     forAll((form, answers) => {
       const before = JSON.stringify([form, answers]);
-      evaluate(form, answers, 'submit');
+      evaluate(form, answers, 'submit', TODAY);
       expect(JSON.stringify([form, answers])).toBe(before);
     });
   });
@@ -69,7 +72,12 @@ it.each([NaN, Infinity, -Infinity])(
       },
     ]);
     const answer: Answer[] = [{ valueDecimal: number }];
-    const result = evaluate(form, [{ linkId: 's', item: [{ linkId: 'n', answer }] }], 'draft');
+    const result = evaluate(
+      form,
+      [{ linkId: 's', item: [{ linkId: 'n', answer }] }],
+      'draft',
+      TODAY,
+    );
     expect(result.enabled).toEqual(['s', 'n']);
     expect(result.errors).toHaveLength(1);
   },

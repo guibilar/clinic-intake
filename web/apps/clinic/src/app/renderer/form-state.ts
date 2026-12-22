@@ -16,6 +16,7 @@ export type QuestionError = AnswerErrorCode | 'unreadable' | 'unsupported';
 const ALLOWED_IN_DRAFT: ReadonlySet<QuestionError> = new Set<QuestionError>([
   'answer.above_maximum',
   'answer.below_minimum',
+  'answer.in_future',
   'answer.too_long',
   'answer.too_many_decimals',
 ]);
@@ -68,7 +69,7 @@ export class FormState {
   readonly enabled = computed<ReadonlySet<string>>(() => {
     // Disabled questions have no answer for the engine, so one pass over all answers is enough.
     const all = nest(this.definition.item, this.answers(), () => true);
-    return new Set(evaluate(this.definition, all, 'draft').enabled);
+    return new Set(evaluate(this.definition, all, 'draft', localToday()).enabled);
   });
 
   /** All errors that stop a submission, in form order. */
@@ -76,7 +77,10 @@ export class FormState {
     const enabled = this.enabled();
     const given = nest(this.definition.item, this.answers(), (id) => enabled.has(id));
     const byRule = new Map(
-      evaluate(this.definition, given, 'submit').errors.map((error) => [error.linkId, error.code]),
+      evaluate(this.definition, given, 'submit', localToday()).errors.map((error) => [
+        error.linkId,
+        error.code,
+      ]),
     );
     const errors = new Map<string, QuestionError>();
     for (const item of allItems(this.definition.item)) {
@@ -168,6 +172,13 @@ export class FormState {
       return next;
     });
   }
+}
+
+/** The date where the patient is, which can differ from the date in UTC. */
+function localToday(): string {
+  const now = new Date();
+  const digits = (value: number, length: number) => String(value).padStart(length, '0');
+  return `${digits(now.getFullYear(), 4)}-${digits(now.getMonth() + 1, 2)}-${digits(now.getDate(), 2)}`;
 }
 
 export function allItems(items: readonly FormItem[]): FormItem[] {

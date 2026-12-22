@@ -31,6 +31,7 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D25 | Staff sessions in the database, and only the password hash of ASP.NET Core Identity | One kind of session for all users, immediate sign-out, and no shared encryption keys between instances | One query for each staff request; no password reset or second factor |
 | D26 | A draft is only a title and items | An author cannot set a wrong version or address | The server has to complete the form |
 | D27 | A bulk publish starts from the active version, not from the draft | Unfinished work never reaches patients | Each version also stores its source |
+| D28 | The server accepts a date up to today in UTC+14 | It never refuses the correct date of a patient, whose time zone it does not know | A changed client can send a date that is one day too late |
 
 ## Open decisions
 

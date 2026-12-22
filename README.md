@@ -20,7 +20,7 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 | --- | --- |
 | <img src="docs/images/intake-step.png" width="320" alt="The Symptoms step on a phone, with a follow-up question that appeared after the answer Chest pain"> | <img src="docs/images/intake-review.png" width="320" alt="The review page on a phone, with all answers and the questions that still need one"> |
 
-Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/2.json).
+Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/3.json).
 
 ## Publishing
 

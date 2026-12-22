@@ -81,13 +81,16 @@ internal sealed class FormDefinitionValidator
 
     private void CheckLimits(FormItem item, ValueKind? kind)
     {
-        var limits = item.Limits().Select(extension => (extension.Url, Value: Value.Only(extension)!.Value)).ToList();
+        var limits = item.Limits().ToList();
+        var values = limits.Where(limit => limit.Url != ItemRules.NotInFutureUrl)
+            .Select(limit => (limit.Url, Value: Value.Only(limit)!.Value)).ToList();
         var hasRange = kind is ValueKind.Integer or ValueKind.Decimal or ValueKind.Date;
-        if ((limits.Count > 0 && !hasRange) || (item.MaxLength is not null && kind != ValueKind.Text))
+        if ((limits.Count > 0 && !hasRange) || (limits.Count > values.Count && kind != ValueKind.Date)
+            || (item.MaxLength is not null && kind != ValueKind.Text))
         {
             Add(DefinitionErrors.LimitNotAllowed, item);
         }
-        else if (limits.Any(limit => limit.Value.Kind != kind || !IsUsable(limit.Value)))
+        else if (values.Any(limit => limit.Value.Kind != kind || !IsUsable(limit.Value)))
         {
             Add(DefinitionErrors.LimitWrongType, item);
         }
@@ -95,10 +98,10 @@ internal sealed class FormDefinitionValidator
         {
             Add(DefinitionErrors.LimitDuplicate, item);
         }
-        else if (limits.Count == 2)
+        else if (values.Count == 2)
         {
-            var minimum = limits.Single(limit => limit.Url == ItemRules.MinValueUrl).Value;
-            var maximum = limits.Single(limit => limit.Url == ItemRules.MaxValueUrl).Value;
+            var minimum = values.Single(limit => limit.Url == ItemRules.MinValueUrl).Value;
+            var maximum = values.Single(limit => limit.Url == ItemRules.MaxValueUrl).Value;
             Check(minimum.CompareTo(maximum) > 0, DefinitionErrors.LimitInconsistent, item);
         }
     }

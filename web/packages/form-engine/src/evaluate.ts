@@ -23,15 +23,19 @@ export interface Evaluation {
 
 const MIN_VALUE = 'http://hl7.org/fhir/StructureDefinition/minValue';
 const MAX_VALUE = 'http://hl7.org/fhir/StructureDefinition/maxValue';
+const NOT_IN_FUTURE = 'https://example.org/clinic-intake/fhir/not-in-future';
 
 /**
  * Finds the enabled items and the errors of a set of answers. The rules are in `docs/04-form-definition.md`, and the C#
  * engine must give the same result. The definition must be a published one: this function does not check it.
+ *
+ * @param today The date where the patient is, as `yyyy-mm-dd`.
  */
 export function evaluate(
   definition: FormDefinition,
   answers: readonly ResponseItem[],
   mode: EvaluationMode,
+  today: string,
 ): Evaluation {
   const errors: AnswerError[] = [];
   const answersOf = readStructure(definition.item, answers, errors);
@@ -46,7 +50,7 @@ export function evaluate(
     if (kindOf(item.type) !== null) {
       const given = answersOf.get(item.linkId) ?? [];
       if (isEnabled) {
-        const { readable, error } = readAnswers(item, given, mode);
+        const { readable, error } = readAnswers(item, given, mode, today);
         known.set(item.linkId, readable);
         if (error) errors.push({ code: error, linkId: item.linkId });
       } else if (given.length > 0) {
@@ -130,6 +134,7 @@ function readAnswers(
   item: FormItem,
   given: readonly Answer[],
   mode: EvaluationMode,
+  today: string,
 ): { readable: readonly Value[]; error: AnswerErrorCode | null } {
   const kind = kindOf(item.type);
   if (kind === null) return { readable: [], error: null };
@@ -143,7 +148,7 @@ function readAnswers(
       error ??= unreadable;
     } else if (value.key !== '') {
       readable.push(value);
-      error ??= brokenLimit(item, value);
+      error ??= brokenLimit(item, value, today);
     }
   }
   if (new Set(readable.map((value) => value.key)).size < readable.length) {
@@ -153,7 +158,7 @@ function readAnswers(
   return { readable, error };
 }
 
-function brokenLimit(item: FormItem, value: Value): AnswerErrorCode | null {
+function brokenLimit(item: FormItem, value: Value, today: string): AnswerErrorCode | null {
   switch (value.kind) {
     case 'text':
       return item.maxLength !== undefined && (value.key as string).length > item.maxLength
@@ -164,14 +169,17 @@ function brokenLimit(item: FormItem, value: Value): AnswerErrorCode | null {
         ? null
         : 'answer.unknown_option';
     case 'decimal':
-      return hasTooManyDecimals(value) ? 'answer.too_many_decimals' : brokenRange(item, value);
+      return hasTooManyDecimals(value)
+        ? 'answer.too_many_decimals'
+        : brokenRange(item, value, today);
     default:
-      return brokenRange(item, value);
+      return brokenRange(item, value, today);
   }
 }
 
-function brokenRange(item: FormItem, value: Value): AnswerErrorCode | null {
+function brokenRange(item: FormItem, value: Value, today: string): AnswerErrorCode | null {
   for (const extension of item.extension ?? []) {
+    if (extension.url === NOT_IN_FUTURE && value.key > today) return 'answer.in_future';
     const limit = valueOfLimit(extension);
     if (!limit) continue;
     if (extension.url === MIN_VALUE && value.key < limit.key) return 'answer.below_minimum';

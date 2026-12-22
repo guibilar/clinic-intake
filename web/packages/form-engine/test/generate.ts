@@ -8,7 +8,7 @@ import {
   Operator,
   ResponseItem,
 } from '../src/index';
-import { EvaluationCase } from './contracts';
+import { EvaluationCase, TODAY } from './contracts';
 
 export interface GeneratedForm {
   readonly item: readonly FormItem[];
@@ -17,12 +17,13 @@ export interface GeneratedForm {
 
 const MIN = 'http://hl7.org/fhir/StructureDefinition/minValue';
 const MAX = 'http://hl7.org/fhir/StructureDefinition/maxValue';
+const NOT_IN_FUTURE = 'https://example.org/clinic-intake/fhir/not-in-future';
 const TYPES = ['boolean', 'integer', 'decimal', 'date', 'string', 'text', 'choice'] as const;
 const VALUES = {
   boolean: [true, false],
   integer: [-3, 0, 1, 2, 5, 40],
   decimal: [-0.5, 0, 0.1, 0.3, 1, 2.000001],
-  date: ['1999-12-31', '2000-02-29', '2010-06-01', '2024-01-01'],
+  date: ['1999-12-31', '2000-02-29', '2010-06-01', '2024-01-01', '2026-01-02'],
   text: ['a', 'A', ' a ', 'long text', ''],
   choice: ['a', 'b', 'c', 'd'],
 };
@@ -117,7 +118,13 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
           }),
         ...(type === 'decimal' && chance(0.5) && { extension: [{ url: MIN, valueDecimal: 0.1 }] }),
         ...(type === 'date' &&
-          chance(0.5) && { extension: [{ url: MAX, valueDate: '2010-06-01' }] }),
+          chance(0.6) && {
+            extension: [
+              chance(0.5)
+                ? { url: MAX, valueDate: '2010-06-01' }
+                : { url: NOT_IN_FUTURE, valueBoolean: true },
+            ],
+          }),
       };
       earlier.push(question);
       return question;
@@ -162,9 +169,9 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
     const cases = times(casesPerForm, () => {
       const mode = pick(['draft', 'submit'] as const);
       const all = answersFor(item, pick([0.5, 0.9]));
-      const enabled = new Set(evaluate(definition, all, mode).enabled);
+      const enabled = new Set(evaluate(definition, all, mode, TODAY).enabled);
       const answers = chance(0.75) ? withoutDisabled(all, enabled) : all;
-      return { mode, answers, expected: evaluate(definition, answers, mode) };
+      return { mode, answers, expected: evaluate(definition, answers, mode, TODAY) };
     });
     return { item, cases };
   });

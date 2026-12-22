@@ -111,6 +111,7 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
             .ToDictionaryAsync(version => version.Number, cancellationToken);
         var isSeeded = published.Values.All(version => version.PublishedBy is null);
         (string Title, string Item)? latest = null;
+        (string Title, string Item)? previous = null;
         foreach (var seed in seeds)
         {
             var result = FormDefinitionReader.Read(Encoding.UTF8.GetBytes(seed.Content.ToJsonString()));
@@ -150,17 +151,33 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
             }
             await UseSharedSectionsAsync(version, definition, cancellationToken);
             latest = (definition.Title, version.SourceItem);
-        }
-        if (latest is { } content
-            && !await database.FormDrafts.AnyAsync(draft => draft.OwnerId == form.Id, cancellationToken))
-        {
-            database.FormDrafts.Add(new FormDraft
+            if (published.ContainsKey(seed.Number))
             {
-                OwnerId = form.Id,
-                WorkspaceId = workspaceId,
-                Title = content.Title,
-                Item = content.Item,
-            });
+                previous = latest;
+            }
+        }
+        if (latest is { } content)
+        {
+            var draft = await database.FormDrafts.SingleOrDefaultAsync(
+                candidate => candidate.OwnerId == form.Id, cancellationToken);
+            if (draft is null)
+            {
+                database.FormDrafts.Add(new FormDraft
+                {
+                    OwnerId = form.Id,
+                    WorkspaceId = workspaceId,
+                    Title = content.Title,
+                    Item = content.Item,
+                });
+            }
+            else if (latest != previous && previous is { } old
+                && draft.Title == old.Title && AreEqual(draft.Item, old.Item))
+            {
+                // Nobody edited it. The old content would take the new version back at the next publication.
+                draft.Title = content.Title;
+                draft.Item = content.Item;
+                draft.Revision++;
+            }
         }
         await database.SaveChangesAsync(cancellationToken);
     }

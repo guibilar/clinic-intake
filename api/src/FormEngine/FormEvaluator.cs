@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace ClinicIntake.FormEngine;
 
 /// <summary>A draft can be incomplete. A submission needs an answer to each required question that is enabled.</summary>
@@ -22,6 +24,7 @@ public sealed record Flag(string LinkId, string Severity, string Message);
 public sealed class FormEvaluator
 {
     private readonly EvaluationMode _mode;
+    private readonly Value _today;
     private readonly List<string> _enabled = [];
     private readonly List<AnswerError> _errors = [];
     private readonly List<Flag> _flags = [];
@@ -30,13 +33,20 @@ public sealed class FormEvaluator
     /// <summary>The readable answers of each enabled question so far. A disabled question has none.</summary>
     private readonly Dictionary<string, List<Value>> _known = [];
 
-    private FormEvaluator(EvaluationMode mode) => _mode = mode;
+    private FormEvaluator(EvaluationMode mode, DateOnly today)
+    {
+        _mode = mode;
+        _today = new Value(ValueKind.Date, Text: today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    }
 
     /// <param name="definition">A definition that <see cref="FormDefinitionReader"/> accepted.</param>
+    /// <param name="answers">What the patient sent.</param>
+    /// <param name="mode">Whether answers can still be missing.</param>
+    /// <param name="today">The last day that is not in the future.</param>
     public static Evaluation Evaluate(
-        FormDefinition definition, IReadOnlyList<ResponseItem> answers, EvaluationMode mode)
+        FormDefinition definition, IReadOnlyList<ResponseItem> answers, EvaluationMode mode, DateOnly today)
     {
-        var evaluator = new FormEvaluator(mode);
+        var evaluator = new FormEvaluator(mode, today);
         evaluator.ReadStructure(definition.Item, answers, seen: []);
         foreach (var item in definition.Item)
         {
@@ -172,7 +182,7 @@ public sealed class FormEvaluator
             .Select(rule => new Flag(item.LinkId, rule.Severity, rule.Message)));
     }
 
-    private static string? BrokenLimit(FormItem item, Value value)
+    private string? BrokenLimit(FormItem item, Value value)
     {
         switch (value.Kind)
         {
@@ -187,6 +197,14 @@ public sealed class FormEvaluator
         }
         foreach (var extension in item.Limits())
         {
+            if (extension.Url == ItemRules.NotInFutureUrl)
+            {
+                if (value.CompareTo(_today) > 0)
+                {
+                    return AnswerErrors.InFuture;
+                }
+                continue;
+            }
             var order = value.CompareTo(Value.Only(extension)!.Value);
             if (extension.Url == ItemRules.MinValueUrl && order < 0)
             {

@@ -25,6 +25,7 @@ internal static class IntakeEndpoints
     [
         AnswerErrors.AboveMaximum,
         AnswerErrors.BelowMinimum,
+        AnswerErrors.InFuture,
         AnswerErrors.TooLong,
         AnswerErrors.TooManyDecimals,
     ];
@@ -80,6 +81,7 @@ internal static class IntakeEndpoints
         PatientSessions sessions,
         IFormCatalog catalog,
         IntakeDbContext database,
+        TimeProvider time,
         HttpContext http,
         CancellationToken cancellationToken)
     {
@@ -97,7 +99,7 @@ internal static class IntakeEndpoints
         }
 
         var form = await FormOfAsync(catalog, response, cancellationToken);
-        var rejected = Evaluate(form, request.Answers, EvaluationMode.Draft).Errors
+        var rejected = Evaluate(form, request.Answers, EvaluationMode.Draft, time).Errors
             .Where(error => !AllowedInDraft.Contains(error.Code))
             .ToList();
         if (rejected.Count > 0)
@@ -139,7 +141,7 @@ internal static class IntakeEndpoints
             return problem;
         }
 
-        var result = Evaluate(form, ReadAnswers(response), EvaluationMode.Submit);
+        var result = Evaluate(form, ReadAnswers(response), EvaluationMode.Submit, time);
         if (result.Errors.Count > 0)
         {
             return Rejected(result.Errors);
@@ -182,10 +184,13 @@ internal static class IntakeEndpoints
         await catalog.FindVersionAsync(response.FormVersionId, cancellationToken)
             ?? throw new InvalidOperationException("The form version of a response is missing.");
 
-    private static Evaluation Evaluate(PublishedForm form, IReadOnlyList<ResponseItem> answers, EvaluationMode mode)
+    private static Evaluation Evaluate(
+        PublishedForm form, IReadOnlyList<ResponseItem> answers, EvaluationMode mode, TimeProvider time)
     {
+        // The server does not know where the patient is, so it takes the latest date on Earth. The page is exact.
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime.AddHours(14));
         var start = Stopwatch.GetTimestamp();
-        var result = FormEvaluator.Evaluate(form.Definition, answers, mode);
+        var result = FormEvaluator.Evaluate(form.Definition, answers, mode, today);
         IntakeMetrics.Evaluated(Stopwatch.GetElapsedTime(start), mode);
         return result;
     }

@@ -381,7 +381,7 @@ public sealed class IntakeTests(DatabaseFixture database)
 
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => database.MigrateAsync()));
 
-        Assert.Equal(3L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
+        Assert.Equal(5L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
         Assert.Equal(1L, await database.SqlAsync("SELECT count(*) FROM forms.section_version"));
     }
 
@@ -404,6 +404,27 @@ public sealed class IntakeTests(DatabaseFixture database)
             }
             Assert.InRange(bounds.Count(bound => bound is > 0 and < 1), 5, 20);
         }
+    }
+
+    /// <summary>It is already tomorrow for some patients, so the server accepts any date that has started somewhere.</summary>
+    [Theory]
+    [InlineData("2027-03-01T09:59:59Z", "2027-03-01", false)]
+    [InlineData("2027-03-01T09:59:59Z", "2027-03-02", true)]
+    [InlineData("2027-03-01T10:00:00Z", "2027-03-02", false)]
+    [InlineData("2027-03-01T10:00:00Z", "2027-03-03", true)]
+    public async Task A_birth_date_cannot_be_in_the_future(string now, string date, bool isRefused)
+    {
+        var time = new ManualTime { Now = DateTimeOffset.Parse(now, System.Globalization.CultureInfo.InvariantCulture) };
+        await using var api = new ApiFactory(database.AppConnectionString, time: time);
+        var patient = await StartedAsync(api);
+
+        var save = await patient.SaveAsync(
+            $$"""[{"linkId":"about-you","item":[{"linkId":"birth-date","answer":[{"valueDate":"{{date}}"}]}]}]""");
+        var submit = await patient.SubmitAsync();
+
+        Assert.Equal(HttpStatusCode.NoContent, save.StatusCode);
+        var rules = (await JsonAsync(submit))["errors"]!.AsArray().Select(error => (string?)error!["code"]);
+        Assert.Equal(isRefused, rules.Contains("answer.in_future"));
     }
 
     [Fact]

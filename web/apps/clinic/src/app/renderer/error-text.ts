@@ -21,6 +21,8 @@ export function errorText(error: QuestionError, item: FormItem): string {
       return isDate
         ? `Enter a date that is not before ${limit('minValue')}.`
         : `Enter ${limit('minValue')} or more.`;
+    case 'answer.in_future':
+      return 'Enter a date that is not in the future.';
     case 'answer.too_long':
       return `Use ${String(item.maxLength)} characters or fewer.`;
     case 'answer.too_many_decimals':

@@ -1,0 +1,349 @@
+{
+  "description": "Dates that must not be after today.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "past",
+            "type": "date",
+            "text": "Past",
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                "valueBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "range",
+            "type": "date",
+            "text": "Range",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                "valueDate": "1900-01-01"
+              },
+              {
+                "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                "valueBoolean": true
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                "valueDate": "2024-06-30"
+              }
+            ]
+          },
+          {
+            "linkId": "any-day",
+            "type": "date",
+            "text": "Any day"
+          },
+          {
+            "linkId": "after-past",
+            "type": "string",
+            "text": "After",
+            "enableWhen": [
+              {
+                "question": "past",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "today is not in the future",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2024-02-28"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day", "after-past"],
+        "errors": []
+      }
+    },
+    {
+      "name": "tomorrow is in the future, and still counts in conditions",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2024-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day", "after-past"],
+        "errors": [
+          {
+            "code": "answer.in_future",
+            "linkId": "past"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a draft has the same error",
+      "mode": "draft",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2024-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day", "after-past"],
+        "errors": [
+          {
+            "code": "answer.in_future",
+            "linkId": "past"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the first day of the next year",
+      "mode": "submit",
+      "today": "2023-12-31",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2024-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day", "after-past"],
+        "errors": [
+          {
+            "code": "answer.in_future",
+            "linkId": "past"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same date later",
+      "mode": "submit",
+      "today": "2024-01-01",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2024-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day", "after-past"],
+        "errors": []
+      }
+    },
+    {
+      "name": "a date that does not exist has only that error",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "past",
+              "answer": [
+                {
+                  "valueDate": "2999-02-30"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day"],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "past"
+          }
+        ]
+      }
+    },
+    {
+      "name": "below the minimum",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "range",
+              "answer": [
+                {
+                  "valueDate": "1899-12-31"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day"],
+        "errors": [
+          {
+            "code": "answer.below_minimum",
+            "linkId": "range"
+          }
+        ]
+      }
+    },
+    {
+      "name": "in the future and above the maximum: the first rule counts",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "range",
+              "answer": [
+                {
+                  "valueDate": "2024-07-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day"],
+        "errors": [
+          {
+            "code": "answer.in_future",
+            "linkId": "range"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not in the future, but above the maximum",
+      "mode": "submit",
+      "today": "2025-01-01",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "range",
+              "answer": [
+                {
+                  "valueDate": "2024-07-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day"],
+        "errors": [
+          {
+            "code": "answer.above_maximum",
+            "linkId": "range"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a question without the rule accepts a future date",
+      "mode": "submit",
+      "today": "2024-02-28",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "any-day",
+              "answer": [
+                {
+                  "valueDate": "2999-12-31"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "past", "range", "any-day"],
+        "errors": []
+      }
+    }
+  ]
+}

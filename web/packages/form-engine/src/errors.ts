@@ -5,6 +5,7 @@ export type AnswerErrorCode =
   | 'answer.disabled'
   | 'answer.duplicate_item'
   | 'answer.duplicate_option'
+  | 'answer.in_future'
   | 'answer.invalid_date'
   | 'answer.not_allowed'
   | 'answer.number_too_large'

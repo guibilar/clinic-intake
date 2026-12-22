@@ -8,10 +8,13 @@ internal static class ItemRules
     public const string MinValueUrl = "http://hl7.org/fhir/StructureDefinition/minValue";
     public const string MaxValueUrl = "http://hl7.org/fhir/StructureDefinition/maxValue";
 
+    /// <summary>A date question accepts no day after today.</summary>
+    public const string NotInFutureUrl = "https://example.org/clinic-intake/fhir/not-in-future";
+
     private static readonly Dictionary<string, Operator> Operators = FormJson.Operators;
 
     public static IEnumerable<Extension> Limits(this FormItem item) =>
-        (item.Extension ?? []).Where(extension => extension.Url is MinValueUrl or MaxValueUrl);
+        (item.Extension ?? []).Where(extension => extension.Url is MinValueUrl or MaxValueUrl or NotInFutureUrl);
 
     public static IEnumerable<FlagRule> FlagRules(this FormItem item) =>
         (item.Extension ?? [])
