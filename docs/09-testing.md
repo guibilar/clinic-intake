@@ -15,7 +15,7 @@
 | Contract | OpenAPI and generated types are current | CI comparison |
 | Component | Each question type and the fallback | Angular and React test tools |
 | End to end | The demo story, with publishing and rollback; patient pages in Chromium, WebKit, and Firefox | Playwright |
-| Accessibility | Patient pages | axe, plus a manual checklist |
+| Accessibility | Patient pages | axe, keyboard and layout tests, plus a [checklist](16-accessibility.md) |
 | Architecture | Module boundaries | Automated dependency test |
 | Load | Scalability targets | k6 |
 
@@ -41,4 +41,4 @@
 
 ## CI
 
-Every pull request runs formatting, static analysis, builds, tests, security scans, bundle-size checks, and documentation link checks. A small check calls the real RxNorm API each week to detect format changes; it never blocks a pull request. To run it: `LIVE_LOOKUP=1 dotnet test`. Load tests run manually or on a schedule, because shared CI machines give unreliable timings.
+Every pull request runs formatting, static analysis, builds, tests, security scans, bundle-size checks, and documentation link checks. A small check calls the real RxNorm API each week to detect format changes; it never blocks a pull request. To run it: `LIVE_LOOKUP=1 dotnet test`. [Load tests](15-load-tests.md) run manually, because shared CI machines give unreliable timings.

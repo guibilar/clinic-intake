@@ -44,6 +44,10 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D38 | The medication search asks for whole words | The real search has no prefix search; its name list has no codes and would need its own index | No results while the patient is still in the middle of a word |
 | D39 | The search text counts as an answer while the patient types | Nobody loses an answer because they did not press a button | A half-typed name can be saved, and the clinician sees that it has no code |
 | D40 | A search without a result is not stored in PostgreSQL | The text can be something private and not a medication | Such a text is searched again after a restart or on another instance |
+| D41 | Both clients share the code that needs no framework, in `form-view` | Two copies of an error text or a date format drift apart | The React client proves less about a client that is written from zero |
+| D42 | The React client has one page and one save | It proves the contract, and a second full client gives no new knowledge | It has no autosave, no review, and no browser reports |
+| D43 | Browser reports are not authenticated, but strictly limited | An error can happen before a session exists | Somebody can invent reports; the runbook says so |
+| D44 | An alert for a silent API | The other alerts use metrics of the API, and see nothing when all instances are down | A broken collector also triggers it |
 
 ## Open decisions
 

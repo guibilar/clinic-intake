@@ -1,4 +1,4 @@
-// Patients who fill forms, for k6. load/run.sh starts it, and docs/14-load-tests.md has the results.
+// Patients who fill forms, for k6. load/run.sh starts it, and docs/15-load-tests.md has the results.
 import { check } from 'k6';
 import exec from 'k6/execution';
 import http from 'k6/http';

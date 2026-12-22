@@ -61,7 +61,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `GET /health/live` | The process runs |
 | `GET /health/ready` | The instance can serve traffic, database included, external services excluded |
 | `POST /api/diagnostics/error` | Fails on purpose. Off unless `Diagnostics:Enabled` is true. |
-| `POST /api/client-errors` | Restricted browser error report, from phase 8 |
+| `POST /api/client-errors` | Error codes and page speed from a browser. No session, no free text. |
 
 ## Behaviour
 
@@ -77,6 +77,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 - **Caching:** a definition's content is immutable, so its response is cacheable for a year. Everything else, with all answers, is never stored (`no-store`).
 - **The medication search** always answers 200 for a text of 3 to 80 characters. When the external service does not answer in time, `available` is false and there are no results. A result is a FHIR coding, so the client can use it as an answer without a change.
 - **A retry of a delivery** that does not need attention returns 409 (`delivery_not_failed`).
+- **Browser reports** have fixed lists and narrow patterns for each field. A report that breaks one gets 400 as a whole. An instance accepts about 50 reports per second.
 - **Rate limits** return 429 with `Retry-After`.
 
 | Status | Meaning |

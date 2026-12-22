@@ -63,4 +63,4 @@ Redis, a message broker, and microservices are not in the first design, because 
 | Health record down for 30 minutes, then normal | Check that the backlog clears without a new overload |
 | Definition cache on and off | Measure what the cache really gives |
 
-Publish the results with hardware, data size, commit, and test script, including targets that were missed.
+The [results](15-load-tests.md) have the hardware, data size, commit, and test script, and also the targets that were missed.

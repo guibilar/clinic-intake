@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 7 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. A clinician can read, review, and export the answers. Patients can search for a medication, and each submitted form goes to a simulated health record system. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 8 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. A clinician can read, review, and export the answers. Patients can search for a medication, and each submitted form goes to a simulated health record system. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -69,10 +69,11 @@ docker compose up --build --wait
 | Address | What it is |
 | --- | --- |
 | <http://localhost:8080> | The application |
+| <http://localhost:8080/react/> | The same forms in a second client |
 | <http://localhost:8080/admin> | The staff pages. Sign in as `admin@example.org` or `clinician@example.org`, with the password `local-staff` |
 | <http://localhost:8080/admin/integrations> | Makes an external service fail, and shows each delivery |
 | <http://localhost:8080/diagnostics> | Causes an error on purpose and shows its ID |
-| <http://localhost:3000> | Grafana, with logs, traces, and metrics |
+| <http://localhost:3000> | Grafana, with dashboards, alerts, logs, traces, and metrics |
 
 To follow an error ID in Grafana, open **Explore**, choose **Tempo**, and enter the ID. For its logs, choose **Loki** and run `{service_name="clinic-intake-api"} | trace_id="<ID>"`.
 
@@ -97,6 +98,7 @@ In this setup, no external service is configured: the medication search uses its
 | API contract, after an endpoint changes | `cd api && UPDATE_CONTRACTS=1 dotnet test`, then `cd web && npm run api:generate` |
 | Formatting | `cd api && dotnet format`, `cd web && npm run format` |
 | End to end, against the running system | `cd web/e2e && npx playwright install && npm run e2e` |
+| Load, against the running system | `DURATION=1m load/run.sh target` |
 | Documentation | `python3 scripts/check-docs.py` |
 
 To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/<Module> -o Persistence/Migrations`.
@@ -118,6 +120,9 @@ To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <
 | [Decisions](docs/11-decisions.md) | What did we choose, why, and what is still open? |
 | [Integrations](docs/12-integrations.md) | How do we call external services without stopping the flow? |
 | [FHIR conformance](docs/13-fhir-conformance.md) | How does the contract differ from FHIR R4? |
+| [Runbooks](docs/14-runbooks.md) | An alert arrived. What now? |
+| [Load tests](docs/15-load-tests.md) | How much load does it carry, and what breaks first? |
+| [Accessibility](docs/16-accessibility.md) | Who can use it, and what is still open? |
 
 ## Licence
 
