@@ -37,8 +37,8 @@ internal sealed class RxNormSearch : IMedicationSearch, IDisposable
     private readonly TimeProvider _time;
     private readonly ILogger<IntegrationEvents> _logger;
 
-    /// <summary>The provider asked us to wait until this time.</summary>
-    private DateTimeOffset _pausedUntil;
+    /// <summary>The provider asked us to wait until this time, in UTC ticks. Many requests read and write it.</summary>
+    private long _pausedUntil;
 
     public RxNormSearch(
         IHttpClientFactory clients,
@@ -64,14 +64,18 @@ internal sealed class RxNormSearch : IMedicationSearch, IDisposable
         var start = _time.GetTimestamp();
         for (var isRetry = false; ; isRetry = true)
         {
-            using var permit = _limiter.AttemptAcquire();
-            if (!permit.IsAcquired)
+            // A played failure goes to the simulator, so it uses nothing of what the provider allows.
+            if (!target.IsDisturbed)
             {
-                return new MedicationMatches(null, "over_budget");
-            }
-            if (!target.IsDisturbed && _time.GetUtcNow() < _pausedUntil)
-            {
-                return new MedicationMatches(null, "rate_limited");
+                if (_time.GetUtcNow().UtcTicks < Interlocked.Read(ref _pausedUntil))
+                {
+                    return new MedicationMatches(null, "rate_limited");
+                }
+                using var permit = _limiter.AttemptAcquire();
+                if (!permit.IsAcquired)
+                {
+                    return new MedicationMatches(null, "over_budget");
+                }
             }
             var reply = await _service.SendAsync(
                 () => new HttpRequestMessage(HttpMethod.Get, new Uri(
@@ -89,7 +93,8 @@ internal sealed class RxNormSearch : IMedicationSearch, IDisposable
                 if (!target.IsDisturbed)
                 {
                     var pause = reply.RetryAfter ?? DefaultPause;
-                    _pausedUntil = _time.GetUtcNow() + (pause < MaxPause ? pause : MaxPause);
+                    Interlocked.Exchange(
+                        ref _pausedUntil, (_time.GetUtcNow() + (pause < MaxPause ? pause : MaxPause)).UtcTicks);
                 }
                 return new MedicationMatches(null, "rate_limited");
             }

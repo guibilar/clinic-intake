@@ -194,6 +194,8 @@ export class LookupQuestion {
   }
 
   protected enter(event: Event): void {
+    // This Enter ends a word of an input method, for example for Japanese. The patient still types.
+    if ((event as KeyboardEvent).isComposing) return;
     if (!this.item().repeats || this.text().trim() === '') {
       this.leave();
       return;

@@ -126,6 +126,7 @@ internal static class IntegrationEndpoints
         IntegrationsDbContext database,
         ICurrentWorkspace workspace,
         IOptions<IntegrationsOptions> options,
+        TimeProvider time,
         CancellationToken cancellationToken)
     {
         if (options.Value.SimulatorUrl is null || !ServiceNames.All.Contains(name))
@@ -143,6 +144,15 @@ internal static class IntegrationEndpoints
             ON CONFLICT (workspace_id, service) DO UPDATE SET mode = excluded.mode
             """,
             cancellationToken);
+        if (name == ServiceNames.HealthRecord)
+        {
+            // Else the next attempt can be hours away, and the admin does not see what the change does.
+            var now = time.GetUtcNow();
+            await database.Deliveries
+                .Where(delivery => delivery.WorkspaceId == workspace.Id && delivery.Status == DeliveryStatus.Pending
+                    && delivery.NextAttemptAt > now)
+                .ExecuteUpdateAsync(set => set.SetProperty(delivery => delivery.NextAttemptAt, now), cancellationToken);
+        }
         return TypedResults.NoContent();
     }
 }

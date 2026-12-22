@@ -291,6 +291,49 @@ public sealed class DeliveryTests(DeliveryDatabase database) : IClassFixture<Del
         Assert.InRange((row["nextAttemptAt"]!.GetValue<DateTimeOffset>() - DateTimeOffset.UtcNow).TotalSeconds, 20, 37);
     }
 
+    /// <summary>After a long outage, the next attempt can be hours away. An admin who ends the outage wants to see it.</summary>
+    [Fact]
+    public async Task The_end_of_a_played_failure_sends_the_waiting_deliveries_at_once()
+    {
+        await using var services = await ServiceStub.StartAsync();
+        await using var api = await ApiAsync(services);
+        await using var other = await ApiAsync(services);
+        var admin = await StaffClient.SignedInAsync(api);
+        await SetModeAsync(admin, "failing");
+        await SubmitAsync(api);
+        await SubmitAsync(other);
+        await SendDueAsync(api);
+        await database.SqlAsync(
+            "UPDATE integrations.delivery SET status = 'pending', next_attempt_at = now() + interval '4 hours'");
+
+        await SetModeAsync(admin, "normal");
+
+        Assert.Equal(1, await SendDueAsync(api));
+        Assert.Equal("delivered", (string?)(await OnlyAsync(admin))["status"]);
+    }
+
+    [Fact]
+    public async Task A_broken_measurement_stops_no_delivery()
+    {
+        await using var services = await ServiceStub.StartAsync();
+        await using var setUp = await ApiAsync(services);
+        await SubmitAsync(setUp);
+        // Without a simulator, only the measurement reads this column.
+        await database.SqlAsync("ALTER TABLE integrations.simulator_mode RENAME COLUMN service TO service_gone");
+        try
+        {
+            await using var api = services.Api(
+                database, await database.CreateWorkspaceAsync(), sendsDeliveries: true, hasSimulator: false);
+            await api.CreateClient().GetAsync("/health/live", Cancel);
+            await ApiTests.WaitUntilAsync(() => api.Logs.ToArray().Any(log => log.EventId.Name == "delivery.worker_failed"));
+            await ApiTests.WaitUntilAsync(() => api.Logs.ToArray().Any(log => log.EventId.Name == "delivery.delivered"));
+        }
+        finally
+        {
+            await database.SqlAsync("ALTER TABLE integrations.simulator_mode RENAME COLUMN service_gone TO service");
+        }
+    }
+
     [Fact]
     public async Task A_rejected_submission_leaves_no_delivery()
     {

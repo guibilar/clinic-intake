@@ -94,6 +94,8 @@ p.hint {
   margin: 0.375rem 0 0.5rem;
 }
 .clear {
+  /* A long name takes the lines, and not this button. */
+  flex-shrink: 0;
   min-height: 2rem;
   padding: 0;
   background: none;

@@ -114,9 +114,10 @@ internal sealed partial class MedicationLookup(
             cancellationToken);
         await database.Database.ExecuteSqlAsync(
             $"""
-            DELETE FROM integrations.lookup_cache WHERE (source, query) IN (
+            WITH expired AS MATERIALIZED (
                 SELECT source, query FROM integrations.lookup_cache WHERE expires_at <= {now}
                 LIMIT {MaxExpiredRows} FOR UPDATE SKIP LOCKED)
+            DELETE FROM integrations.lookup_cache WHERE (source, query) IN (SELECT source, query FROM expired)
             """,
             cancellationToken);
     }

@@ -156,6 +156,48 @@ public sealed class LookupTests(DatabaseFixture database)
         Assert.True((bool)(await SearchAsync(api, NewQuery()))["available"]!);
     }
 
+    /// <summary>The browser stops a search with each new letter. That says nothing good about the service.</summary>
+    [Fact]
+    public async Task Searches_that_patients_stop_do_not_hide_a_dead_service()
+    {
+        await using var services = await ServiceStub.StartAsync();
+        await using var api = await ApiAsync(services);
+        await api.CreateClient().GetAsync("/health/live", Cancel);
+        services.Answer = async (_, token) =>
+        {
+            await Task.Delay(Timeout.Infinite, token);
+            throw new InvalidOperationException();
+        };
+        await Task.WhenAll(Enumerable.Range(0, 6).Select(async _ =>
+        {
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(Cancel);
+            stop.CancelAfter(300);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => api.CreateClient().GetAsync(
+                $"/api/lookups/medications?q={Uri.EscapeDataString(NewQuery())}", stop.Token));
+        }));
+        await Task.Delay(TimeSpan.FromSeconds(1.7), Cancel);
+        var calls = services.Requests.Count;
+
+        Assert.False((bool)(await SearchAsync(api, NewQuery()))["available"]!);
+
+        Assert.Equal(calls, services.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_played_failure_does_not_use_the_budget_of_the_provider()
+    {
+        await using var services = await ServiceStub.StartAsync();
+        await using var api = await ApiAsync(services, searchesPerSecond: 1);
+        var admin = await StaffClient.SignedInAsync(api);
+        const string Path = "/api/admin/integrations/medication-search/simulator-mode";
+        await admin.SendAsync(HttpMethod.Put, Path, new JsonObject { ["mode"] = "failing" });
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => SearchAsync(api, NewQuery())));
+        await database.SqlAsync("UPDATE integrations.simulator_mode SET mode = 'normal' WHERE service = 'medication-search'");
+        services.Answer = (_, _) => Task.FromResult(ServiceStub.Reply(HttpStatusCode.OK, OneResult));
+
+        Assert.True((bool)(await SearchAsync(api, NewQuery()))["available"]!);
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.TooManyRequests)]
     [InlineData(HttpStatusCode.Forbidden)]

@@ -74,20 +74,22 @@ internal sealed class DeliverySender(
 
     /// <summary>
     /// The lease is committed before the call, so no transaction waits for the other system. If this process stops now,
-    /// the lease ends and another worker continues.
+    /// the lease ends and another worker continues. "Materialized" makes PostgreSQL pick the rows once; without it, a
+    /// query plan can run the inner query again and take more than the limit.
     /// </summary>
     public Task<List<Delivery>> ClaimAsync(int count, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         return database.Deliveries.FromSql(
             $"""
-            UPDATE integrations.delivery
-            SET status = {DeliveryStatus.Sending}, attempts = attempts + 1, next_attempt_at = {now + Lease},
-                lease_id = gen_random_uuid()
-            WHERE id IN (
+            WITH due AS MATERIALIZED (
                 SELECT id FROM integrations.delivery
                 WHERE status IN ('pending', 'sending') AND next_attempt_at <= {now}
                 ORDER BY next_attempt_at LIMIT {count} FOR UPDATE SKIP LOCKED)
+            UPDATE integrations.delivery
+            SET status = {DeliveryStatus.Sending}, attempts = attempts + 1, next_attempt_at = {now + Lease},
+                lease_id = gen_random_uuid()
+            WHERE id IN (SELECT id FROM due)
             RETURNING *
             """).AsNoTracking().ToListAsync(cancellationToken);
     }
@@ -243,9 +245,10 @@ internal sealed class DeliveryWorker(
             {
                 if (time.GetElapsedTime(measuredAt) >= MeasureInterval)
                 {
+                    // First, so that a measurement that fails does not stop the deliveries.
+                    measuredAt = time.GetTimestamp();
                     await using var scope = scopes.CreateAsyncScope();
                     await scope.ServiceProvider.GetRequiredService<DeliverySender>().MeasureAsync(stoppingToken);
-                    measuredAt = time.GetTimestamp();
                 }
                 if (await SendDueAsync(stoppingToken) < BatchSize)
                 {

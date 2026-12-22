@@ -48,9 +48,15 @@ internal sealed class ExternalService(
     /// <param name="createRequest">Runs only when the circuit is closed. The address is relative to the target.</param>
     /// <param name="target">From <see cref="ServiceTargets"/>.</param>
     /// <param name="timeout">For the call with its body.</param>
-    /// <param name="cancellationToken">The caller gives up. This throws, unlike a timeout.</param>
-    public async Task<Reply> SendAsync(
-        Func<HttpRequestMessage> createRequest, ServiceTarget target, TimeSpan timeout, CancellationToken cancellationToken)
+    /// <param name="cancellationToken">
+    /// The caller gives up. This throws, unlike a timeout. The call itself goes on until its limit, because a stopped call
+    /// says nothing about the service: the circuit would count it as a success and never see that the service is dead.
+    /// </param>
+    public Task<Reply> SendAsync(
+        Func<HttpRequestMessage> createRequest, ServiceTarget target, TimeSpan timeout, CancellationToken cancellationToken) =>
+        SendAsync(createRequest, target, timeout).WaitAsync(cancellationToken);
+
+    private async Task<Reply> SendAsync(Func<HttpRequestMessage> createRequest, ServiceTarget target, TimeSpan timeout)
     {
         var start = time.GetTimestamp();
         using var activity = IntegrationTelemetry.Source.StartActivity($"{name}.call", ActivityKind.Client);
@@ -58,7 +64,7 @@ internal sealed class ExternalService(
         try
         {
             reply = await CircuitOf(target).ExecuteAsync(
-                async token => await CallAsync(createRequest, target, timeout, token), cancellationToken);
+                async _ => await CallAsync(createRequest, target, timeout));
         }
         catch (BrokenCircuitException exception)
         {
@@ -104,10 +110,9 @@ internal sealed class ExternalService(
     }
 
     private async Task<Reply> CallAsync(
-        Func<HttpRequestMessage> createRequest, ServiceTarget target, TimeSpan timeout, CancellationToken cancellationToken)
+        Func<HttpRequestMessage> createRequest, ServiceTarget target, TimeSpan timeout)
     {
         using var limit = new CancellationTokenSource(timeout, time);
-        using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token);
         using var request = createRequest();
         request.RequestUri = new Uri(target.Url, request.RequestUri!);
         if (target.WorkspaceId is { } workspaceId)
@@ -119,16 +124,16 @@ internal sealed class ExternalService(
         {
             using var client = clients.CreateClient(name);
             // With the body, so the limit also covers a service that starts to answer and then stops.
-            using var response = await client.SendAsync(request, either.Token);
+            using var response = await client.SendAsync(request, limit.Token);
             var status = response.StatusCode;
             var retryAfter = response.Headers.RetryAfter is { } wait
                 ? wait.Delta ?? wait.Date - time.GetUtcNow()
                 : null;
             return response.IsSuccessStatusCode
-                ? new Reply(Reply.Ok, status, await response.Content.ReadAsStringAsync(either.Token), response.Headers.Location)
+                ? new Reply(Reply.Ok, status, await response.Content.ReadAsStringAsync(limit.Token), response.Headers.Location)
                 : new Reply(string.Create(CultureInfo.InvariantCulture, $"http_{(int)status}"), status, RetryAfter: retryAfter);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
             return new Reply(Reply.Timeout);
         }

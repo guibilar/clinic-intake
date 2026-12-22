@@ -133,4 +133,35 @@ describe('Integrations', () => {
       vi.useRealTimers();
     }
   });
+
+  it('goes on after a failed look, and takes the problem away', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const pages = await open(state(1, 0), [delivery('1', {})]);
+      vi.advanceTimersByTime(5000);
+      await pages.refuse(STATE, 503, 'unavailable');
+      await pages.answer(LIST, { items: [delivery('1', {})] });
+      expect(pages.element.querySelector('app-problem-message')).not.toBeNull();
+
+      vi.advanceTimersByTime(5000);
+      await pages.answer(STATE, state(0, 0));
+      await pages.answer(LIST, { items: [delivery('1', { status: 'delivered' })] });
+
+      expect(pages.element.querySelector('app-problem-message')).toBeNull();
+      expect(pages.text).toContain('No delivery waits.');
+      pages.finish();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('can show only the deliveries that are on their way', async () => {
+    const pages = await open(state(1, 0), [delivery('1', { status: 'sending', attempts: 1 })]);
+    await pages.choose('Status', 'sending');
+    await pages.answer(`${LIST}?status=sending`, {
+      items: [delivery('1', { status: 'sending', attempts: 1 })],
+    });
+    expect(rows(pages)[0]).toContain('On its way');
+    pages.finish();
+  });
 });

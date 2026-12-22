@@ -33,7 +33,7 @@ sequenceDiagram
 ```
 
 - The browser calls only our API, never RxNorm.
-- Search starts at 3 characters, 300 ms after the last key. A new search cancels the old one.
+- Search starts at 3 characters, 300 ms after the last key. A new search replaces the old one. The call to the service still runs to its end, because a stopped call would look like a success to the circuit breaker.
 - The adapter uses `approximateTerm`. It tolerates a spelling mistake, but it finds **whole words only**: "metformin" has results and "metf" has none. The page therefore asks for the whole name. The simulator behaves the same way.
 - The service lists a code once for each vocabulary, sometimes without a name. The adapter takes one name for each code, if possible the one of RxNorm itself, and shows at most 10 results.
 - The time budget is 1.5 seconds in total, with one retry only if at least 0.5 seconds remain.
@@ -46,7 +46,7 @@ sequenceDiagram
 The [RxNav terms](https://rxnav.nlm.nih.gov/TermOfService.html) allow at most 20 requests per second per IP address, may refuse service above that, and recommend caching for 12 to 24 hours. They were read again in phase 7. They ask for a fixed statement in the application, which is on the first page, and they do not allow the NLM name or logo to be used in any other way.
 
 - Results are cached for 24 hours in memory and in a PostgreSQL table shared by all instances. A text without a result is only in memory, because it can be something private and not a medication.
-- All instances together stay below 15 requests per second. Each instance gets a fixed share of that budget (`Integrations:MedicationSearchesPerSecond`, 7 by default); a search above it uses the fallback.
+- All instances together stay below 15 requests per second. Each instance gets a fixed share of that budget (`Integrations:MedicationSearchesPerSecond`, 7 by default); a search above it uses the fallback. A played failure uses nothing of it.
 - After 429, or 403, which some services use for the same reason, the instance sends nothing until the time in `Retry-After` is over.
 - Load tests always use the simulator, never the real service.
 
@@ -124,7 +124,7 @@ A small simulator container implements both services. It has four modes: normal,
 MEDICATION_SEARCH_URL=https://rxnav.nlm.nih.gov/REST/ docker compose up --build --wait
 ```
 
-While a mode other than normal is active, calls go to the simulator even then, because the real service cannot play a failure. The cache is not used, so the failure is visible at once. `Integrations:SimulatorUrl` switches the modes on; without it, they do not exist.
+While a mode other than normal is active, calls go to the simulator even then, because the real service cannot play a failure. The cache is not used, so the failure is visible at once. `Integrations:SimulatorUrl` switches the modes on; without it, they do not exist. A new mode for the health record system also makes its waiting deliveries due at once.
 
 In the demo, an admin can open "Integrations" and choose a mode for their own workspace:
 

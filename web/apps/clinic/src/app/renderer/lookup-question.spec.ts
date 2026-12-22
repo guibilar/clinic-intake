@@ -203,6 +203,12 @@ describe('LookupQuestion', () => {
     type('Cream');
     expect(enter()).toBe(true);
     expect(chosen()).toEqual(['Cream']);
+
+    // This Enter only ends a word of an input method, for example for Japanese.
+    type('アスピ');
+    field()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+    TestBed.tick();
+    expect(chosen()).toEqual(['Cream']);
   });
 
   it('shows the error of the typed text', () => {

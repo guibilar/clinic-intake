@@ -40,6 +40,7 @@ const MODES = [
 const STATUSES = [
   { value: '', name: 'All' },
   { value: 'pending', name: 'Waiting' },
+  { value: 'sending', name: 'On its way' },
   { value: 'needs-attention', name: 'Needs attention' },
   { value: 'delivered', name: 'Delivered' },
 ];
@@ -169,6 +170,8 @@ export class Integrations {
   protected readonly status = signal('');
   protected readonly notice = signal('');
   protected readonly problem = signal<ApiProblem | null>(null);
+  /** The problem is from a look at the state, so the next good look takes it away. */
+  private hasLookFailed = false;
   private refreshes = 0;
   /** A refresh keeps the entries that are open. */
   private shown = { status: '', count: 0 };
@@ -177,8 +180,12 @@ export class Integrations {
     params: () => (this.session.isAdmin() ? {} : undefined),
     loader: async () => {
       try {
-        return await this.api.integrations();
+        const state = await this.api.integrations();
+        if (this.hasLookFailed) this.problem.set(null);
+        this.hasLookFailed = false;
+        return state;
       } catch (error) {
+        this.hasLookFailed = true;
         this.fail(error);
         throw error;
       }
@@ -207,7 +214,11 @@ export class Integrations {
   constructor() {
     // Each answer starts the wait for the next one, so a slow API never gets two at the same time.
     effect((onCleanup) => {
-      if (!this.state.hasValue() || this.state.value().waitingDeliveries === 0) return;
+      // After a failed look, the connection perhaps comes back.
+      const isOpen = this.state.hasValue()
+        ? this.state.value().waitingDeliveries > 0
+        : this.state.error() !== undefined;
+      if (!isOpen) return;
       if (this.refreshes >= MAX_REFRESHES) return;
       const wait = setInterval(() => {
         if (this.document.hidden) return;
@@ -272,6 +283,7 @@ export class Integrations {
 
   private async attempt(change: () => Promise<void>, notice: string): Promise<boolean> {
     this.problem.set(null);
+    this.hasLookFailed = false;
     this.notice.set('');
     let isDone = false;
     try {
