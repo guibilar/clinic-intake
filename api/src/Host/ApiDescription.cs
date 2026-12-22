@@ -1,0 +1,103 @@
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+
+namespace ClinicIntake.Host;
+
+/// <summary>
+/// The OpenAPI document in <c>contracts/openapi.json</c>. A test keeps that file current, and the types of the web
+/// client are generated from it.
+/// </summary>
+internal static class ApiDescription
+{
+    public static void AddApiDescription(this IServiceCollection services) => services.AddOpenApi(options =>
+    {
+        // The strict JSON options have their own text converter, which the generator does not know.
+        options.AddSchemaTransformer((schema, context, _) =>
+        {
+            if (context.JsonTypeInfo.Type == typeof(string))
+            {
+                schema.Type = JsonSchemaType.String;
+            }
+            return Task.CompletedTask;
+        });
+        options.AddDocumentTransformer((document, _, _) =>
+        {
+            document.Info = new OpenApiInfo { Title = "Clinic Intake", Version = "v1" };
+            document.Servers?.Clear();
+            document.Paths.Remove("/api/diagnostics/error");
+            DescribeAnswers(document);
+            return Task.CompletedTask;
+        });
+    });
+
+    /// <summary>
+    /// The generator cannot see through the strict JSON converters of the form engine, so these few types are described
+    /// here. A test compares them with a real response.
+    /// </summary>
+    private static void DescribeAnswers(OpenApiDocument document)
+    {
+        var schemas = document.Components!.Schemas!;
+        schemas["Coding"] = Object(["code"], new()
+        {
+            ["system"] = Text(),
+            ["code"] = Text(),
+            ["display"] = Text(),
+        });
+        schemas["Answer"] = Object([], new()
+        {
+            ["valueBoolean"] = new OpenApiSchema { Type = JsonSchemaType.Boolean },
+            ["valueInteger"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["valueDecimal"] = new OpenApiSchema { Type = JsonSchemaType.Number },
+            ["valueDate"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "date" },
+            ["valueString"] = Text(),
+            ["valueCoding"] = Reference("Coding"),
+        }, "Exactly one value.");
+        schemas["ResponseItem"] = Object(["linkId"], new()
+        {
+            ["linkId"] = Text(),
+            ["item"] = ListOf("ResponseItem"),
+            ["answer"] = ListOf("Answer"),
+        }, "One item of a FHIR R4 QuestionnaireResponse.");
+        schemas.Remove("IReadOnlyListOfResponseItem");
+        // Null values are left out of the JSON.
+        var view = (OpenApiSchema)schemas["ResponseView"];
+        view.Required!.Remove("submittedAt");
+        view.Properties!["submittedAt"] = view.Properties["expiresAt"];
+        var version = (OpenApiMediaType)document.Paths["/api/form-versions/{id}"].Operations![HttpMethod.Get]
+            .Responses!["200"].Content!["application/json"];
+        version.Schema = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Description = "A FHIR R4 Questionnaire as in form-definition.schema.json, without the flag rules.",
+        };
+        foreach (var name in new[] { "AnswersRequest", "ResponseView" })
+        {
+            ((OpenApiSchema)schemas[name]).Properties!["answers"] = ListOf("ResponseItem");
+        }
+        ((OpenApiSchema)schemas["ProblemDetails"]).Properties = new Dictionary<string, IOpenApiSchema>
+        {
+            ["title"] = Text(),
+            ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["code"] = Text(),
+            ["traceId"] = Text(),
+            ["errors"] = new OpenApiSchema
+            {
+                Type = JsonSchemaType.Array,
+                Items = Object(["code", "linkId"], new() { ["code"] = Text(), ["linkId"] = Text() }),
+            },
+        };
+
+        OpenApiSchema Text() => new() { Type = JsonSchemaType.String };
+        IOpenApiSchema Reference(string name) => new OpenApiSchemaReference(name, document);
+        OpenApiSchema ListOf(string name) => new() { Type = JsonSchemaType.Array, Items = Reference(name) };
+        OpenApiSchema Object(
+            HashSet<string> required, Dictionary<string, IOpenApiSchema> properties, string? description = null) => new()
+            {
+                Type = JsonSchemaType.Object,
+                Required = required,
+                Properties = properties,
+                Description = description,
+            };
+    }
+}

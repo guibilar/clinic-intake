@@ -32,6 +32,7 @@ internal static class TelemetryExtensions
                 .AddNpgsql())
             .WithMetrics(metrics => metrics
                 .AddAspNetCoreInstrumentation()
+                .AddMeter("ClinicIntake.*")
                 .AddRuntimeInstrumentation()
                 .AddNpgsqlInstrumentation())
             .WithLogging(logging => logging.AddProcessor<SafeLogProcessor>());

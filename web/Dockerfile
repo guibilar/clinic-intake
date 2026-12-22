@@ -2,10 +2,12 @@ FROM node:24-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY apps/clinic/package.json apps/clinic/
+COPY packages/api-client/package.json packages/api-client/
 COPY packages/form-engine/package.json packages/form-engine/
 COPY e2e/package.json e2e/
 RUN npm ci --no-audit --no-fund
 COPY apps/ apps/
+COPY packages/ packages/
 RUN npm run build
 
 # Runs as a user that is not root.

@@ -22,9 +22,11 @@ internal static class ApiErrors
     private static string CodeFor(int? status) => status switch
     {
         StatusCodes.Status400BadRequest => "malformed_request",
+        StatusCodes.Status413PayloadTooLarge => "request_too_large",
         StatusCodes.Status404NotFound => "not_found",
         StatusCodes.Status405MethodNotAllowed => "method_not_allowed",
         StatusCodes.Status415UnsupportedMediaType => "unsupported_media_type",
+        StatusCodes.Status503ServiceUnavailable => "database_unavailable",
         >= 500 => UnexpectedCode,
         _ => "request_failed",
     };

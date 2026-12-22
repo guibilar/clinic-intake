@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -9,7 +10,7 @@ describe('Home', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     api = TestBed.inject(HttpTestingController);
     page = TestBed.createComponent(Home);
@@ -17,31 +18,45 @@ describe('Home', () => {
     TestBed.tick();
   });
 
-  const text = () => (page.nativeElement as HTMLElement).textContent;
-
-  it('shows the workspace name', async () => {
+  const element = () => page.nativeElement as HTMLElement;
+  const answer = async (current: object | null) => {
     api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
+    api.expectOne('/api/forms').flush([{ id: 'f1', title: 'Cardiology intake' }]);
+    api.expectOne('/api/responses/current').flush(current);
     await page.whenStable();
-    expect(text()).toContain('Harbor Clinic');
+  };
+
+  it('shows the clinic and its forms', async () => {
+    await answer(null);
+    expect(element().querySelector('h1')?.textContent).toContain('Harbor Clinic');
+    expect(element().querySelector('button')?.textContent).toContain('Cardiology intake');
+    expect(element().textContent).not.toContain('Continue');
+  });
+
+  it('offers to continue a form that is not submitted', async () => {
+    await answer({ formTitle: 'Dermatology intake' });
+    expect(element().querySelector('a')?.textContent).toContain('Continue');
+    expect(element().textContent).toContain('cannot open your saved answers');
   });
 
   it('shows the error ID, and loads again on request', async () => {
+    api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
+    api.expectOne('/api/responses/current').flush(null);
     api
-      .expectOne('/api/workspace')
+      .expectOne('/api/forms')
       .flush({ traceId: 'abc123' }, { status: 500, statusText: 'Internal Server Error' });
     await page.whenStable();
-    expect(text()).toContain('abc123');
+    expect(element().textContent).toContain('abc123');
 
-    const button = (page.nativeElement as HTMLElement).querySelector('button');
+    const button = element().querySelector('button');
     button?.focus();
     button?.click();
     TestBed.tick();
-    expect(text()).toContain('Loading');
-    expect(text()).not.toContain('abc123');
+    expect(element().textContent).toContain('Loading');
+    expect(element().textContent).not.toContain('abc123');
     expect(document.activeElement).toBe(button);
-    api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
-    await page.whenStable();
-    expect(text()).toContain('Harbor Clinic');
+    await answer(null);
+    expect(element().textContent).toContain('Cardiology intake');
     expect(document.activeElement?.tagName).toBe('H1');
   });
 });

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics;
+using Npgsql;
 
 namespace ClinicIntake.Host.Errors;
 
@@ -14,6 +15,11 @@ internal sealed partial class UnexpectedErrorHandler(
         {
             httpContext.Response.StatusCode = badRequest.StatusCode;
         }
+        else if (IsDatabaseUnavailable(exception))
+        {
+            LogRequestFailed(exception);
+            httpContext.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        }
         else
         {
             LogRequestFailed(exception);
@@ -22,6 +28,11 @@ internal sealed partial class UnexpectedErrorHandler(
 
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext { HttpContext = httpContext });
     }
+
+    /// <summary>EF Core puts the original exception inside its own.</summary>
+    private static bool IsDatabaseUnavailable(Exception? exception) =>
+        exception is NpgsqlException { IsTransient: true }
+        || (exception is not null && IsDatabaseUnavailable(exception.InnerException));
 
     [LoggerMessage(EventName = "request.failed", Level = LogLevel.Error, Message = "A request failed unexpectedly")]
     private partial void LogRequestFailed(Exception exception);

@@ -1,0 +1,82 @@
+@switch (session.status()) { @case ('loading') {
+<p role="status">Loading…</p>
+} @case ('failed') {
+<h1 tabindex="-1">Your form did not load</h1>
+@if (session.problem(); as problem) {
+<app-problem-message [problem]="problem" />
+}
+<button type="button" (click)="session.load()">Try again</button>
+} @case ('none') {
+<h1 tabindex="-1">You have no open form</h1>
+<p>Choose a form to start.</p>
+<a class="button" routerLink="/">See the forms</a>
+} @case ('expired') {
+<h1 tabindex="-1">Your form is closed</h1>
+<p>For your privacy, a form closes 24 hours after its start. Please start again.</p>
+<a class="button" routerLink="/">See the forms</a>
+} @case ('submitted') { @if (session.form(); as form) {
+<h1 tabindex="-1">Thank you. The clinic has your answers.</h1>
+<p>
+  {{ form.definition.title }}, sent {{ session.submittedAt() | date: 'd MMMM y, HH:mm' }}. You can
+  read your answers here, but you cannot change them.
+</p>
+<app-answer-list [state]="form" [editable]="false" />
+<a routerLink="/">Back to the start</a>
+} } @case ('draft') { @if (session.form(); as form) {
+<div class="progress">
+  <p>
+    {{ form.definition.title }}<br />
+    @if (isReview()) { Last step } @else { Step {{ position() + 1 }} of {{ steps().length }} }
+  </p>
+  <p class="save" [class.failed]="saveFailed()" data-testid="save-state">{{ saveText() }}</p>
+</div>
+<progress [value]="position()" [max]="steps().length" aria-label="Progress"></progress>
+
+<!-- Always present, because screen readers announce only a change in an element that they know. -->
+<div role="alert">
+  @if (saveFailed()) {
+  <div class="message">
+    <p>Your last answers are not saved. Please keep this page open.</p>
+    <button type="button" class="secondary" (click)="session.flush()">Save now</button>
+  </div>
+  } @if (session.replaced()) {
+  <p class="message">
+    This form changed in another window. This page now shows the answers from there.
+  </p>
+  }
+</div>
+
+@if (isReview()) {
+<h1 tabindex="-1">Check your answers</h1>
+@if (errorCount() > 0) {
+<p class="message" id="problems" tabindex="-1">
+  {{ errorCount() === 1 ? '1 question needs' : errorCount() + ' questions need' }} your attention
+  before you can send the form.
+</p>
+}
+<app-answer-list [state]="form" [editable]="true" />
+@if (session.problem(); as problem) {
+<app-problem-message [problem]="problem" />
+}
+<div class="actions">
+  <button type="button" [attr.aria-disabled]="session.submitting()" (click)="submit()">
+    Send to the clinic
+  </button>
+  @if (previous(); as previous) {
+  <a class="button secondary" [routerLink]="['/intake', previous.number]">Back</a>
+  }
+</div>
+} @else if (current(); as current) {
+<h1 tabindex="-1">{{ current.section.text }}</h1>
+<form novalidate (submit)="$event.preventDefault(); continue()">
+  @for (item of current.section.item; track item.linkId) {
+  <app-form-item [item]="item" [state]="form" />
+  }
+  <div class="actions">
+    <button type="submit">Continue</button>
+    @if (previous(); as previous) {
+    <a class="button secondary" [routerLink]="['/intake', previous.number]">Back</a>
+    }
+  </div>
+</form>
+} } } }

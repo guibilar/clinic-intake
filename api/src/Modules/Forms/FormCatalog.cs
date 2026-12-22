@@ -1,0 +1,89 @@
+using System.Diagnostics.Metrics;
+using System.Text;
+using System.Text.Json;
+using ClinicIntake.FormEngine;
+using ClinicIntake.Modules.Access;
+using ClinicIntake.Modules.Forms.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace ClinicIntake.Modules.Forms;
+
+/// <summary>What other modules can read about forms. It finds only forms of the current workspace.</summary>
+public interface IFormCatalog
+{
+    /// <summary>The version that new responses use, or null when the form does not exist or has none.</summary>
+    Task<PublishedForm?> FindActiveAsync(Guid formId, CancellationToken cancellationToken);
+
+    Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken);
+}
+
+/// <param name="Definition">The complete definition, with flag rules.</param>
+/// <param name="PatientJson">The definition as JSON for a patient, without flag rules.</param>
+public sealed record PublishedForm(
+    Guid VersionId, Guid FormId, string Slug, FormDefinition Definition, ReadOnlyMemory<byte> PatientJson);
+
+internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace workspace, FormVersionCache cache)
+    : IFormCatalog
+{
+    public async Task<PublishedForm?> FindActiveAsync(Guid formId, CancellationToken cancellationToken)
+    {
+        // Always from the database, so that a rollback works at once.
+        var versionId = await database.Forms
+            .Where(form => form.Id == formId && form.WorkspaceId == workspace.Id)
+            .Select(form => form.ActiveVersionId)
+            .SingleOrDefaultAsync(cancellationToken);
+        return versionId is { } id ? await FindVersionAsync(id, cancellationToken) : null;
+    }
+
+    public async Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken)
+    {
+        if (cache.Find(workspace.Id, versionId) is { } cached)
+        {
+            return cached;
+        }
+        var row = await (
+            from version in database.Versions
+            join form in database.Forms on version.FormId equals form.Id
+            where version.Id == versionId && form.WorkspaceId == workspace.Id
+            select new { version.FormId, form.Slug, version.Definition }).SingleOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            return null;
+        }
+
+        var definition = FormDefinitionReader.Read(Encoding.UTF8.GetBytes(row.Definition)).Definition
+            ?? throw new InvalidOperationException("A published definition is not valid.");
+        var found = new PublishedForm(
+            versionId,
+            row.FormId,
+            row.Slug,
+            definition,
+            JsonSerializer.SerializeToUtf8Bytes(definition.WithoutFlagRules(), FormJson.Options));
+        cache.Add(workspace.Id, found);
+        return found;
+    }
+}
+
+/// <summary>Published versions never change, so an entry is never old. The limit bounds the memory.</summary>
+internal sealed class FormVersionCache : IDisposable
+{
+    private const int MaxEntries = 100;
+
+    private static readonly Meter Meter = new("ClinicIntake.Forms");
+    private static readonly Counter<long> Requests = Meter.CreateCounter<long>("definitions.cache.requests");
+
+    private readonly MemoryCache _entries = new(new MemoryCacheOptions { SizeLimit = MaxEntries });
+
+    public PublishedForm? Find(Guid workspaceId, Guid versionId)
+    {
+        var found = _entries.Get<PublishedForm>((workspaceId, versionId));
+        Requests.Add(1, new KeyValuePair<string, object?>("result", found is null ? "miss" : "hit"));
+        return found;
+    }
+
+    public void Add(Guid workspaceId, PublishedForm form) =>
+        _entries.Set((workspaceId, form.VersionId), form, new MemoryCacheEntryOptions { Size = 1 });
+
+    public void Dispose() => _entries.Dispose();
+}

@@ -25,12 +25,14 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D19 | One all-in-one telemetry container for local use | One service instead of five | Not a production setup; phase 9 decides that |
 | D20 | `!=` is true for an unanswered question | Same meaning as FHIR R4, so other FHIR tools agree with us | It can surprise authors; the studio must explain it |
 | D21 | Definition rules and flags only on the server (narrows D4) | Browsers receive only published forms, and never see flags | The studio asks the API to validate |
+| D22 | Native controls with own styles, without Angular CDK (closes O4) | Radio buttons, check boxes, and date fields are accessible without a library | The look of the date field depends on the browser |
+| D23 | `Sec-Fetch-Site` and `SameSite` instead of anti-forgery tokens | No token to store, send, or renew; all current browsers send the header | A very old browser has only `SameSite` |
+| D24 | One session is one response | A patient needs no account, and a shared device keeps no history | Starting another form ends access to the first |
 
 ## Open decisions
 
 | ID | Question | Proposal | Needed before |
 | --- | --- | --- | --- |
-| O4 | UI foundation | Angular CDK with own styles, for accessible behaviour and a distinct look | Phase 3 |
 | O5 | Hosting provider and monthly budget | Any provider that runs containers and PostgreSQL | Phase 9 |
 
 ## Main risks

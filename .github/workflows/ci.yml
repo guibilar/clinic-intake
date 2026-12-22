@@ -82,8 +82,11 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - name: API types match contracts/openapi.json
+        run: npm run generate:check -w @clinic-intake/api-client
       - run: npm test
       - run: npm run build
+      - run: npm run bundle:check
 
   system:
     needs: changes
