@@ -11,7 +11,7 @@ public sealed class ArchitectureTests(DatabaseFixture database)
     {
         await using var api = new ApiFactory(database.AppConnectionString);
         await using var scope = api.Services.CreateAsyncScope();
-        var contexts = new[] { typeof(Modules.Access.AccessModule), typeof(Modules.Audit.AuditModule), typeof(Modules.Forms.FormsModule), typeof(Modules.Intake.IntakeModule) }
+        var contexts = new[] { typeof(Modules.Access.AccessModule), typeof(Modules.Audit.AuditModule), typeof(Modules.Forms.FormsModule), typeof(Modules.Intake.IntakeModule), typeof(Modules.Integrations.IntegrationsModule) }
             .SelectMany(module => module.Assembly.GetTypes())
             .Where(type => type.IsSubclassOf(typeof(DbContext)))
             .Select(type => (DbContext)scope.ServiceProvider.GetRequiredService(type))
@@ -20,7 +20,7 @@ public sealed class ArchitectureTests(DatabaseFixture database)
         var schemas = contexts.Select(context =>
             Assert.Single(context.Model.GetEntityTypes().Select(entity => entity.GetSchema()).Distinct()));
 
-        Assert.Equal(["access", "audit", "forms", "intake"], schemas.Order());
+        Assert.Equal(["access", "audit", "forms", "intake", "integrations"], schemas.Order());
         Assert.All(contexts, context => Assert.False(context.GetType().IsVisible));
     }
 

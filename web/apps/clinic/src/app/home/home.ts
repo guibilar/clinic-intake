@@ -70,8 +70,19 @@ import { IntakeApi } from '../intake/intake-api';
         Try again
       </button>
     }
+    <!-- The provider of the medication search asks for exactly this text. -->
+    <p class="source">
+      This product uses publicly available data from the U.S. National Library of Medicine (NLM),
+      National Institutes of Health, Department of Health and Human Services; NLM is not responsible
+      for the product and does not endorse or recommend this or any other product.
+    </p>
   `,
   styles: `
+    .source {
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
     h2 {
       font-size: 1.25rem;
     }

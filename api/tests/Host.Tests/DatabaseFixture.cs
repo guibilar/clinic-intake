@@ -3,6 +3,7 @@ using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake;
+using ClinicIntake.Modules.Integrations;
 using DotNet.Testcontainers.Builders;
 using Npgsql;
 using Testcontainers.PostgreSql;
@@ -12,7 +13,7 @@ using Testcontainers.PostgreSql;
 namespace ClinicIntake.Host.Tests;
 
 /// <summary>One real PostgreSQL for all tests, with the same roles as the deployed system.</summary>
-public sealed class DatabaseFixture : IAsyncLifetime
+public class DatabaseFixture : IAsyncLifetime
 {
     private const string AppPassword = "test-app";
 
@@ -42,6 +43,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await FormsModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
         await FormsModule.SeedAsync(OwnerConnectionString, AccessModule.SeededWorkspaceId, CancellationToken.None);
         await IntakeModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
+        await IntegrationsModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
     }
 
     public const string StaffPassword = "test-staff";
@@ -70,5 +72,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
         return await command.ExecuteScalarAsync();
     }
 
-    public ValueTask DisposeAsync() => _container.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _container.DisposeAsync();
+        GC.SuppressFinalize(this);
+    }
 }

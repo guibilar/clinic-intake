@@ -381,8 +381,8 @@ public sealed class IntakeTests(DatabaseFixture database)
 
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => database.MigrateAsync()));
 
-        Assert.Equal(5L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
-        Assert.Equal(1L, await database.SqlAsync("SELECT count(*) FROM forms.section_version"));
+        Assert.Equal(7L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
+        Assert.Equal(2L, await database.SqlAsync("SELECT count(*) FROM forms.section_version"));
     }
 
     [Fact]
@@ -501,7 +501,7 @@ public sealed class IntakeTests(DatabaseFixture database)
         return (string?)(await JsonAsync(response))["version"];
     }
 
-    private static IEnumerable<string> MetricText(Metric metric)
+    internal static IEnumerable<string> MetricText(Metric metric)
     {
         foreach (ref readonly var point in metric.GetMetricPoints())
         {

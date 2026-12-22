@@ -16,6 +16,7 @@
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
+    <PackageVersion Include="Polly.Core" Version="8.9.1" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

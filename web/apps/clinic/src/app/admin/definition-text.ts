@@ -66,7 +66,7 @@ const PROBLEMS: Partial<Record<string, string>> = {
   'condition.behavior_missing':
     'Choose if all conditions must be true, or at least one (enableBehavior).',
   'condition.not_earlier': 'A condition can refer only to an earlier question.',
-  'condition.operator_not_allowed': 'This operator works only with numbers and dates.',
+  'condition.operator_not_allowed': 'This test does not work with this type of question.',
   'condition.too_many': 'An item can have at most 10 conditions.',
   'condition.unknown_option':
     'A condition or flag names an option that the question does not have.',
@@ -76,13 +76,16 @@ const PROBLEMS: Partial<Record<string, string>> = {
   'item.children_not_allowed': 'Only a section can contain items.',
   'item.duplicate_link_id': 'Another item has the same ID (linkId).',
   'item.empty_section': 'This section has no items.',
-  'item.repeats_not_allowed': 'Only a choice question can have several answers (repeats).',
+  'item.repeats_not_allowed':
+    'Only a choice question or a search can have several answers (repeats).',
   'item.required_not_allowed': 'Only a question can be required.',
   'item.top_level_not_section': 'The top level can contain only sections.',
   'limit.duplicate': 'A limit appears twice.',
   'limit.inconsistent': 'The minimum is above the maximum.',
   'limit.not_allowed': 'This type of question cannot have this limit.',
   'limit.wrong_type': 'The limit does not fit the type of the question.',
+  'lookup.not_allowed': 'Only a search question can have a source (lookup-source).',
+  'lookup.required': 'A search question needs exactly one source (lookup-source).',
   'definition.no_questions': 'There are no questions.',
   'definition.shape':
     'A field is missing, unknown, or has a wrong value. Compare your items with a published form.',

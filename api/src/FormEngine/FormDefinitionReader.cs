@@ -108,6 +108,8 @@ public static partial class FormDefinitionReader
             && Value.Only(extension) is not null
             && HasShape(extension.ValueInteger, extension.ValueDate, null, null),
         ItemRules.NotInFutureUrl => extension == new Extension { Url = extension.Url, ValueBoolean = true },
+        ItemRules.LookupSourceUrl =>
+            extension == new Extension { Url = extension.Url, ValueCode = LookupSource.Medications },
         ItemRules.FlagRuleUrl =>
             extension == new Extension { Url = extension.Url, Parts = extension.Parts }
             && ItemRules.ReadFlagRule(extension) is { } rule

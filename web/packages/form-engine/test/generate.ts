@@ -18,7 +18,17 @@ export interface GeneratedForm {
 const MIN = 'http://hl7.org/fhir/StructureDefinition/minValue';
 const MAX = 'http://hl7.org/fhir/StructureDefinition/maxValue';
 const NOT_IN_FUTURE = 'https://example.org/clinic-intake/fhir/not-in-future';
-const TYPES = ['boolean', 'integer', 'decimal', 'date', 'string', 'text', 'choice'] as const;
+const LOOKUP = 'https://example.org/clinic-intake/fhir/lookup-source';
+const TYPES = [
+  'boolean',
+  'integer',
+  'decimal',
+  'date',
+  'string',
+  'text',
+  'choice',
+  'open-choice',
+] as const;
 const VALUES = {
   boolean: [true, false],
   integer: [-3, 0, 1, 2, 5, 40],
@@ -27,6 +37,16 @@ const VALUES = {
   text: ['a', 'A', ' a ', 'long text', ''],
   choice: ['a', 'b', 'c', 'd'],
 };
+
+const RESULTS = [1191, 5640, 83367].map((code) => ({
+  system: 'http://www.nlm.nih.gov/research/umls/rxnorm',
+  code: String(code),
+  display: `Result ${String(code)}`,
+}));
+const BAD_RESULTS = [
+  { code: '1191', display: 'No system' },
+  { ...RESULTS[0], display: ' ' },
+];
 
 type QuestionType = (typeof TYPES)[number];
 
@@ -55,6 +75,10 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
             code: pick(prefix === 'answer' ? ['a', 'b', 'c'] : VALUES.choice),
           },
         };
+      case 'open-choice':
+        return chance(0.4)
+          ? { valueString: pick(VALUES.text) }
+          : { valueCoding: pick(chance(0.9) ? RESULTS : BAD_RESULTS) };
       default:
         // A condition cannot have an empty text.
         return {
@@ -67,7 +91,11 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
     const type = question.type as QuestionType;
     const ordered = type === 'integer' || type === 'decimal' || type === 'date';
     const operator = pick<Operator>(
-      ordered ? ['exists', '=', '!=', '>', '<', '>=', '<='] : ['exists', '=', '!='],
+      type === 'open-choice'
+        ? ['exists']
+        : ordered
+          ? ['exists', '=', '!=', '>', '<', '>=', '<=']
+          : ['exists', '=', '!='],
     );
     const expected = valueOf(operator === 'exists' ? 'boolean' : type, 'answer');
     return { question: question.linkId, operator, ...expected };
@@ -108,7 +136,12 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
           repeats: chance(0.5),
           answerOption: ['a', 'b', 'c'].map((code) => ({ valueCoding: { code, display: code } })),
         }),
-        ...((type === 'string' || type === 'text') && chance(0.5) && { maxLength: 4 }),
+        ...(type === 'open-choice' && {
+          repeats: chance(0.5),
+          extension: [{ url: LOOKUP, valueCode: 'medications' }],
+        }),
+        ...((type === 'string' || type === 'text' || type === 'open-choice') &&
+          chance(0.5) && { maxLength: 4 }),
         ...(type === 'integer' &&
           chance(0.5) && {
             extension: [

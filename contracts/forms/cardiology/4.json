@@ -1,0 +1,432 @@
+{
+  "resourceType": "Questionnaire",
+  "url": "https://example.org/clinic-intake/forms/cardiology",
+  "version": "4",
+  "title": "Cardiology intake",
+  "status": "active",
+  "extension": [
+    {
+      "url": "https://example.org/clinic-intake/fhir/format-version",
+      "valueInteger": 1
+    }
+  ],
+  "item": [
+    {
+      "linkId": "about-you",
+      "type": "group",
+      "text": "About you",
+      "item": [
+        {
+          "linkId": "birth-date",
+          "type": "date",
+          "text": "What is your date of birth?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueDate": "1900-01-01"
+            },
+            {
+              "url": "https://example.org/clinic-intake/fhir/not-in-future",
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "height",
+          "type": "integer",
+          "text": "How tall are you, in centimetres?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 50
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 250
+            }
+          ]
+        },
+        {
+          "linkId": "weight",
+          "type": "decimal",
+          "text": "How much do you weigh, in kilograms?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueDecimal": 2
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueDecimal": 400.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "symptoms",
+      "type": "group",
+      "text": "Symptoms",
+      "item": [
+        {
+          "linkId": "emergency-note",
+          "type": "display",
+          "text": "If you have chest pain now, stop and call your local emergency number."
+        },
+        {
+          "linkId": "visit-reason",
+          "type": "text",
+          "text": "What is the main reason for your visit?",
+          "required": true,
+          "maxLength": 1000
+        },
+        {
+          "linkId": "any-symptoms",
+          "type": "boolean",
+          "text": "Have you had any heart symptoms in the last month, such as chest pain or a racing heartbeat?",
+          "required": true
+        },
+        {
+          "linkId": "symptom-list",
+          "type": "choice",
+          "text": "Which of these have you had in the last month?",
+          "required": true,
+          "repeats": true,
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "chest-pain",
+                "display": "Chest pain"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "short-breath",
+                "display": "Shortness of breath"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "palpitations",
+                "display": "A racing or irregular heartbeat"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "swelling",
+                "display": "Swollen legs or ankles"
+              }
+            }
+          ],
+          "enableWhen": [
+            {
+              "question": "any-symptoms",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "chest-pain-details",
+          "type": "group",
+          "text": "About your chest pain",
+          "enableWhen": [
+            {
+              "question": "symptom-list",
+              "operator": "=",
+              "answerCoding": {
+                "code": "chest-pain"
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "chest-pain-since",
+              "type": "date",
+              "text": "When did the chest pain start?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueDate": "1900-01-01"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                  "valueBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "chest-pain-at-rest",
+              "type": "boolean",
+              "text": "Do you feel it when you rest?",
+              "required": true,
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "="
+                    },
+                    {
+                      "url": "answer",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "important"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "Patient reports chest pain at rest"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "lifestyle",
+      "type": "group",
+      "text": "Lifestyle",
+      "item": [
+        {
+          "linkId": "smokes",
+          "type": "boolean",
+          "text": "Do you smoke?",
+          "required": true,
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/flag-rule",
+              "extension": [
+                {
+                  "url": "operator",
+                  "valueCode": "="
+                },
+                {
+                  "url": "answer",
+                  "valueBoolean": true
+                },
+                {
+                  "url": "severity",
+                  "valueCode": "info"
+                },
+                {
+                  "url": "message",
+                  "valueString": "Patient smokes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "cigarettes-per-day",
+          "type": "integer",
+          "text": "How many cigarettes do you smoke each day?",
+          "required": true,
+          "enableWhen": [
+            {
+              "question": "smokes",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 0
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 200
+            }
+          ]
+        },
+        {
+          "linkId": "smoking-years",
+          "type": "integer",
+          "text": "For how many years have you smoked?",
+          "enableWhen": [
+            {
+              "question": "smokes",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 0
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 100
+            }
+          ]
+        },
+        {
+          "linkId": "wants-to-quit",
+          "type": "boolean",
+          "text": "Do you want help to stop smoking?",
+          "enableWhen": [
+            {
+              "question": "smokes",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "exercise",
+          "type": "choice",
+          "text": "How often do you exercise?",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "never",
+                "display": "Never"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "weekly",
+                "display": "1 or 2 times a week"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "often",
+                "display": "3 times a week or more"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications",
+      "type": "group",
+      "text": "Medications",
+      "item": [
+        {
+          "linkId": "takes-medication",
+          "type": "boolean",
+          "text": "Do you take any medication?",
+          "required": true
+        },
+        {
+          "linkId": "medication-names",
+          "type": "open-choice",
+          "text": "Which medication do you take?",
+          "required": true,
+          "repeats": true,
+          "maxLength": 200,
+          "enableWhen": [
+            {
+              "question": "takes-medication",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/lookup-source",
+              "valueCode": "medications"
+            }
+          ]
+        },
+        {
+          "linkId": "has-allergy",
+          "type": "boolean",
+          "text": "Are you allergic to any medication?",
+          "required": true
+        },
+        {
+          "linkId": "allergies",
+          "type": "choice",
+          "text": "Which medication are you allergic to?",
+          "required": true,
+          "repeats": true,
+          "enableWhen": [
+            {
+              "question": "has-allergy",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "penicillin",
+                "display": "Penicillin"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "aspirin",
+                "display": "Aspirin"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "ibuprofen",
+                "display": "Ibuprofen"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "other",
+                "display": "Another medication"
+              }
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/flag-rule",
+              "extension": [
+                {
+                  "url": "operator",
+                  "valueCode": "="
+                },
+                {
+                  "url": "answer",
+                  "valueCoding": {
+                    "code": "penicillin"
+                  }
+                },
+                {
+                  "url": "severity",
+                  "valueCode": "important"
+                },
+                {
+                  "url": "message",
+                  "valueString": "Patient reports a penicillin allergy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "allergy-other",
+          "type": "string",
+          "text": "Which other medication are you allergic to?",
+          "required": true,
+          "maxLength": 200,
+          "enableWhen": [
+            {
+              "question": "allergies",
+              "operator": "=",
+              "answerCoding": {
+                "code": "other"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

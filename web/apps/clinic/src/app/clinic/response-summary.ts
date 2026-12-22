@@ -28,6 +28,7 @@ import { StaffSession } from '../staff/staff-session';
 import { ClinicApi } from './clinic-api';
 
 const IMPORTANT = 'important';
+const UNCODED = ' (as typed, no code)';
 
 /** One submitted form: first the answers with a flag, then all answers, with the questions that the patient saw. */
 @Component({
@@ -80,7 +81,7 @@ const IMPORTANT = 'important';
       } @empty {
         <p>No answer has a flag.</p>
       }
-      <app-answer-list [state]="loaded.value().state" [editable]="false" />
+      <app-answer-list [state]="loaded.value().state" [editable]="false" [uncoded]="uncoded" />
     } @else if (missing()) {
       <h1 appFocusOnShow>This page does not exist</h1>
       <p>There is no submitted form at this address.</p>
@@ -105,6 +106,7 @@ export class ResponseSummary {
 
   readonly id = input.required<string>();
   protected readonly important = IMPORTANT;
+  protected readonly uncoded = UNCODED;
   protected readonly reference = computed(() => referenceOf(this.id()));
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly missing = signal(false);
@@ -146,7 +148,7 @@ export class ResponseSummary {
       return {
         linkId: item.linkId,
         text: item.text,
-        answer: answerText(item, state.answersOf(item.linkId)),
+        answer: answerText(item, state.answersOf(item.linkId), UNCODED),
         isImportant: flags.some((flag) => flag.severity === IMPORTANT),
         flags: [...flags].sort(
           (a, b) => Number(b.severity === IMPORTANT) - Number(a.severity === IMPORTANT),

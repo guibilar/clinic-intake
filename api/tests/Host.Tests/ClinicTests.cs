@@ -46,7 +46,7 @@ public sealed class ClinicTests(DatabaseFixture database)
 
         var row = Assert.Single((await clinician.ReadAsync(Responses))["items"]!.AsArray())!;
         Assert.Equal(Dermatology, (string?)row["formTitle"]);
-        Assert.Equal(2, (int)row["formVersion"]!);
+        Assert.Equal(3, (int)row["formVersion"]!);
         Assert.Null(row["reviewedAt"]);
         Assert.Equal(2, (int)row["importantFlags"]! + (int)row["otherFlags"]!);
 
@@ -100,11 +100,11 @@ public sealed class ClinicTests(DatabaseFixture database)
         var export = await clinician.ReadAsync($"{Responses}/{row["id"]}/fhir");
 
         Assert.Equal(Dermatology, (string?)row["formTitle"]);
-        Assert.Equal(2, (int)response["formVersion"]!);
+        Assert.Equal(3, (int)response["formVersion"]!);
         var question = (string?)version["item"]![0]!["item"]![0]!["text"];
         Assert.NotEqual("Another question?", question);
         Assert.Equal(question, (string?)export["item"]![0]!["item"]![0]!["text"]);
-        Assert.EndsWith("|2", (string?)export["questionnaire"], StringComparison.Ordinal);
+        Assert.EndsWith("|3", (string?)export["questionnaire"], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -220,30 +220,30 @@ public sealed class ClinicTests(DatabaseFixture database)
         Assert.Equal(HttpStatusCode.Conflict, (await admin.PublishAsync(form, revision)).StatusCode);
         await admin.ActivateAsync(form, 1);
         await admin.ActivateAsync(form, 1);
-        await admin.ActivateAsync(form, 3);
+        await admin.ActivateAsync(form, 4);
         var section = await admin.FindAsync("sections", "medications");
         await admin.ChangeAndPublishAsync(section, draft => draft["title"] = "Your medication");
         await admin.SendAsync(
-            HttpMethod.Post, $"{section}/publish-dependents", new JsonObject { ["sectionVersion"] = 2 });
+            HttpMethod.Post, $"{section}/publish-dependents", new JsonObject { ["sectionVersion"] = 3 });
 
         var text = await (await admin.GetAsync("/api/admin/audit")).Content.ReadAsStringAsync(
             TestContext.Current.CancellationToken);
         var entries = JsonNode.Parse(text)!["items"]!.AsArray().Reverse().ToList();
         Assert.Equal(
             [
-                "response.submitted dermatology 2 ",
-                "response.read dermatology 2 Demo clinician",
-                "response.exported dermatology 2 Demo clinician",
-                "response.reviewed dermatology 2 Demo clinician",
-                "form.published dermatology 3 Demo admin",
+                "response.submitted dermatology 3 ",
+                "response.read dermatology 3 Demo clinician",
+                "response.exported dermatology 3 Demo clinician",
+                "response.reviewed dermatology 3 Demo clinician",
+                "form.published dermatology 4 Demo admin",
                 "form.rolled_back dermatology 1 Demo admin",
-                "form.activated dermatology 3 Demo admin",
-                "section.published medications 2 Demo admin",
+                "form.activated dermatology 4 Demo admin",
+                "section.published medications 3 Demo admin",
             ],
             entries.Take(8).Select(entry =>
                 $"{entry!["action"]} {entry["slug"]} {entry["version"]} {entry["staffName"]}"));
         Assert.Equal(
-            ["form.published cardiology 4", "form.published dermatology 4"],
+            ["form.published cardiology 5", "form.published dermatology 5"],
             entries.Skip(8).Select(entry => $"{entry!["action"]} {entry["slug"]} {entry["version"]}").Order());
         Assert.All(entries.Take(4), entry => Assert.Equal(id, (string?)entry!["targetId"]));
         Assert.All(entries, entry => Assert.Matches("^[0-9a-f]{32}$", (string?)entry!["traceId"]));
@@ -312,7 +312,7 @@ public sealed class ClinicTests(DatabaseFixture database)
 
         var row = Assert.Single((await clinician.ReadAsync(Responses))["items"]!.AsArray())!;
         Assert.Null(row["reviewedAt"]);
-        Assert.Equal(2, (int)(await admin.ReadAsync($"{form}/versions")).AsArray().Single(version => (bool)version!["active"]!)!["number"]!);
+        Assert.Equal(3, (int)(await admin.ReadAsync($"{form}/versions")).AsArray().Single(version => (bool)version!["active"]!)!["number"]!);
         Assert.Equal(HttpStatusCode.OK, (await waiting.SubmitAsync()).StatusCode);
     }
 

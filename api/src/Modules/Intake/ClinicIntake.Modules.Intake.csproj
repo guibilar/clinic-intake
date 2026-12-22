@@ -9,6 +9,7 @@
     <ProjectReference Include="../Access/ClinicIntake.Modules.Access.csproj" />
     <ProjectReference Include="../Audit/ClinicIntake.Modules.Audit.csproj" />
     <ProjectReference Include="../Forms/ClinicIntake.Modules.Forms.csproj" />
+    <ProjectReference Include="../Integrations/ClinicIntake.Modules.Integrations.csproj" />
     <ProjectReference Include="../../FormEngine/ClinicIntake.FormEngine.csproj" />
   </ItemGroup>
 </Project>

@@ -169,6 +169,39 @@ describe('Studio', () => {
     ]);
   });
 
+  it('adds a medication search, and only its existence is a condition', async () => {
+    await show([]);
+    await add(editor(), 'Section', 'Medication');
+    const [inSection = editor()] = lists();
+    await add(inSection, 'Medication search, several answers', 'What do you take?');
+    expect(preview().querySelector('app-lookup-question')).not.toBeNull();
+    await add(lists()[0] ?? inSection, 'One line of text', 'Since when?');
+    const item = document.activeElement?.closest('app-item-editor') as HTMLElement;
+    await click('Add a condition', item);
+    await choose('Question', 'What do you take?');
+    const tests = [...find<HTMLSelectElement>('Test', item).options].map(({ text }) => text.trim());
+    expect(tests).toEqual(['has an answer', 'has no answer']);
+
+    const [section] = await saved();
+    expect(section?.item).toEqual([
+      {
+        linkId: 'what-do-you-take',
+        type: 'open-choice',
+        text: 'What do you take?',
+        repeats: true,
+        extension: [
+          { url: 'https://example.org/clinic-intake/fhir/lookup-source', valueCode: 'medications' },
+        ],
+      },
+      {
+        linkId: 'since-when',
+        type: 'string',
+        text: 'Since when?',
+        enableWhen: [{ question: 'what-do-you-take', operator: 'exists', answerBoolean: true }],
+      },
+    ]);
+  });
+
   it('asks for a text before it adds anything', async () => {
     await show([]);
     await click('Add');

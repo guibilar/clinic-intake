@@ -641,6 +641,7 @@
           "ClinicIntake.Modules.Audit": "[1.0.0, )",
           "ClinicIntake.Modules.Forms": "[1.0.0, )",
           "ClinicIntake.Modules.Intake": "[1.0.0, )",
+          "ClinicIntake.Modules.Integrations": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Npgsql.OpenTelemetry": "[10.0.4, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.22.0, )",
@@ -681,9 +682,24 @@
           "ClinicIntake.Modules.Access": "[1.0.0, )",
           "ClinicIntake.Modules.Audit": "[1.0.0, )",
           "ClinicIntake.Modules.Forms": "[1.0.0, )",
+          "ClinicIntake.Modules.Integrations": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
+      },
+      "clinicintake.modules.integrations": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.FormEngine": "[1.0.0, )",
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "ClinicIntake.Modules.Audit": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "Polly.Core": "[8.9.1, )"
+        }
+      },
+      "clinicintake.simulator": {
+        "type": "Project"
       },
       "Microsoft.AspNetCore.OpenApi": {
         "type": "CentralTransitive",
@@ -763,6 +779,12 @@
         "dependencies": {
           "OpenTelemetry.Api": "[1.22.0, 2.0.0)"
         }
+      },
+      "Polly.Core": {
+        "type": "CentralTransitive",
+        "requested": "[8.9.1, )",
+        "resolved": "8.9.1",
+        "contentHash": "L0vfggkkI2nDAW9lCFYSqX9g/+3TkVXhAq+sh6owBq656X9XW0kE2NG+dPYGNQGeK66HS1rKHRPWMm1bMv91kw=="
       }
     }
   }

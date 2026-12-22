@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Intake.Persistence;
+using ClinicIntake.Modules.Integrations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -23,7 +24,8 @@ public static class IntakeModule
         return services
             .AddDbContext<IntakeDbContext>(options => IntakeDbContext.Configure(options, connectionString))
             .AddHttpContextAccessor()
-            .AddScoped<PatientSessions>();
+            .AddScoped<PatientSessions>()
+            .AddScoped<IDeliveryContent, DeliveryContent>();
     }
 
     public static IEndpointRouteBuilder MapIntakeModule(this IEndpointRouteBuilder endpoints)

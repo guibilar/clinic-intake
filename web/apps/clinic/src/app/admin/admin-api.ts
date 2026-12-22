@@ -5,9 +5,11 @@ import {
   AdminSection,
   AuditEntry,
   DefinitionError,
+  Delivery,
   DependentForm,
   DraftContent,
   FormVersion,
+  IntegrationsState,
   PublishedVersion,
   SectionVersion,
 } from '@clinic-intake/api-client';
@@ -42,6 +44,29 @@ export class AdminApi {
   audit(cursor?: string): Promise<Page<AuditEntry>> {
     const params: Record<string, string> = cursor ? { cursor } : {};
     return firstValueFrom(this.http.get<Page<AuditEntry>>('/api/admin/audit', { params, timeout }));
+  }
+
+  /** Services, their modes, and the numbers of open deliveries. */
+  integrations(): Promise<IntegrationsState> {
+    return firstValueFrom(this.http.get<IntegrationsState>('/api/admin/integrations', { timeout }));
+  }
+
+  async setSimulatorMode(service: string, mode: string): Promise<void> {
+    await firstValueFrom(
+      this.http.put(`/api/admin/integrations/${service}/simulator-mode`, { mode }, { timeout }),
+    );
+  }
+
+  /** The newest delivery first. */
+  deliveries(status: string, cursor?: string): Promise<Page<Delivery>> {
+    const params = { ...(status && { status }), ...(cursor && { cursor }) };
+    return firstValueFrom(
+      this.http.get<Page<Delivery>>('/api/admin/deliveries', { params, timeout }),
+    );
+  }
+
+  async retryDelivery(id: string): Promise<void> {
+    await firstValueFrom(this.http.post(`/api/admin/deliveries/${id}/retry`, null, { timeout }));
   }
 
   create(kind: Kind, slug: string, title: string): Promise<{ readonly id: string }> {

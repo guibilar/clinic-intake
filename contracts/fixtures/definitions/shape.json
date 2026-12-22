@@ -2186,6 +2186,114 @@
           }
         ]
       }
+    },
+    {
+      "name": "an unknown source of a search",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "q",
+                "type": "open-choice",
+                "text": "q",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                    "valueCode": "diseases"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an address as the source of a search",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "q",
+                "type": "open-choice",
+                "text": "q",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                    "valueCode": "https://example.org"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a source of a search as text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "q",
+                "type": "open-choice",
+                "text": "q",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                    "valueString": "medications"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "accepted": [
@@ -2333,6 +2441,42 @@
                 "type": "text",
                 "text": "Q2",
                 "maxLength": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a search",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "q",
+                "type": "open-choice",
+                "text": "q",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                    "valueCode": "medications"
+                  }
+                ]
               }
             ]
           }

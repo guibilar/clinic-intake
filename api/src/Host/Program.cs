@@ -7,6 +7,7 @@ using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake;
+using ClinicIntake.Modules.Integrations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,7 @@ if (args is ["migrate"])
     await FormsModule.MigrateAsync(owner, CancellationToken.None);
     await FormsModule.SeedAsync(owner, AccessModule.SeededWorkspaceId, CancellationToken.None);
     await IntakeModule.MigrateAsync(owner, CancellationToken.None);
+    await IntegrationsModule.MigrateAsync(owner, CancellationToken.None);
     return;
 }
 
@@ -40,6 +42,7 @@ builder.Services.AddAccessModule(
 builder.Services.AddAuditModule(connectionString);
 builder.Services.AddFormsModule(connectionString);
 builder.Services.AddIntakeModule(connectionString);
+builder.Services.AddIntegrationsModule(connectionString, builder.Configuration.GetSection("Integrations"));
 
 var app = builder.Build();
 
@@ -54,6 +57,7 @@ app.MapAccessModule();
 app.MapAuditModule();
 app.MapFormsModule();
 app.MapIntakeModule();
+app.MapIntegrationsModule();
 if (app.Configuration.GetValue<bool>("Diagnostics:Enabled"))
 {
     app.MapDiagnostics();

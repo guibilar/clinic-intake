@@ -5,6 +5,7 @@ import {
   isBefore,
   isComplete,
   itemAt,
+  LOOKUP_SOURCE,
   MAX_VALUE,
   MIN_VALUE,
   newId,
@@ -105,6 +106,16 @@ describe('whyNotEditable', () => {
     ['nothing', []],
     ['an unfinished item', [{ linkId: 'a', type: 'choice' }]],
     ['an unfinished condition', [{ ...ask('a'), enableWhen: [{ question: '', operator: '=' }] }]],
+    [
+      'a search',
+      [
+        {
+          ...ask('a'),
+          type: 'open-choice',
+          extension: [{ url: LOOKUP_SOURCE, valueCode: 'medications' }],
+        },
+      ],
+    ],
     ['an empty list', [{ ...ask('a'), item: [], enableWhen: [], extension: [] }]],
   ])('accepts %s', (_, items) => {
     expect(whyNotEditable(items)).toBeNull();
@@ -129,6 +140,10 @@ describe('whyNotEditable', () => {
     [
       'a limit that is a text',
       [{ ...ask('a'), extension: [{ url: MIN_VALUE, valueInteger: '1' }] }],
+    ],
+    [
+      'a search in an unknown source',
+      [{ ...ask('a'), extension: [{ url: LOOKUP_SOURCE, valueCode: 'x' }] }],
     ],
     ['a name that every object has', [{ ...ask('a'), constructor: 1 }]],
   ])('refuses %s', (_, items) => {

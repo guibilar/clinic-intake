@@ -13,6 +13,8 @@ export function errorText(error: QuestionError, item: FormItem): string {
       return item.type === 'choice' || item.type === 'boolean'
         ? 'Choose an answer.'
         : 'Enter an answer.';
+    case 'answer.duplicate_option':
+      return 'The same answer is there twice. Remove one of them.';
     case 'answer.above_maximum':
       return isDate
         ? `Enter a date that is not after ${limit('maxValue')}.`

@@ -40,9 +40,10 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `GET /api/admin/sections/{id}/dependents` | Active forms with an older version of the section |
 | `POST /api/admin/sections/{id}/publish-dependents` | Publish all affected forms |
 | `GET /api/admin/audit?cursor=&limit=` | Audit log, newest entry first |
-| `GET /api/admin/deliveries` | Delivery status and attempts, without answers |
+| `GET /api/admin/deliveries?status=&cursor=&limit=` | Delivery status and attempts, newest first, without answers |
 | `POST /api/admin/deliveries/{id}/retry` | Retry a delivery that needs attention |
-| `PUT /api/admin/integrations/{name}/simulator-mode` | Demo only: change the failure mode |
+| `GET /api/admin/integrations` | The external services with their simulator mode, and the numbers of open deliveries |
+| `PUT /api/admin/integrations/{name}/simulator-mode` | Demo only: change the failure mode. 404 without a simulator |
 
 ### Clinician
 
@@ -74,6 +75,8 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 - **The list of responses** shows how many flags a response has, but no answer and no flag message, because a message repeats what the patient said. `form` finds all versions of a form, `flag` is `any` or `important`, and `from` (inclusive) and `before` (exclusive) are points in time.
 - **Each read of a response** adds an audit entry, and so does each export. A client that shows a review uses the answer of the `POST` and does not read the response again.
 - **Caching:** a definition's content is immutable, so its response is cacheable for a year. Everything else, with all answers, is never stored (`no-store`).
+- **The medication search** always answers 200 for a text of 3 to 80 characters. When the external service does not answer in time, `available` is false and there are no results. A result is a FHIR coding, so the client can use it as an answer without a change.
+- **A retry of a delivery** that does not need attention returns 409 (`delivery_not_failed`).
 - **Rate limits** return 429 with `Retry-After`.
 
 | Status | Meaning |

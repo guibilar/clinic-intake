@@ -17,6 +17,9 @@ public static class AuditActions
     /// <summary>A newer version than the active one, for example to undo a rollback.</summary>
     public const string FormActivated = "form.activated";
     public const string SectionPublished = "section.published";
+
+    /// <summary>An admin started the delivery to the health record again. The target is the response.</summary>
+    public const string DeliveryRetried = "delivery.retried";
 }
 
 /// <param name="Action">One of <see cref="AuditActions"/>.</param>

@@ -69,6 +69,7 @@ public sealed class FhirResponseTests
                 {
                   "resourceType": "QuestionnaireResponse",
                   "id": "0193e2a0-1111-7000-8000-000000000001",
+                  "identifier": { "system": "https://example.org/clinic-intake/responses", "value": "0193e2a0-1111-7000-8000-000000000001" },
                   "questionnaire": "URL|1",
                   "status": "completed",
                   "authored": "2026-12-22T07:30:00.000000Z",

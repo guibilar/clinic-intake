@@ -35,6 +35,9 @@ public enum ItemType
     String,
     Text,
     Choice,
+
+    /// <summary>A search: the answer is a coded result, or text.</summary>
+    OpenChoice,
 }
 
 public sealed record FormItem

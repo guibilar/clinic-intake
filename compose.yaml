@@ -44,10 +44,21 @@ services:
       Diagnostics__Enabled: "true"
       # Only because this system has no HTTPS. Some browsers refuse a secure cookie on http://localhost.
       SecureCookies: "false"
+      # For the real service: MEDICATION_SEARCH_URL=https://rxnav.nlm.nih.gov/REST/ docker compose up
+      Integrations__MedicationSearchUrl: ${MEDICATION_SEARCH_URL:-http://simulator:8080/REST/}
+      Integrations__HealthRecordUrl: http://simulator:8080/fhir/
+      # Lets an admin play failures on the page "Integrations".
+      Integrations__SimulatorUrl: http://simulator:8080/
       OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
       OTEL_METRIC_EXPORT_INTERVAL: "10000"
     depends_on:
       migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # Plays the two external services. The API does not wait for it, because it must work without them.
+  simulator:
+    build: { context: ./api, target: simulator }
+    image: clinic-intake-simulator
     restart: unless-stopped
 
   web:

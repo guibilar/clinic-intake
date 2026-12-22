@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Polly.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../FormEngine/ClinicIntake.FormEngine.csproj" />
+    <ProjectReference Include="../Access/ClinicIntake.Modules.Access.csproj" />
+    <ProjectReference Include="../Audit/ClinicIntake.Modules.Audit.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ClinicIntake.Host.Tests" />
+  </ItemGroup>
+</Project>

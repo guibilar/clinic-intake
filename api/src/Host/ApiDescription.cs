@@ -61,7 +61,7 @@ internal static class ApiDescription
         }, "One item of a FHIR R4 QuestionnaireResponse.");
         schemas.Remove("IReadOnlyListOfResponseItem");
         // Null values are left out of the JSON.
-        SetOptional("ResponseView", "submittedAt", new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time" });
+        SetOptional("ResponseView", "submittedAt", Time());
         SetOptional("AdminForm", "activeVersion", Integer());
         SetOptional("AdminSection", "latestVersion", Integer());
         SetOptional("FormVersionSummary", "publishedBy", Text());
@@ -70,9 +70,14 @@ internal static class ApiDescription
         SetOptional("AuditEntryView", "staffName", Text());
         SetOptional("AuditEntryView", "traceId", Text());
         SetOptional("PageOfResponseSummary", "next", Text());
+        SetOptional("PageOfDeliveryView", "next", Text());
+        SetOptional("DeliveryView", "nextAttemptAt", Time());
+        SetOptional("DeliveryView", "deliveredAt", Time());
+        SetOptional("DeliveryView", "lastErrorCode", Text());
+        SetOptional("DeliveryView", "externalId", Text());
         foreach (var name in new[] { "ResponseSummary", "ClinicResponse" })
         {
-            SetOptional(name, "reviewedAt", new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time" });
+            SetOptional(name, "reviewedAt", Time());
             SetOptional(name, "reviewedBy", Text());
         }
         schemas["Flag"] = Object(["linkId", "severity", "message"], new()
@@ -86,6 +91,18 @@ internal static class ApiDescription
         schemas["DefinitionError"] = Object(["code"], new() { ["code"] = Text(), ["linkId"] = Text() });
         ((OpenApiSchema)schemas["DraftCheck"]).Properties!["errors"] = ListOf("DefinitionError");
         schemas.Remove("IReadOnlyListOfDefinitionError");
+        schemas["LookupResult"] = Object(["system", "code", "display"], new()
+        {
+            ["system"] = Text(),
+            ["code"] = Text(),
+            ["display"] = Text(),
+        }, "As an answer, it is a FHIR coding with the same fields.");
+        ((OpenApiSchema)schemas["LookupResults"]).Properties!["results"] = ListOf("LookupResult");
+        schemas.Remove("IReadOnlyListOfLookupResult");
+        schemas["IntegrationState"] = Object(["name"], new() { ["name"] = Text(), ["simulatorMode"] = Text() },
+            "Without a simulator, there is no mode.");
+        ((OpenApiSchema)schemas["IntegrationsState"]).Properties!["services"] = ListOf("IntegrationState");
+        schemas.Remove("IReadOnlyListOfIntegrationState");
         ((OpenApiSchema)schemas["DraftContent"]).Properties!["item"] = new OpenApiSchema
         {
             Type = JsonSchemaType.Array,
@@ -144,6 +161,7 @@ internal static class ApiDescription
             schema.Properties![property] = type;
         }
         OpenApiSchema Integer() => new() { Type = JsonSchemaType.Integer };
+        OpenApiSchema Time() => new() { Type = JsonSchemaType.String, Format = "date-time" };
         OpenApiSchema Text() => new() { Type = JsonSchemaType.String };
         IOpenApiSchema Reference(string name) => new OpenApiSchemaReference(name, document);
         OpenApiSchema ListOf(string name) => new() { Type = JsonSchemaType.Array, Items = Reference(name) };

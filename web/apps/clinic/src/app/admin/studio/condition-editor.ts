@@ -247,7 +247,12 @@ export class ConditionEditor {
 
   /** Another question needs another value, so the old one goes. */
   protected setQuestion(index: number, linkId: string): void {
-    const isYesNo = this.studio.find()(linkId)?.type === 'boolean';
+    const type = this.studio.find()(linkId)?.type;
+    if (type === 'open-choice') {
+      this.replace(index, () => ({ question: linkId, operator: 'exists', answerBoolean: true }));
+      return;
+    }
+    const isYesNo = type === 'boolean';
     this.replace(index, () => ({
       question: linkId,
       operator: '=',
@@ -307,7 +312,11 @@ export class ConditionEditor {
 /** The tests that fit the type of the question, and the present one, even when it does not fit. */
 function testsFor(question: DraftItem | undefined, present: Test) {
   const type = question?.type;
-  const tests = [...EQUALITY, ...(type && ORDERED.has(type) ? ORDER : []), ...EXISTENCE];
+  // The answer can be any code or text, so only its existence makes a useful condition.
+  const tests: Test[] =
+    type === 'open-choice'
+      ? [...EXISTENCE]
+      : [...EQUALITY, ...(type && ORDERED.has(type) ? ORDER : []), ...EXISTENCE];
   if (!tests.includes(present)) tests.push(present);
   return tests.map((test) => ({
     test,

@@ -78,6 +78,17 @@
     />
     Patients must answer this question
   </label>
+  } @if (item().type === 'open-choice') {
+  <label class="check">
+    <input
+      #several
+      type="checkbox"
+      [checked]="item().repeats ?? false"
+      (change)="set({ repeats: several.checked || undefined })"
+    />
+    Patients can enter several medications
+  </label>
+  <p class="muted">Patients search a public list, or type a name that is not in it.</p>
   } @if (item().type === 'choice') {
   <label class="check">
     <input

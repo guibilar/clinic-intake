@@ -1,14 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { DraftItem, itemAt, MAX_DEPTH, newId, Path, pinExtension } from './draft-items';
+import {
+  DraftItem,
+  itemAt,
+  LOOKUP_SOURCE,
+  MAX_DEPTH,
+  newId,
+  Path,
+  pinExtension,
+} from './draft-items';
 import { quote, typeName } from './describe';
 import { fieldId, Studio } from './studio';
 
-type NewItem = Pick<DraftItem, 'type' | 'repeats'>;
+type NewItem = Pick<DraftItem, 'type' | 'repeats' | 'extension'>;
 
 const QUESTIONS: readonly NewItem[] = [
   { type: 'boolean' },
   { type: 'choice' },
   { type: 'choice', repeats: true },
+  {
+    type: 'open-choice',
+    repeats: true,
+    extension: [{ url: LOOKUP_SOURCE, valueCode: 'medications' }],
+  },
   { type: 'string' },
   { type: 'text' },
   { type: 'integer' },

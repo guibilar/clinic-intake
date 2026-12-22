@@ -29,8 +29,20 @@ export function optionsOf(item: FormItem): Option[] {
   }));
 }
 
-/** The answers as text, for the review page. */
-export function answerText(item: FormItem, answers: readonly Answer[]): string {
+/**
+ * The answers as text, for the review page.
+ *
+ * @param uncoded What to write after a medication that the patient typed. It has no code, so another system can
+ * misunderstand it.
+ */
+export function answerText(item: FormItem, answers: readonly Answer[], uncoded = ''): string {
+  if (item.type === 'open-choice') {
+    return answers
+      .map(({ valueCoding: coding, valueString: text = '' }) =>
+        coding ? (coding.display ?? coding.code) : text + uncoded,
+      )
+      .join('\n');
+  }
   if (item.type === 'boolean' || item.type === 'choice') {
     return optionsOf(item)
       .filter((option) => answers.some((answer) => option.matches(answer)))

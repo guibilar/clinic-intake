@@ -9,9 +9,11 @@ internal static class LogFields
     private static readonly HashSet<string> Allowed = new(StringComparer.OrdinalIgnoreCase)
     {
         "address",
+        "attempt",
         "envName",
         "formId",
         "formVersion",
+        "outcome",
         "responseId",
         "sectionId",
         "sectionVersion",

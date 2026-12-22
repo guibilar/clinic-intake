@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 6 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. A clinician can read, review, and export the answers. External services arrive in phase 7. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 7 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. A clinician can read, review, and export the answers. Patients can search for a medication, and each submitted form goes to a simulated health record system. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -20,7 +20,7 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 | --- | --- |
 | <img src="docs/images/intake-step.png" width="320" alt="The Symptoms step on a phone, with a follow-up question that appeared after the answer Chest pain"> | <img src="docs/images/intake-review.png" width="320" alt="The review page on a phone, with all answers and the questions that still need one"> |
 
-Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/3.json).
+Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/4.json).
 
 ## The studio
 
@@ -48,6 +48,16 @@ New patients get a published version at once. Patients with an open form keep th
 
 A response always shows the questions that the patient saw, also after the form changed. The export is a FHIR R4 resource, and an independent validator checks it on each test run.
 
+## External services
+
+| Medication search | An outage, shown on purpose |
+| --- | --- |
+| <img src="docs/images/medication-search.png" width="320" alt="A question on a phone with one chosen medication, a search text, and the results of the search"> | <img src="docs/images/integrations.png" width="320" alt="The integrations page: the health record system is set to fail, and a submitted form waits after its first attempt"> |
+
+The two services need opposite designs. A search must answer while the patient types, so it has a short limit and a fallback: the typed name is a valid answer. A delivery can wait, so it goes through an outbox in PostgreSQL and is sent again until it arrives, once. An admin can make each service slow, failing, or rejecting. The patient can always finish. See [Integrations](docs/12-integrations.md).
+
+This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.
+
 ## Run it
 
 You need Docker with Compose. From the repository root:
@@ -60,6 +70,7 @@ docker compose up --build --wait
 | --- | --- |
 | <http://localhost:8080> | The application |
 | <http://localhost:8080/admin> | The staff pages. Sign in as `admin@example.org` or `clinician@example.org`, with the password `local-staff` |
+| <http://localhost:8080/admin/integrations> | Makes an external service fail, and shows each delivery |
 | <http://localhost:8080/diagnostics> | Causes an error on purpose and shows its ID |
 | <http://localhost:3000> | Grafana, with logs, traces, and metrics |
 
@@ -76,6 +87,8 @@ docker compose up --wait migrate database
 dotnet run --project api/src/Host     # http://localhost:5080
 cd web && npm ci && npm start         # http://localhost:4200
 ```
+
+In this setup, no external service is configured: the medication search uses its fallback, and deliveries wait.
 
 | Check | Command |
 | --- | --- |

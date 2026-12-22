@@ -14,6 +14,7 @@ public static class AnswerErrors
     public const string DuplicateItem = "answer.duplicate_item";
     public const string DuplicateOption = "answer.duplicate_option";
     public const string InFuture = "answer.in_future";
+    public const string InvalidCode = "answer.invalid_code";
     public const string InvalidDate = "answer.invalid_date";
     public const string NotAllowed = "answer.not_allowed";
     public const string NumberTooLarge = "answer.number_too_large";
@@ -46,6 +47,8 @@ public static class DefinitionErrors
     public const string LimitInconsistent = "limit.inconsistent";
     public const string LimitNotAllowed = "limit.not_allowed";
     public const string LimitWrongType = "limit.wrong_type";
+    public const string LookupNotAllowed = "lookup.not_allowed";
+    public const string LookupRequired = "lookup.required";
     public const string NoQuestions = "definition.no_questions";
     public const string Shape = "definition.shape";
     public const string TooDeep = "definition.too_deep";
