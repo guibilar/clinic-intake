@@ -1,5 +1,6 @@
 import angular from 'angular-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
@@ -11,7 +12,7 @@ export default defineConfig([
     'packages/api-client/src/schema.ts',
   ]),
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strict, tseslint.configs.stylistic],
   },
   {
@@ -22,6 +23,10 @@ export default defineConfig([
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
     },
     processor: angular.processInlineTemplates,
+  },
+  {
+    files: ['apps/react-demo/**/*.tsx'],
+    extends: [reactHooks.configs.flat.recommended],
   },
   {
     files: ['apps/clinic/**/*.html'],

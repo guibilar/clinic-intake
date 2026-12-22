@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+  readonly '/api/client-errors': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post: operations['reportClientErrors'];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly '/api/workspace': {
     readonly parameters: {
       readonly query?: never;
@@ -549,6 +565,23 @@ export interface components {
       readonly version: number;
       readonly traceId?: string;
     };
+    /** @description Codes: uncaught, save_failed, unknown_type. */
+    readonly ClientError: {
+      readonly code: string;
+      readonly componentType?: string;
+      readonly traceId?: string;
+    };
+    readonly ClientReport: {
+      readonly version: string;
+      readonly route: string;
+      readonly errors: readonly components['schemas']['ClientError'][];
+      readonly vitals: readonly components['schemas']['ClientVital'][];
+    };
+    /** @description Names: LCP, INP, CLS. */
+    readonly ClientVital: {
+      readonly name: string;
+      readonly value: number;
+    };
     readonly ClinicResponse: {
       /** Format: uuid */
       readonly id: string;
@@ -769,6 +802,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  readonly reportClientErrors: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody: {
+      readonly content: {
+        readonly 'application/json': components['schemas']['ClientReport'];
+      };
+    };
+    readonly responses: {
+      /** @description No Content */
+      readonly 204: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      readonly 400: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Too Many Requests */
+      readonly 429: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
   readonly getWorkspace: {
     readonly parameters: {
       readonly query?: never;

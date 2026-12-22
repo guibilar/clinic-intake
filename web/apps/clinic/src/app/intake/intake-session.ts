@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { FormDefinition, ResponseItem } from '@clinic-intake/form-engine';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
+import { ClientReports } from '../core/client-reports';
 import { FormState } from '../renderer/form-state';
 import { IntakeApi, Revised } from './intake-api';
 
@@ -18,6 +19,7 @@ export type SaveState = 'saved' | 'waiting' | 'saving' | 'failed' | 'refused';
 @Injectable()
 export class IntakeSession {
   private readonly api = inject(IntakeApi);
+  private readonly reports = inject(ClientReports);
 
   readonly status = signal<'loading' | 'failed' | 'none' | 'expired' | 'draft' | 'submitted'>(
     'loading',
@@ -134,6 +136,8 @@ export class IntakeSession {
       this.confirmed(text);
     } catch (error) {
       if (await this.handleOutdatedPage(error)) return;
+      // Only the first one: the next tries fail for the same reason.
+      if (!this.saveFailed()) this.reports.saveFailed(toApiProblem(error).traceId);
       if (error instanceof HttpErrorResponse && isFinal(error.status)) {
         this.saveState.set('refused');
         this.saveFailed.set(true);

@@ -1,9 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  forwardRef,
+  inject,
+  input,
+} from '@angular/core';
 import { FormItem } from '@clinic-intake/form-engine';
+import { isQuestion, isSupported } from '@clinic-intake/form-view';
+import { ClientReports } from '../core/client-reports';
 import { ChoiceQuestion } from './choice-question';
-import { FormState, isQuestion } from './form-state';
 import { LookupQuestion } from './lookup-question';
 import { TextQuestion } from './text-question';
+import { FormState } from './form-state';
 
 /** Draws one item of a form, and the items in it. The definition decides everything that appears. */
 @Component({
@@ -71,6 +81,7 @@ import { TextQuestion } from './text-question';
 export class FormItemView {
   readonly item = input.required<FormItem>();
   readonly state = input.required<FormState>();
+  private readonly reports = inject(ClientReports);
   protected readonly id = computed(() => `group-${this.item().linkId}`);
   protected readonly kind = computed(() => {
     const { type } = this.item();
@@ -78,4 +89,11 @@ export class FormItemView {
     if (type === 'open-choice') return 'lookup';
     return isQuestion(this.item()) ? 'text' : type;
   });
+
+  constructor() {
+    effect(() => {
+      const item = this.item();
+      if (!isSupported(item)) this.reports.unknownType(item.type);
+    });
+  }
 }

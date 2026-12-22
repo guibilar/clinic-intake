@@ -1,5 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  ErrorHandler,
+  inject,
+  provideBrowserGlobalErrorListeners,
+  provideEnvironmentInitializer,
+} from '@angular/core';
 import {
   provideRouter,
   TitleStrategy,
@@ -8,6 +14,7 @@ import {
   withNavigationErrorHandler,
 } from '@angular/router';
 import { routes } from './app.routes';
+import { ClientReports, measureVitals, ReportingErrorHandler } from './core/client-reports';
 import { loadPageAgain } from './core/load-page-again';
 import { PageTitle } from './core/page-title';
 
@@ -22,5 +29,10 @@ export const appConfig: ApplicationConfig = {
       withNavigationErrorHandler(loadPageAgain),
     ),
     { provide: TitleStrategy, useExisting: PageTitle },
+    { provide: ErrorHandler, useClass: ReportingErrorHandler },
+    provideEnvironmentInitializer(() => {
+      const reports = inject(ClientReports);
+      addEventListener('load', () => void measureVitals(reports), { once: true });
+    }),
   ],
 };

@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { allItems, FormState, isQuestion, isSupported } from '../renderer/form-state';
-import { errorText } from '../renderer/error-text';
-import { answerText } from '../renderer/options';
+import { allItems, answerText, errorText, isQuestion, isSupported } from '@clinic-intake/form-view';
+import { FormState } from '../renderer/form-state';
 
 /** All questions that apply to the patient, with their answers. */
 @Component({

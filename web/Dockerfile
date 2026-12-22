@@ -2,8 +2,10 @@ FROM node:24-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY apps/clinic/package.json apps/clinic/
+COPY apps/react-demo/package.json apps/react-demo/
 COPY packages/api-client/package.json packages/api-client/
 COPY packages/form-engine/package.json packages/form-engine/
+COPY packages/form-view/package.json packages/form-view/
 COPY e2e/package.json e2e/
 RUN npm ci --no-audit --no-fund
 COPY apps/ apps/
@@ -14,3 +16,4 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:stable-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/clinic/dist/clinic/browser /usr/share/nginx/html
+COPY --from=build /src/apps/react-demo/dist /usr/share/nginx/html/react

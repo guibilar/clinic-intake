@@ -16,8 +16,10 @@
     "@angular/router": "^22.3.0",
     "@clinic-intake/api-client": "0.0.0",
     "@clinic-intake/form-engine": "0.0.0",
+    "@clinic-intake/form-view": "0.0.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

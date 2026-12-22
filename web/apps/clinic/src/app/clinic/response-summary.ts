@@ -15,17 +15,17 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Review } from '@clinic-intake/api-client';
+import { allItems, answerText } from '@clinic-intake/form-view';
 import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
 import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
 import { AnswerList } from '../intake/answer-list';
 import { IntakeApi } from '../intake/intake-api';
-import { allItems, FormState } from '../renderer/form-state';
-import { answerText } from '../renderer/options';
 import { FocusOnShow } from '../staff/focus-on-show';
 import { referenceOf } from '../staff/reference';
 import { StaffSession } from '../staff/staff-session';
 import { ClinicApi } from './clinic-api';
+import { FormState } from '../renderer/form-state';
 
 const IMPORTANT = 'important';
 const UNCODED = ' (as typed, no code)';

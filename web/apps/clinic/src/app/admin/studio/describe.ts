@@ -1,5 +1,5 @@
 import { Condition, Extension, ItemType, Operator } from '@clinic-intake/form-engine';
-import { formatDate } from '../../renderer/error-text';
+import { formatDate } from '@clinic-intake/form-view';
 import {
   DraftItem,
   FLAG_RULE,
