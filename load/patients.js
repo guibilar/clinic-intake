@@ -57,7 +57,7 @@ export const options = {
 
 /** Refused and failed requests by status. 0 means no answer. */
 const statuses = {};
-for (const status of [0, 400, 401, 404, 409, 412, 422, 429, 500, 502, 503, 504]) {
+for (const status of [0, 400, 401, 404, 409, 412, 422, 428, 429, 500, 502, 503, 504]) {
   statuses[`status_${status}`] = new Counter(`status_${status}`);
 }
 
@@ -70,6 +70,7 @@ const count = (reply) => {
   statuses[`status_${reply.status}`]?.add(1);
   return reply;
 };
+const succeeded = ({ status }) => status >= 200 && status < 300;
 const JSON_TYPE = { 'Content-Type': 'application/json' };
 
 export default function () {
@@ -97,7 +98,7 @@ function start() {
       params('start', JSON_TYPE),
     ),
   );
-  if (!check(reply, { started: ({ status }) => status < 300 })) return;
+  if (!check(reply, { started: succeeded })) return;
   const current = count(http.get(`${URL}/api/responses/current`, params('resume')));
   if (current.status !== 200) return;
   const definition = count(
@@ -123,7 +124,7 @@ function save() {
       params('save', { ...JSON_TYPE, 'If-Match': form.etag }),
     ),
   );
-  if (check(reply, { saved: ({ status }) => status < 300 })) form.etag = reply.headers.Etag;
+  if (check(reply, { saved: succeeded })) form.etag = reply.headers.Etag;
   // The page loads the form again after a conflict, for example when an answer to a save got lost.
   else if (reply.status === 412 || reply.status === 409) reload();
   else if (reply.status === 401) form = null;
@@ -137,7 +138,7 @@ function submit() {
       params('submit', { 'If-Match': form.etag }),
     ),
   );
-  if (check(reply, { submitted: ({ status }) => status < 300 })) form = null;
+  if (check(reply, { submitted: succeeded })) form = null;
   else if (reply.status === 412 || reply.status === 409) reload();
 }
 

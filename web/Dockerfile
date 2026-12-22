@@ -14,6 +14,10 @@ RUN npm run build
 
 # Runs as a user that is not root.
 FROM nginxinc/nginx-unprivileged:stable-alpine
+# Each request needs two connections, and the default of 1024 for a worker process is not enough under load.
+USER root
+RUN sed -i 's/worker_connections .*/worker_connections  8192;/' /etc/nginx/nginx.conf && grep -q 8192 /etc/nginx/nginx.conf
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/clinic/dist/clinic/browser /usr/share/nginx/html
 COPY --from=build /src/apps/react-demo/dist /usr/share/nginx/html/react
