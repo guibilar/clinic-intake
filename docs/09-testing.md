@@ -14,7 +14,7 @@
 | Integration adapters | Each failure mode, timeout, and circuit state | xUnit with the simulator |
 | Contract | OpenAPI and generated types are current | CI comparison |
 | Component | Each question type and the fallback | Angular and React test tools |
-| End to end | The demo story; patient pages in Chromium, WebKit, and Firefox | Playwright |
+| End to end | The demo story, with publishing and rollback; patient pages in Chromium, WebKit, and Firefox | Playwright |
 | Accessibility | Patient pages | axe, plus a manual checklist |
 | Architecture | Module boundaries | Automated dependency test |
 | Load | Scalability targets | k6 |

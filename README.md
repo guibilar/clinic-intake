@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 3 of 9.** A patient can choose a form, answer it with automatic saves, and submit it. Staff pages arrive from phase 4. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 4 of 9.** A patient can answer a form and submit it. An admin can change a form, publish it, and take a version back. The visual editor arrives in phase 5. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -20,7 +20,15 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 | --- | --- |
 | <img src="docs/images/intake-step.png" width="320" alt="The Symptoms step on a phone, with a follow-up question that appeared after the answer Chest pain"> | <img src="docs/images/intake-review.png" width="320" alt="The review page on a phone, with all answers and the questions that still need one"> |
 
-Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/2.json).
+Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/3.json).
+
+## Publishing
+
+| A form | A shared section |
+| --- | --- |
+| <img src="docs/images/admin-publish.png" width="320" alt="The editor after a publication: version 3 is active, and versions 1 and 2 can become active again"> | <img src="docs/images/admin-section.png" width="320" alt="A new version of the section Medications, with the two forms that still use version 1 and a button that updates both"> |
+
+New patients get a published version at once. Patients with an open form keep the version that they started.
 
 ## Run it
 
@@ -33,6 +41,7 @@ docker compose up --build --wait
 | Address | What it is |
 | --- | --- |
 | <http://localhost:8080> | The application |
+| <http://localhost:8080/admin> | The staff pages. Sign in as `admin@example.org` with the password `local-staff` |
 | <http://localhost:8080/diagnostics> | Causes an error on purpose and shows its ID |
 | <http://localhost:3000> | Grafana, with logs, traces, and metrics |
 

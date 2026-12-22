@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phases 0 to 2 are complete. Phase 3 is in review.
+**Now:** phases 0 to 3 are complete. Phase 4 is in review.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |

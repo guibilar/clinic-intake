@@ -23,6 +23,73 @@ namespace ClinicIntake.Modules.Access.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ClinicIntake.Modules.Access.StaffMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("role");
+
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff");
+
+                    b.HasIndex("WorkspaceId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ux_staff_workspace_email");
+
+                    b.ToTable("staff", "access");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Access.StaffSession", b =>
+                {
+                    b.Property<byte[]>("TokenHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.HasKey("TokenHash")
+                        .HasName("pk_staff_session");
+
+                    b.HasIndex("StaffId")
+                        .HasDatabaseName("ix_staff_session_staff");
+
+                    b.ToTable("staff_session", "access");
+                });
+
             modelBuilder.Entity("ClinicIntake.Modules.Access.Workspace", b =>
                 {
                     b.Property<Guid>("Id")
@@ -51,6 +118,26 @@ namespace ClinicIntake.Modules.Access.Persistence.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Name = "Harbor Clinic"
                         });
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Access.StaffMember", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Access.Workspace", null)
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_workspace");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Access.StaffSession", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Access.StaffMember", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_session_staff");
                 });
 #pragma warning restore 612, 618
         }

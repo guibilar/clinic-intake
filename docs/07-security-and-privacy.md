@@ -22,7 +22,7 @@ The demo stores invented data, but the design treats every answer as sensitive.
 ## Authentication
 
 - **Patients** receive a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database stores only its hash. It expires 24 hours after the start of the form, and it ends when the same browser starts another form. Only a system without HTTPS, such as a local one, turns `Secure` off.
-- **Staff** use ASP.NET Core Identity with a cookie.
+- **Staff** sign in with an email address and a password, which is stored as a hash of ASP.NET Core Identity. They get the same kind of session as a patient, in a separate `SameSite=Strict` cookie, for 10 hours. The server reads it for each request, so a sign-out works at once. An account accepts 10 attempts each minute and instance, and an unknown address gets the same answer as a wrong password. Accounts exist only when `Demo:StaffPassword` is set during a migration.
 - **Demo visitors** receive a session for their own workspace and can switch roles only inside it.
 
 ## Authorization
@@ -36,7 +36,7 @@ The demo stores invented data, but the design treats every answer as sensitive.
 | View and retry deliveries | No | No | Yes |
 | Read the audit log | No | No | Yes |
 
-Endpoints deny access by default. An admin cannot read answers, because form editing does not need them.
+Each endpoint states who can use it, and a test fails when one does not. An admin cannot read answers, because form editing does not need them.
 
 ## Baseline
 

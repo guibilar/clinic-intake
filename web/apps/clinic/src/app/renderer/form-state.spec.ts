@@ -35,9 +35,12 @@ interface Generated {
 const LIMITS = [
   'answer.above_maximum',
   'answer.below_minimum',
+  'answer.in_future',
   'answer.too_long',
   'answer.too_many_decimals',
 ];
+/** After every date of the generated answers, and before the clock of any computer that runs this. */
+const TODAY = '2026-02-01';
 const IMPOSSIBLE = [
   'answer.unknown_option',
   'answer.duplicate_option',
@@ -59,16 +62,18 @@ describe('FormState', () => {
       const definition = formOf(items);
       for (const { answers } of responses) {
         const saved = new FormState(definition, answers);
-        const codes = evaluate(definition, answers, 'draft').errors.map((error) => error.code);
+        const codes = evaluate(definition, answers, 'draft', TODAY).errors.map(
+          (error) => error.code,
+        );
         // Options and the number of answers are fixed by the page, so a patient cannot cause these.
         if (codes.some((code) => IMPOSSIBLE.includes(code))) continue;
         cases++;
         const sent = saved.response();
-        const refused = evaluate(definition, sent, 'draft').errors.filter(
+        const refused = evaluate(definition, sent, 'draft', TODAY).errors.filter(
           ({ code }) => !LIMITS.includes(code),
         );
         expect(refused).toEqual([]);
-        expect([...saved.enabled()]).toEqual(evaluate(definition, sent, 'draft').enabled);
+        expect([...saved.enabled()]).toEqual(evaluate(definition, sent, 'draft', TODAY).enabled);
         expect(new FormState(definition, sent).response()).toEqual(sent);
       }
     }
@@ -134,5 +139,22 @@ describe('FormState', () => {
     expect(state.visibleError('smokes')).toBeNull();
     expect(state.showErrors(form.item[0] as FormItem)).toBe('smokes');
     expect(state.visibleError('smokes')).toBe('answer.required');
+  });
+
+  it('compares a date with the day where the patient is, not with the day in UTC', () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 5, 23, 59) });
+    try {
+      const url = 'https://example.org/clinic-intake/fhir/not-in-future';
+      const born = item('born', 'date', { extension: [{ url, valueBoolean: true }] });
+      state = new FormState(formOf([item('s', 'group', { item: [born] })]), []);
+      state.setAnswers('born', [{ valueDate: '2027-01-05' }]);
+      expect(state.errors().size).toBe(0);
+      state.setAnswers('born', [{ valueDate: '2027-01-06' }]);
+      expect(state.errors().get('born')).toBe('answer.in_future');
+      // The API keeps it in a draft, as it does with other limits.
+      expect(state.hasUnsent()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

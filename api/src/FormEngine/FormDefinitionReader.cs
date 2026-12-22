@@ -17,7 +17,7 @@ public static partial class FormDefinitionReader
     private const int MaxTextLength = 1000;
     private const int MaxCodeLength = 64;
     private const int MaxAnswerLength = 10_000;
-    private const int FormatVersion = 1;
+    internal const int FormatVersion = 1;
 
     public static FormDefinitionResult Read(ReadOnlyMemory<byte> json)
     {
@@ -101,6 +101,7 @@ public static partial class FormDefinitionReader
             extension is { ValueBoolean: null, ValueString: null, ValueCode: null, ValueCoding: null, Parts: null }
             && Value.Only(extension) is not null
             && HasShape(extension.ValueInteger, extension.ValueDate, null, null),
+        ItemRules.NotInFutureUrl => extension == new Extension { Url = extension.Url, ValueBoolean = true },
         ItemRules.FlagRuleUrl =>
             extension == new Extension { Url = extension.Url, Parts = extension.Parts }
             && ItemRules.ReadFlagRule(extension) is { } rule

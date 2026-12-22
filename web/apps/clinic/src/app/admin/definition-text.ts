@@ -1,0 +1,101 @@
+/** The order in which a person reads an item. The database does not keep the order of the author. */
+const FIELDS = [
+  'linkId',
+  'type',
+  'text',
+  'required',
+  'repeats',
+  'maxLength',
+  'enableWhen',
+  'enableBehavior',
+  'question',
+  'operator',
+  'answerOption',
+  'url',
+  'extension',
+  'item',
+];
+
+export function toText(items: readonly unknown[]): string {
+  return JSON.stringify(inOrder(items), null, 2);
+}
+
+function inOrder(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(inOrder);
+  if (typeof value !== 'object' || value === null) return value;
+  const rank = (name: string) => {
+    const index = FIELDS.indexOf(name);
+    return index < 0 ? FIELDS.length : index;
+  };
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([a], [b]) => rank(a) - rank(b))
+      .map(([name, child]) => [name, inOrder(child)]),
+  );
+}
+
+/** The items, or a sentence that says why the text is not a list of items. */
+export function fromText(text: string): readonly unknown[] | string {
+  try {
+    const value: unknown = JSON.parse(text);
+    if (!Array.isArray(value)) return 'The questions must be a list: [ … ].';
+    // The parser keeps only the last one, and the author does not notice what is lost.
+    return countFields(value) < countNames(text)
+      ? 'A field appears twice in the same place. Remove one of them.'
+      : value;
+  } catch (error) {
+    return `This is not correct JSON. ${error instanceof Error ? error.message : ''}`;
+  }
+}
+
+function countFields(value: unknown): number {
+  if (typeof value !== 'object' || value === null) return 0;
+  const children: unknown[] = Object.values(value);
+  const own = Array.isArray(value) ? 0 : children.length;
+  return children.reduce<number>((sum, child) => sum + countFields(child), own);
+}
+
+/** In correct JSON, only the name of a field has a colon after it. */
+function countNames(text: string): number {
+  return [...text.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/g)].filter(([, colon]) => colon).length;
+}
+
+const PROBLEMS: Partial<Record<string, string>> = {
+  'condition.behavior_missing': 'Several conditions need enableBehavior: all or any.',
+  'condition.not_earlier': 'A condition can refer only to an earlier question.',
+  'condition.operator_not_allowed': 'This operator works only with numbers and dates.',
+  'condition.too_many': 'An item can have at most 10 conditions.',
+  'condition.unknown_option':
+    'A condition or flag names an option that the question does not have.',
+  'condition.unknown_question': 'A condition refers to a question that does not exist.',
+  'condition.wrong_type': 'The value in a condition or flag does not fit the question.',
+  'flag.not_allowed': 'Only a question can have a flag.',
+  'item.children_not_allowed': 'Only a section can contain items.',
+  'item.duplicate_link_id': 'Another item has the same linkId.',
+  'item.empty_section': 'This section has no items.',
+  'item.repeats_not_allowed': 'Only a choice question can have repeats.',
+  'item.required_not_allowed': 'Only a question can be required.',
+  'item.top_level_not_section': 'The top level can contain only sections.',
+  'limit.duplicate': 'A limit appears twice.',
+  'limit.inconsistent': 'The minimum is above the maximum.',
+  'limit.not_allowed': 'This type of question cannot have this limit.',
+  'limit.wrong_type': 'The limit does not fit the type of the question.',
+  'definition.no_questions': 'There are no questions.',
+  'definition.shape':
+    'A field is missing, unknown, or has a wrong value. Compare your items with a published form.',
+  'definition.too_deep': 'The sections are nested too deeply.',
+  'definition.too_large': 'The form is too large.',
+  'definition.too_many_items': 'A form can have at most 300 items.',
+  'option.duplicate': 'Two options have the same code.',
+  'option.missing': 'A choice question needs options.',
+  'option.not_allowed': 'Only a choice question can have options.',
+  'option.too_many': 'A question can have at most 100 options.',
+  'section.not_allowed_here': 'A shared section cannot contain another one.',
+  'section.reference_invalid':
+    'A reference to a shared section needs a linkId, the type group, and one extension with the section and its version.',
+  'section.unknown_version': 'This version of the shared section does not exist.',
+};
+
+export function problemText(code: string): string {
+  return PROBLEMS[code] ?? `The form breaks the rule ${code}.`;
+}

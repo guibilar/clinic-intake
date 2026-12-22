@@ -14,13 +14,13 @@ Two consequences for developers: a log entry holds the message **template**, not
 
 - Structured JSON to standard output, collected by the platform.
 - UTC timestamps and stable event names.
-- Every entry has `service`, `version`, `environment`, `traceId`, and `event`. Entries also have `workspaceId`, `formId`, `formVersion`, and `responseId` when relevant.
+- Every entry has `service`, `version`, `environment`, `traceId`, and `event`. Entries also have `workspaceId`, `formId`, `formVersion`, `sectionId`, `sectionVersion`, `responseId`, and `staffId` when relevant.
 
 | Level | Use | Example |
 | --- | --- | --- |
 | Error | A request or job failed unexpectedly | `response.save_failed` |
 | Warning | Unusual, but handled | `definition.unknown_type` |
-| Information | A business event | `form.published`, `response.submitted` |
+| Information | A business event | `staff.signed_in`, `form.published`, `response.submitted` |
 | Debug | Local diagnosis, off in production | `rules.evaluated` |
 
 Expected validation failures are metrics, not errors. Autosaves are metrics and sampled traces, not Information logs, because their volume hides useful events.
@@ -45,6 +45,7 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 | `intake.save.conflicts` | none |
 | `intake.validation.failures` | rule code |
 | `forms.published`, `forms.rolled_back` | none |
+| `staff.sign_in.failures` | reason |
 | `rules.evaluation.duration` | operation |
 | `definitions.cache.requests` | hit or miss |
 | `integration.requests`, `integration.duration` | service, outcome |

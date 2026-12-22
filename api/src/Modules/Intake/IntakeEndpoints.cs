@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Text.Json;
 using ClinicIntake.FormEngine;
 using ClinicIntake.Modules.Access;
@@ -18,9 +17,6 @@ internal sealed class IntakeEvents;
 
 internal static class IntakeEndpoints
 {
-    /// <summary>Bounds the size of an error response. A correct client never comes near it.</summary>
-    private const int MaxErrors = 100;
-
     /// <summary>
     /// A draft can break these limits, so that one wrong number does not stop the save of all other answers.
     /// A submission cannot.
@@ -29,6 +25,7 @@ internal static class IntakeEndpoints
     [
         AnswerErrors.AboveMaximum,
         AnswerErrors.BelowMinimum,
+        AnswerErrors.InFuture,
         AnswerErrors.TooLong,
         AnswerErrors.TooManyDecimals,
     ];
@@ -46,7 +43,7 @@ internal static class IntakeEndpoints
     {
         if (await catalog.FindActiveAsync(request.FormId, cancellationToken) is not { } form)
         {
-            return Problem(StatusCodes.Status404NotFound, "not_found");
+            return Problems.NotFound();
         }
         var response = new Response
         {
@@ -84,6 +81,7 @@ internal static class IntakeEndpoints
         PatientSessions sessions,
         IFormCatalog catalog,
         IntakeDbContext database,
+        TimeProvider time,
         HttpContext http,
         CancellationToken cancellationToken)
     {
@@ -93,7 +91,7 @@ internal static class IntakeEndpoints
         }
         if (response.SubmittedAt is not null)
         {
-            return Problem(StatusCodes.Status409Conflict, "response_submitted");
+            return Problems.Of(StatusCodes.Status409Conflict, "response_submitted");
         }
         if (RevisionProblem(http.Request, response) is { } problem)
         {
@@ -101,7 +99,7 @@ internal static class IntakeEndpoints
         }
 
         var form = await FormOfAsync(catalog, response, cancellationToken);
-        var rejected = Evaluate(form, request.Answers, EvaluationMode.Draft).Errors
+        var rejected = Evaluate(form, request.Answers, EvaluationMode.Draft, time).Errors
             .Where(error => !AllowedInDraft.Contains(error.Code))
             .ToList();
         if (rejected.Count > 0)
@@ -143,7 +141,7 @@ internal static class IntakeEndpoints
             return problem;
         }
 
-        var result = Evaluate(form, ReadAnswers(response), EvaluationMode.Submit);
+        var result = Evaluate(form, ReadAnswers(response), EvaluationMode.Submit, time);
         if (result.Errors.Count > 0)
         {
             return Rejected(result.Errors);
@@ -186,10 +184,13 @@ internal static class IntakeEndpoints
         await catalog.FindVersionAsync(response.FormVersionId, cancellationToken)
             ?? throw new InvalidOperationException("The form version of a response is missing.");
 
-    private static Evaluation Evaluate(PublishedForm form, IReadOnlyList<ResponseItem> answers, EvaluationMode mode)
+    private static Evaluation Evaluate(
+        PublishedForm form, IReadOnlyList<ResponseItem> answers, EvaluationMode mode, TimeProvider time)
     {
+        // The server does not know where the patient is, so it takes the latest date on Earth. The page is exact.
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime.AddHours(14));
         var start = Stopwatch.GetTimestamp();
-        var result = FormEvaluator.Evaluate(form.Definition, answers, mode);
+        var result = FormEvaluator.Evaluate(form.Definition, answers, mode, today);
         IntakeMetrics.Evaluated(Stopwatch.GetElapsedTime(start), mode);
         return result;
     }
@@ -222,42 +223,31 @@ internal static class IntakeEndpoints
     private static void SetRevision(HttpResponse http, Response response) =>
         http.Headers.ETag = TagOf(response);
 
-    /// <summary>
-    /// With the ID, because another tab can start another form. The two responses can have the same revision.
-    /// </summary>
-    private static string TagOf(Response response) =>
-        string.Create(CultureInfo.InvariantCulture, $"\"{response.Id:N}-{response.Revision}\"");
+    private static string TagOf(Response response) => Revisions.TagOf(response.Id, response.Revision);
 
     private static ProblemHttpResult? RevisionProblem(HttpRequest request, Response response)
     {
-        var tags = request.GetTypedHeaders().IfMatch;
-        if (tags.Count == 0)
+        var problem = Revisions.Check(request, TagOf(response));
+        if (problem?.StatusCode == StatusCodes.Status412PreconditionFailed)
         {
-            return Problem(StatusCodes.Status428PreconditionRequired, "revision_required");
+            IntakeMetrics.Conflict();
         }
-        // A proxy that compresses a response marks its tag as weak. The revision in it is still exact.
-        return tags is [var tag] && tag.Tag == TagOf(response) ? null : OldRevision();
+        return problem;
     }
 
     private static ProblemHttpResult OldRevision()
     {
         IntakeMetrics.Conflict();
-        return Problem(StatusCodes.Status412PreconditionFailed, "old_revision");
+        return Problems.OldRevision();
     }
 
-    private static ProblemHttpResult NoSession() => Problem(StatusCodes.Status401Unauthorized, "no_session");
+    private static ProblemHttpResult NoSession() => Problems.Of(StatusCodes.Status401Unauthorized, "no_session");
 
     private static ProblemHttpResult Rejected(IReadOnlyCollection<AnswerError> errors)
     {
         IntakeMetrics.Rejected(errors);
-        return Problem(
-            StatusCodes.Status422UnprocessableEntity,
-            "answers_rejected",
-            new KeyValuePair<string, object?>("errors", errors.Take(MaxErrors).ToList()));
+        return Problems.Rejected("answers_rejected", errors);
     }
-
-    private static ProblemHttpResult Problem(int status, string code, params KeyValuePair<string, object?>[] more) =>
-        TypedResults.Problem(statusCode: status, extensions: [new("code", code), .. more]);
 }
 
 public sealed record StartRequest(Guid FormId);

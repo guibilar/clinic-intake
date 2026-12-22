@@ -16,6 +16,10 @@ public sealed record FormDefinition
     public required IReadOnlyList<Extension> Extension { get; init; }
     public required IReadOnlyList<FormItem> Item { get; init; }
 
+    /// <summary>The extension that each form of the current format has.</summary>
+    public static Extension CurrentFormat { get; } =
+        new() { Url = ItemRules.FormatVersionUrl, ValueInteger = FormDefinitionReader.FormatVersion };
+
     /// <summary>The definition for a patient, who must not see which answers raise a flag.</summary>
     public FormDefinition WithoutFlagRules() => this with { Item = [.. Item.Select(item => item.WithoutFlagRules())] };
 }

@@ -1,5 +1,7 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 import { Home } from './home/home';
+import type { Kind } from './admin/admin-api';
+import type { Editor } from './admin/editor';
 import type { Intake } from './intake/intake';
 
 export const routes: Routes = [
@@ -16,5 +18,29 @@ export const routes: Routes = [
     loadComponent: () => import('./intake/intake').then((m) => m.Intake),
     canDeactivate: [(page: Intake, _route, _state, next) => page.canLeave(next.url)],
   },
+  {
+    path: 'admin',
+    loadComponent: () => import('./admin/staff-area').then((m) => m.StaffArea),
+    children: [
+      {
+        path: '',
+        title: 'Forms and sections',
+        loadComponent: () => import('./admin/overview').then((m) => m.Overview),
+      },
+      editorOf('forms'),
+      editorOf('sections'),
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];
+
+function editorOf(kind: Kind): Route {
+  return {
+    path: `${kind}/:id`,
+    title: 'Edit',
+    data: { kind },
+    loadComponent: () => import('./admin/editor').then((m) => m.Editor),
+    // There is no page while the staff area shows the sign-in form in its place.
+    canDeactivate: [(page: Editor | null) => page?.canLeave() ?? true],
+  };
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 
 namespace ClinicIntake.FormEngine.Tests;
@@ -5,6 +6,9 @@ namespace ClinicIntake.FormEngine.Tests;
 /// <summary>The TypeScript engine runs the same cases, in <c>web/packages/form-engine/test</c>.</summary>
 public sealed class EvaluationFixtureTests
 {
+    /// <summary>For cases that do not name a day. The TypeScript tests use the same one.</summary>
+    private const string DefaultToday = "2026-01-01";
+
     public static TheoryData<string, string> Cases()
     {
         var data = new TheoryData<string, string>();
@@ -51,7 +55,8 @@ public sealed class EvaluationFixtureTests
         var result = FormEvaluator.Evaluate(
             read.Definition!,
             item["answers"].As<ResponseItem[]>(),
-            Enum.Parse<EvaluationMode>((string)item["mode"]!, ignoreCase: true));
+            Enum.Parse<EvaluationMode>((string)item["mode"]!, ignoreCase: true),
+            DateOnly.ParseExact((string?)item["today"] ?? DefaultToday, "yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         var expected = item["expected"]!;
         Assert.Equal(expected["enabled"].As<string[]>(), result.Enabled);

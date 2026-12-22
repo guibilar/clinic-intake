@@ -38,8 +38,27 @@ public sealed class DatabaseFixture : IAsyncLifetime
     {
         await AccessModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
         await FormsModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
+        await FormsModule.SeedAsync(OwnerConnectionString, AccessModule.SeededWorkspaceId, CancellationToken.None);
         await IntakeModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
     }
+
+    public const string StaffPassword = "test-staff";
+
+    /// <summary>A new clinic with the seeded staff and forms, so that a test can publish without an effect on others.</summary>
+    public async Task<Guid> CreateWorkspaceAsync()
+    {
+        var id = Guid.CreateVersion7();
+        await SqlAsync($"INSERT INTO access.workspace (id, name, created_at) VALUES ('{id}', 'Test clinic', now())");
+        await SeedStaffAsync(id, StaffPassword);
+        await SeedFormsAsync(id);
+        return id;
+    }
+
+    public Task SeedStaffAsync(Guid workspaceId, string password) =>
+        AccessModule.SeedStaffAsync(OwnerConnectionString, workspaceId, password, CancellationToken.None);
+
+    public Task SeedFormsAsync(Guid workspaceId) =>
+        FormsModule.SeedAsync(OwnerConnectionString, workspaceId, CancellationToken.None);
 
     /// <summary>Runs SQL as the owner, to prepare or read what the API does not show.</summary>
     public async Task<object?> SqlAsync(string sql)

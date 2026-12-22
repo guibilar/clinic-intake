@@ -10,7 +10,10 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       <p class="demo-notice">
         <strong>Demo.</strong> Use invented information only. Do not enter real health data.
       </p>
-      <p class="home"><a routerLink="/">Clinic Intake</a></p>
+      <nav>
+        <a class="home" routerLink="/">Clinic Intake</a>
+        <a routerLink="/admin">Staff</a>
+      </nav>
     </header>
     <main><router-outlet /></main>
   `,
@@ -21,13 +24,17 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       background: var(--notice);
       text-align: center;
     }
-    .home,
+    nav,
     main {
       max-width: 44rem;
       margin: 0 auto;
       padding: 1rem;
     }
-    .home a {
+    nav {
+      display: flex;
+      justify-content: space-between;
+    }
+    .home {
       font-weight: 700;
       text-decoration: none;
     }

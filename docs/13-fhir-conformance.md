@@ -42,12 +42,13 @@ An author who wants "answered, but not X" uses two conditions, `exists` and `!=`
 | `http://hl7.org/fhir/StructureDefinition/minValue`, `maxValue` | FHIR |
 | `https://example.org/clinic-intake/fhir/format-version` | This project |
 | `https://example.org/clinic-intake/fhir/flag-rule` | This project |
+| `https://example.org/clinic-intake/fhir/not-in-future` | This project |
 
 The project extensions have no published `StructureDefinition`. A general FHIR tool can keep them, but does not understand them.
 
 ## Not possible yet
 
-- A limit cannot depend on today, so a birth date in the future is accepted.
+- A limit cannot depend on another answer or on a number of days from today. R4 has no fixed value for "today", so `not-in-future` is an own extension.
 - An option such as "None of these" does not exclude the others. FHIR has an extension for this, `questionnaire-optionExclusive`.
 
 ## How it was checked

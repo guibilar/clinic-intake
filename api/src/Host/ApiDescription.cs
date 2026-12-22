@@ -61,9 +61,21 @@ internal static class ApiDescription
         }, "One item of a FHIR R4 QuestionnaireResponse.");
         schemas.Remove("IReadOnlyListOfResponseItem");
         // Null values are left out of the JSON.
-        var view = (OpenApiSchema)schemas["ResponseView"];
-        view.Required!.Remove("submittedAt");
-        view.Properties!["submittedAt"] = view.Properties["expiresAt"];
+        SetOptional("ResponseView", "submittedAt", new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time" });
+        SetOptional("AdminForm", "activeVersion", Integer());
+        SetOptional("AdminSection", "latestVersion", Integer());
+        SetOptional("FormVersionSummary", "publishedBy", Text());
+        SetOptional("SectionVersionSummary", "publishedBy", Text());
+        schemas["DefinitionError"] = Object(["code"], new() { ["code"] = Text(), ["linkId"] = Text() });
+        ((OpenApiSchema)schemas["DraftCheck"]).Properties!["errors"] = ListOf("DefinitionError");
+        schemas.Remove("IReadOnlyListOfDefinitionError");
+        ((OpenApiSchema)schemas["DraftContent"]).Properties!["item"] = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Array,
+            Description = "Items as in form-definition.schema.json, or references to shared sections. Can be incomplete.",
+            Items = new OpenApiSchema(),
+        };
+        schemas.Remove("JsonArray");
         var version = (OpenApiMediaType)document.Paths["/api/form-versions/{id}"].Operations![HttpMethod.Get]
             .Responses!["200"].Content!["application/json"];
         version.Schema = new OpenApiSchema
@@ -91,16 +103,23 @@ internal static class ApiDescription
         {
             ["type"] = Text(),
             ["title"] = Text(),
-            ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
+            ["status"] = Integer(),
             ["code"] = Text(),
             ["traceId"] = Text(),
             ["errors"] = new OpenApiSchema
             {
                 Type = JsonSchemaType.Array,
-                Items = Object(["code", "linkId"], new() { ["code"] = Text(), ["linkId"] = Text() }),
+                Items = Object(["code"], new() { ["code"] = Text(), ["linkId"] = Text(), ["formId"] = Text() }),
             },
         };
 
+        void SetOptional(string name, string property, OpenApiSchema type)
+        {
+            var schema = (OpenApiSchema)schemas[name];
+            schema.Required!.Remove(property);
+            schema.Properties![property] = type;
+        }
+        OpenApiSchema Integer() => new() { Type = JsonSchemaType.Integer };
         OpenApiSchema Text() => new() { Type = JsonSchemaType.String };
         IOpenApiSchema Reference(string name) => new OpenApiSchemaReference(name, document);
         OpenApiSchema ListOf(string name) => new() { Type = JsonSchemaType.Array, Items = Reference(name) };

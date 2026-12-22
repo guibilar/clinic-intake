@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace ClinicIntake.FormEngine;
@@ -31,6 +32,7 @@ public static class FormJson
         options.Converters.Add(new TextConverter());
         options.Converters.Add(new ListConverterFactory());
         options.Converters.Add(new NumberConverter());
+        options.Converters.Add(new ArrayConverter());
         options.Converters.Add(new CodeConverter<ItemType>(new()
         {
             ["group"] = ItemType.Group,
@@ -94,6 +96,27 @@ public static class FormJson
 
         public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) =>
             writer.WriteNumberValue(value);
+    }
+
+    /// <summary>For JSON without a model. The framework reports a repeated field here with another exception.</summary>
+    private sealed class ArrayConverter : JsonConverter<JsonArray>
+    {
+        private static readonly JsonSerializerOptions Strict = new() { AllowDuplicateProperties = false };
+
+        public override JsonArray Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<JsonNode>(ref reader, Strict) as JsonArray ?? throw new JsonException();
+            }
+            catch (ArgumentException exception)
+            {
+                throw new JsonException("A field appears twice.", exception);
+            }
+        }
+
+        public override void Write(Utf8JsonWriter writer, JsonArray value, JsonSerializerOptions options) =>
+            value.WriteTo(writer);
     }
 
     /// <summary>The framework accepts null inside a list, also when the element type does not allow it.</summary>

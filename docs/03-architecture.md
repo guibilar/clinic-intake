@@ -92,9 +92,11 @@ erDiagram
 | Table | Important columns |
 | --- | --- |
 | `form` | `id`, `workspace_id`, `slug`, `active_version_id` |
-| `form_draft` | `form_id`, `definition` (jsonb), `revision` |
-| `form_version` | `id`, `form_id`, `number`, `definition` (jsonb), `content_hash`, `published_at`, `published_by` |
-| `section_version` | `id`, `section_id`, `number`, `content` (jsonb) |
+| `form_draft`, `section_draft` | owner ID, `workspace_id`, `title`, `item` (jsonb), `revision` |
+| `form_version` | `id`, `form_id`, `number`, `definition` (jsonb), `source_item` (jsonb), `content_hash`, `published_at`, `published_by` |
+| `section_version` | `id`, `section_id`, `number`, `title`, `item` (jsonb), `published_at`, `published_by` |
+| `form_version_section` | `form_version_id`, `section_version_id` |
+| `staff`, `staff_session` | `workspace_id`, `email`, `role`, `password_hash`; `token_hash`, `staff_id`, `expires_at` |
 | `response` | `id`, `workspace_id`, `form_version_id`, `answers` (jsonb), `revision`, `started_at`, `submitted_at`, `reviewed_at` |
 | `patient_session` | `token_hash`, `workspace_id`, `response_id`, `expires_at` |
 | `flag` | `response_id`, `position`, `link_id`, `severity`, `message` |
@@ -102,20 +104,22 @@ erDiagram
 | `lookup_cache` | `source`, `query`, `results` (jsonb), `expires_at` |
 | `audit_entry` | `id`, `workspace_id`, `actor`, `action`, `target`, `occurred_at`, `trace_id` |
 
-Shared sections have a draft in the same way as forms. Every workspace-owned table carries `workspace_id`. The lookup cache is shared, because it holds public medication names and no link to a patient.
+`definition` is what clients get. `source_item` is the same content before the shared sections were inserted, so a bulk publish can replace one section. Every workspace-owned table carries `workspace_id`. The lookup cache is shared, because it holds public medication names and no link to a patient.
 
 ## Key flows
 
 ### Publish and rollback
 
-1. The server validates the draft against the JSON Schema and the semantic rules.
-2. It replaces section references with the content of the pinned section versions.
+1. The server replaces section references with the content of the pinned section versions.
+2. It validates the complete form: the shape and the rules between items.
 3. It stores the complete result as a new immutable `form_version`.
-4. It moves `active_version_id` to the new version and writes an audit entry, in the same transaction.
+4. It moves `active_version_id` to the new version, in the same transaction. From phase 6, an audit entry is part of it.
 
 Rollback only moves `active_version_id`. No version is edited or deleted.
 
-Publishing a shared section does not silently change any form. The admin sees the affected forms and can publish new versions for all of them in one transaction. If one form is invalid, none is published.
+Publishing a shared section does not silently change any form. The admin sees the affected forms and can publish new versions for all of them in one transaction. If one form is invalid, none is published. Each new version starts from the active version, not from the draft, so unfinished work stays unpublished. The draft gets the new section too.
+
+The seeded forms come with the system. After an admin publishes a version of one, a later release no longer changes it. A release also keeps an older version active when an admin chose it.
 
 ### Fill and submit
 

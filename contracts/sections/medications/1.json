@@ -1,0 +1,112 @@
+{
+  "title": "Medications",
+  "item": [
+    {
+      "linkId": "takes-medication",
+      "type": "boolean",
+      "text": "Do you take any medication?",
+      "required": true
+    },
+    {
+      "linkId": "medication-list",
+      "type": "text",
+      "text": "Which medication do you take?",
+      "required": true,
+      "maxLength": 2000,
+      "enableWhen": [
+        {
+          "question": "takes-medication",
+          "operator": "=",
+          "answerBoolean": true
+        }
+      ]
+    },
+    {
+      "linkId": "has-allergy",
+      "type": "boolean",
+      "text": "Are you allergic to any medication?",
+      "required": true
+    },
+    {
+      "linkId": "allergies",
+      "type": "choice",
+      "text": "Which medication are you allergic to?",
+      "required": true,
+      "repeats": true,
+      "enableWhen": [
+        {
+          "question": "has-allergy",
+          "operator": "=",
+          "answerBoolean": true
+        }
+      ],
+      "answerOption": [
+        {
+          "valueCoding": {
+            "code": "penicillin",
+            "display": "Penicillin"
+          }
+        },
+        {
+          "valueCoding": {
+            "code": "aspirin",
+            "display": "Aspirin"
+          }
+        },
+        {
+          "valueCoding": {
+            "code": "ibuprofen",
+            "display": "Ibuprofen"
+          }
+        },
+        {
+          "valueCoding": {
+            "code": "other",
+            "display": "Another medication"
+          }
+        }
+      ],
+      "extension": [
+        {
+          "url": "https://example.org/clinic-intake/fhir/flag-rule",
+          "extension": [
+            {
+              "url": "operator",
+              "valueCode": "="
+            },
+            {
+              "url": "answer",
+              "valueCoding": {
+                "code": "penicillin"
+              }
+            },
+            {
+              "url": "severity",
+              "valueCode": "important"
+            },
+            {
+              "url": "message",
+              "valueString": "Patient reports a penicillin allergy"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "allergy-other",
+      "type": "string",
+      "text": "Which other medication are you allergic to?",
+      "required": true,
+      "maxLength": 200,
+      "enableWhen": [
+        {
+          "question": "allergies",
+          "operator": "=",
+          "answerCoding": {
+            "code": "other"
+          }
+        }
+      ]
+    }
+  ]
+}

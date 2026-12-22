@@ -1,6 +1,3 @@
-using System.Buffers;
-using System.Buffers.Text;
-using System.Security.Cryptography;
 using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Intake.Persistence;
 using Microsoft.AspNetCore.Http;
@@ -8,26 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClinicIntake.Modules.Intake;
 
-/// <param name="SecureCookie">False only where the system has no HTTPS, such as on a development machine.</param>
-internal sealed record IntakeSettings(bool SecureCookie);
-
 /// <summary>Finds the response of a patient. The session cookie selects it, never an ID from the request.</summary>
 internal sealed class PatientSessions(
     IntakeDbContext database,
     ICurrentWorkspace workspace,
     IHttpContextAccessor accessor,
-    IntakeSettings settings,
+    CookieSettings settings,
     TimeProvider time)
 {
-    public const string CookieName = "clinic-intake-session";
-    private const int TokenBytes = 32;
+    private static readonly SessionCookie Cookie = new("clinic-intake-session", SameSiteMode.Lax);
 
     private HttpContext Http => accessor.HttpContext ?? throw new InvalidOperationException("There is no request.");
 
     /// <summary>The response and the end of its session, or null without a valid session.</summary>
     public async Task<(Response Response, DateTimeOffset ExpiresAt)?> FindAsync(CancellationToken cancellationToken)
     {
-        if (CurrentTokenHash() is not { } hash)
+        if (Cookie.ReadHash(Http.Request) is not { } hash)
         {
             return null;
         }
@@ -49,40 +42,22 @@ internal sealed class PatientSessions(
     /// </summary>
     public async Task<DateTimeOffset> StartAsync(Response response, CancellationToken cancellationToken)
     {
-        var token = RandomNumberGenerator.GetBytes(TokenBytes);
+        var (token, hash) = SessionCookie.CreateToken();
         var expiresAt = time.GetUtcNow() + PatientSession.Lifetime;
         database.Sessions.Add(new PatientSession
         {
-            TokenHash = SHA256.HashData(token),
+            TokenHash = hash,
             WorkspaceId = response.WorkspaceId,
             ResponseId = response.Id,
             ExpiresAt = expiresAt,
         });
         await database.SaveChangesAsync(cancellationToken);
-        if (CurrentTokenHash() is { } earlier)
+        if (Cookie.ReadHash(Http.Request) is { } earlier)
         {
             // Two tabs can do this at the same time, and then the second one finds nothing to delete.
             await database.Sessions.Where(session => session.TokenHash == earlier).ExecuteDeleteAsync(cancellationToken);
         }
-        Http.Response.Cookies.Append(CookieName, Base64Url.EncodeToString(token), new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = settings.SecureCookie,
-            SameSite = SameSiteMode.Lax,
-            Path = "/api",
-            Expires = expiresAt,
-            IsEssential = true,
-        });
+        Cookie.Send(Http.Response, token, expiresAt, settings);
         return expiresAt;
-    }
-
-    private byte[]? CurrentTokenHash()
-    {
-        Span<byte> token = stackalloc byte[TokenBytes];
-        return Http.Request.Cookies[CookieName] is { Length: <= 64 } text
-            && Base64Url.DecodeFromChars(text, token, out _, out var length) == OperationStatus.Done
-            && length == TokenBytes
-                ? SHA256.HashData(token)
-                : null;
     }
 }

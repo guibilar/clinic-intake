@@ -13,6 +13,7 @@ public static class AnswerErrors
     public const string Disabled = "answer.disabled";
     public const string DuplicateItem = "answer.duplicate_item";
     public const string DuplicateOption = "answer.duplicate_option";
+    public const string InFuture = "answer.in_future";
     public const string InvalidDate = "answer.invalid_date";
     public const string NotAllowed = "answer.not_allowed";
     public const string NumberTooLarge = "answer.number_too_large";

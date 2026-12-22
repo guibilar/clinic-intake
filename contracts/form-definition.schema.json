@@ -184,6 +184,9 @@
                 "$ref": "#/$defs/limit"
               },
               {
+                "$ref": "#/$defs/notInFuture"
+              },
+              {
                 "$ref": "#/$defs/flagRule"
               }
             ]
@@ -277,6 +280,20 @@
           "required": ["valueDate"]
         }
       ]
+    },
+    "notInFuture": {
+      "description": "A date question accepts no day after today.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "valueBoolean"],
+      "properties": {
+        "url": {
+          "const": "https://example.org/clinic-intake/fhir/not-in-future"
+        },
+        "valueBoolean": {
+          "const": true
+        }
+      }
     },
     "flagRule": {
       "description": "A condition on the answer to the question that carries it. The parts are in this order.",

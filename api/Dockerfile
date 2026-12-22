@@ -9,8 +9,9 @@ COPY src/Modules/Intake/ClinicIntake.Modules.Intake.csproj src/Modules/Intake/pa
 COPY src/FormEngine/ClinicIntake.FormEngine.csproj src/FormEngine/packages.lock.json src/FormEngine/
 RUN dotnet restore src/Host --locked-mode
 COPY src/ src/
-# The seeded forms are outside this folder. compose.yaml names it as an extra context.
+# The seeded forms and sections are outside this folder. compose.yaml names it as an extra context.
 COPY --from=contracts forms/ /contracts/forms/
+COPY --from=contracts sections/ /contracts/sections/
 RUN dotnet publish src/Host --no-restore -c Release -o /app -p:UseAppHost=false
 
 # No shell, no package manager, and a user that is not root.

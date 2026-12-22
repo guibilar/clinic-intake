@@ -21,7 +21,7 @@ Any other field is rejected on publish, so authors never think an ignored rule i
 | Information | `display` | Text only, no answer |
 | Text | `string` / `text` | One line / several lines |
 | Number | `integer` / `decimal` | Limits through extensions |
-| Date | `date` | Full date only |
+| Date | `date` | Full date only. Limits through extensions |
 | Yes/no | `boolean` | No answer is different from "no" |
 | Single choice | `choice` | `answerOption.valueCoding` |
 | Search | `open-choice` | From phase 7. A coded result or free text; `repeats` allows several. |
@@ -85,7 +85,8 @@ Both engines must follow these rules exactly.
 10. Text is trimmed before validation, and compared with letter case. Text with only spaces is no answer. Length counts UTF-16 units, as in JavaScript.
 11. A number is from -999,999,999 to 999,999,999, and a decimal has at most 6 decimal places. Within these limits, JavaScript and C# compare numbers identically.
 12. An answer counts in conditions when it has a readable value of the right type, even if it breaks a limit. For example, a number above the maximum counts, and a date that does not exist does not.
-13. Each question gives at most one error: the first one found.
+13. "Today" is the date where the patient is, and the client knows it. The server does not, so it accepts each date that has started somewhere on Earth (UTC+14).
+14. Each question gives at most one error: the first one found. Limits are checked in the order of the extensions.
 
 ## Disabled answers
 
@@ -109,12 +110,34 @@ These limits bound evaluation cost and storage. Requests above them are rejected
 | Need | Approach |
 | --- | --- |
 | Minimum and maximum | The standard FHIR `minValue` and `maxValue` extensions |
+| No future date | A project extension on a date question, `not-in-future` with the value `true` |
 | Shared section reference | A project extension, in drafts only; publishing removes it |
 | Lookup source | A project extension with a name from a fixed server list, such as `medications`; never a URL |
 | Format version | A project extension on the form, now `1` |
 | Flag rule | A project extension on a question, with a condition, severity (`info` or `important`), and message |
 
 A flag rule reuses the `enableWhen` condition format. It evaluates its own question's answer after a submission without errors. Flag messages describe the answer, such as "Patient reports a penicillin allergy", and never suggest a diagnosis. The API does not send flag rules to patients.
+
+## Drafts and shared sections
+
+A draft has only a `title` and the `item` list. The server adds the other fields on publish: `url`, `version`, `status`, and the format version. A draft can be incomplete, because only a publication checks its items.
+
+A shared section is a list of questions with a title. A draft uses one exact version of it:
+
+```json
+{
+  "linkId": "medications",
+  "type": "group",
+  "extension": [
+    {
+      "url": "https://example.org/clinic-intake/fhir/shared-section",
+      "valueCanonical": "https://example.org/clinic-intake/sections/medications|1"
+    }
+  ]
+}
+```
+
+The text and the questions come from the section. The reference can also have `enableWhen` and `enableBehavior`, and no other field. A condition in a section can refer only to questions of the same section, and a section cannot contain another one.
 
 ## Validation on publish
 

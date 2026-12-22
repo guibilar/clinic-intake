@@ -29,6 +29,8 @@ services:
     command: ["migrate"]
     environment:
       ConnectionStrings__Owner: Host=database;Database=clinic;Username=clinic_owner;Password=local-owner;GSS Encryption Mode=Disable
+      # Creates admin@example.org and clinician@example.org with this password. Leave it out for no staff.
+      Demo__StaffPassword: local-staff
     depends_on:
       database: { condition: service_healthy }
 
@@ -41,7 +43,7 @@ services:
       ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;Maximum Pool Size=40;GSS Encryption Mode=Disable
       Diagnostics__Enabled: "true"
       # Only because this system has no HTTPS. Some browsers refuse a secure cookie on http://localhost.
-      Intake__SecureCookie: "false"
+      SecureCookies: "false"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
       OTEL_METRIC_EXPORT_INTERVAL: "10000"
     depends_on:

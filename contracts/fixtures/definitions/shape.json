@@ -1523,6 +1523,114 @@
       }
     },
     {
+      "name": "a future rule that is off",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "date",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                    "valueBoolean": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a future rule without a value",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "date",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/not-in-future"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a future rule with a second value",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "date",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                    "valueBoolean": true,
+                    "valueDate": "2024-01-01"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "text limit",
       "definition": {
         "resourceType": "Questionnaire",
@@ -1717,7 +1825,7 @@
       "name": "next-line control character in the url",
       "definition": {
         "resourceType": "Questionnaire",
-        "url": "https://example.org/a\u0085b",
+        "url": "https://example.org/ab",
         "version": "1",
         "title": "Shape",
         "status": "active",
@@ -1747,7 +1855,7 @@
       "name": "space character in the url",
       "definition": {
         "resourceType": "Questionnaire",
-        "url": "https://example.org/a\ufeffb",
+        "url": "https://example.org/a﻿b",
         "version": "1",
         "title": "Shape",
         "status": "active",

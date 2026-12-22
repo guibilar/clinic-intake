@@ -1,0 +1,102 @@
+<p><a routerLink="/admin">Forms and sections</a></p>
+@if (draft.hasValue()) {
+<h1 appFocusOnShow>{{ saved().title }}</h1>
+<form (submit)="$event.preventDefault()">
+  <label for="title">Title</label>
+  <input #name id="title" autocomplete="off" [value]="title()" (input)="title.set(name.value)" />
+  <label for="items">Questions, as JSON</label>
+  <textarea
+    #items
+    id="items"
+    spellcheck="false"
+    [value]="text()"
+    (input)="text.set(items.value)"
+  ></textarea>
+  <div class="actions">
+    <button type="button" class="secondary" [attr.aria-disabled]="busy()" (click)="save()">
+      Save draft
+    </button>
+    <button type="button" class="secondary" [attr.aria-disabled]="busy()" (click)="check()">
+      Check
+    </button>
+    <button type="button" [attr.aria-disabled]="busy()" (click)="publish()">Publish</button>
+  </div>
+</form>
+} @else if (draft.error()) {
+<h1 appFocusOnShow>This page did not open</h1>
+}
+
+<!-- Always present, because screen readers announce only a change in an element that they know. -->
+<p role="status">{{ result() }}</p>
+<div role="alert">
+  @if (refusal(); as refusal) {
+  <p class="message">{{ refusal }}</p>
+  } @if (errors().length > 0) {
+  <div class="message">
+    <p>Correct these problems before you publish:</p>
+    <ul>
+      @for (error of errors(); track $index) {
+      <li>
+        @if (error.form) { In {{ error.form }}: } @if (error.linkId) {
+        <code>{{ error.linkId }}</code>: } {{ problemText(error.code) }}
+      </li>
+      }
+    </ul>
+  </div>
+  } @if (outdated()) {
+  <div class="message">
+    <p>
+      Another admin changed this draft. Copy your text if you need it, because the new draft
+      replaces it.
+    </p>
+    <button type="button" class="secondary" (click)="loadAgain()">Load the new draft</button>
+  </div>
+  }
+</div>
+@if (problem(); as problem) {
+<app-problem-message [problem]="problem" />
+@if (!draft.hasValue()) {
+<button type="button" (click)="loadAgain()">Try again</button>
+} } @if (dependents().length > 0) {
+<h2 id="affected">Forms with an older version of this section</h2>
+<p>Patients still see the older version in these forms.</p>
+<ul aria-labelledby="affected">
+  @for (form of dependents(); track form.id) {
+  <li class="row">
+    <a [routerLink]="['/admin/forms', form.id]">{{ form.slug }}</a>
+    <span class="muted">uses version {{ form.sectionVersion }}</span>
+  </li>
+  }
+</ul>
+<button type="button" [attr.aria-disabled]="busy()" (click)="publishDependents()">
+  Update all of these forms
+</button>
+} @if (versions().length > 0) {
+<h2 id="versions">Versions</h2>
+<ul aria-labelledby="versions">
+  @for (version of versions(); track version.number) {
+  <li class="row">
+    <span>
+      <strong>Version {{ version.number }}</strong>
+      <span class="muted">
+        {{ version.publishedAt | date: 'd MMMM y, HH:mm' }}@if (version.publishedBy) {, {{
+        version.publishedBy }}}
+      </span>
+    </span>
+    @if (version.active) {
+    <strong>Active</strong>
+    } @else if (isForm()) {
+    <button
+      type="button"
+      class="secondary"
+      [attr.aria-label]="'Make version ' + version.number + ' active'"
+      [attr.aria-disabled]="busy()"
+      (click)="activate(version)"
+    >
+      Make active
+    </button>
+    }
+  </li>
+  }
+</ul>
+}

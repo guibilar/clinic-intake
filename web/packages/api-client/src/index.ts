@@ -8,3 +8,13 @@ export type StartRequest = Schemas['StartRequest'];
 export type AnswersRequest = Schemas['AnswersRequest'];
 export type IntakeResponse = Schemas['ResponseView'];
 export type Problem = Schemas['ProblemDetails'];
+
+export type Staff = Schemas['StaffView'];
+export type AdminForm = Schemas['AdminForm'];
+export type AdminSection = Schemas['AdminSection'];
+export type DraftContent = Schemas['DraftContent'];
+export type DefinitionError = Schemas['DefinitionError'];
+export type FormVersion = Schemas['FormVersionSummary'];
+export type SectionVersion = Schemas['SectionVersionSummary'];
+export type PublishedVersion = Schemas['PublishedVersion'];
+export type DependentForm = Schemas['DependentForm'];

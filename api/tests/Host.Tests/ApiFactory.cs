@@ -25,7 +25,7 @@ internal sealed class ApiFactory(
         builder.UseSetting("ConnectionStrings:Database", connectionString);
         builder.UseSetting("Diagnostics:Enabled", diagnostics.ToString());
         // The test client speaks HTTP and would drop a secure cookie.
-        builder.UseSetting("Intake:SecureCookie", "false");
+        builder.UseSetting("SecureCookies", "false");
         builder.ConfigureTestServices(services =>
         {
             services.ConfigureOpenTelemetryLoggerProvider(logging => logging.AddInMemoryExporter(Logs));

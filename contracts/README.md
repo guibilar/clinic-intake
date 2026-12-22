@@ -6,6 +6,7 @@ What the backend and every client agree on. The API tests, the web tests, and bo
 | --- | --- |
 | `form-definition.schema.json` | The shape of a published form |
 | `forms/<slug>/<version>.json` | The seeded forms. A published version never changes; add a new file instead. |
+| `sections/<slug>/<version>.json` | The seeded shared sections: a title and its questions. The same rule applies. |
 | `openapi.json` | The API, generated from its code. A test keeps it current, and the web types come from it. Do not edit. |
 | `fixtures/evaluation/` | Answers with the expected enabled items, errors, and flags. Written by hand. |
 | `fixtures/definitions/shape.json` | Documents that the schema and the server must accept or reject |

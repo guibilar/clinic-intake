@@ -9,6 +9,7 @@
     <ProjectReference Include="../Access/ClinicIntake.Modules.Access.csproj" />
     <ProjectReference Include="../../FormEngine/ClinicIntake.FormEngine.csproj" />
     <!-- The seeded forms. The image build gets this folder as an extra context. -->
-    <EmbeddedResource Include="../../../../contracts/forms/**/*.json" LogicalName="%(RecursiveDir)%(Filename)" />
+    <EmbeddedResource Include="../../../../contracts/forms/**/*.json" LogicalName="forms/%(RecursiveDir)%(Filename)" />
+    <EmbeddedResource Include="../../../../contracts/sections/**/*.json" LogicalName="sections/%(RecursiveDir)%(Filename)" />
   </ItemGroup>
 </Project>

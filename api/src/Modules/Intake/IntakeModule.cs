@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Intake.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -16,14 +17,12 @@ public static class IntakeModule
 {
     private const int MaxAnswerBytes = 128 * 1024;
 
-    public static IServiceCollection AddIntakeModule(
-        this IServiceCollection services, string connectionString, bool secureCookie)
+    public static IServiceCollection AddIntakeModule(this IServiceCollection services, string connectionString)
     {
         services.TryAddSingleton(TimeProvider.System);
         return services
             .AddDbContext<IntakeDbContext>(options => IntakeDbContext.Configure(options, connectionString))
             .AddHttpContextAccessor()
-            .AddSingleton(new IntakeSettings(secureCookie))
             .AddScoped<PatientSessions>();
     }
 
@@ -31,18 +30,23 @@ public static class IntakeModule
     {
         endpoints.MapPost("/api/responses", IntakeEndpoints.StartAsync)
             .WithName("startResponse")
+            .AllowAnonymous()
             .WithMetadata(new RequestSizeLimitAttribute(1024))
             .ProducesProblem(StatusCodes.Status404NotFound);
-        endpoints.MapGet("/api/responses/current", IntakeEndpoints.GetCurrentAsync).WithName("getCurrentResponse");
+        endpoints.MapGet("/api/responses/current", IntakeEndpoints.GetCurrentAsync)
+            .WithName("getCurrentResponse")
+            .AllowAnonymous();
         endpoints.MapPut("/api/responses/current/answers", IntakeEndpoints.SaveAsync)
             .AddEndpointFilter(MeasureSaveAsync)
             .WithName("saveAnswers")
+            .AllowAnonymous()
             .WithMetadata(new RequestSizeLimitAttribute(MaxAnswerBytes))
             .ProducesChangeProblems()
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge);
         endpoints.MapPost("/api/responses/current/submit", IntakeEndpoints.SubmitAsync)
             .WithName("submitResponse")
+            .AllowAnonymous()
             .ProducesChangeProblems();
         return endpoints;
     }
@@ -52,7 +56,7 @@ public static class IntakeModule
         var options = new DbContextOptionsBuilder<IntakeDbContext>();
         IntakeDbContext.Configure(options, connectionString);
         await using var database = new IntakeDbContext(options.Options);
-        await database.Database.MigrateAsync(cancellationToken);
+        await database.MigrateAloneAsync(cancellationToken);
     }
 
     private static async ValueTask<object?> MeasureSaveAsync(

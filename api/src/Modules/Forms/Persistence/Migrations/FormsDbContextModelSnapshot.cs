@@ -56,6 +56,38 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                     b.ToTable("form", "forms");
                 });
 
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.FormDraft", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("form_id");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("item");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("OwnerId")
+                        .HasName("pk_form_draft");
+
+                    b.ToTable("form_draft", "forms");
+                });
+
             modelBuilder.Entity("ClinicIntake.Modules.Forms.FormVersion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -84,6 +116,16 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
 
+                    b.Property<string>("PublishedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("published_by");
+
+                    b.Property<string>("SourceItem")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("source_item");
+
                     b.HasKey("Id")
                         .HasName("pk_form_version");
 
@@ -92,6 +134,127 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                         .HasDatabaseName("ux_form_version_form_number");
 
                     b.ToTable("form_version", "forms");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.FormVersionSection", b =>
+                {
+                    b.Property<Guid>("FormVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("form_version_id");
+
+                    b.Property<Guid>("SectionVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_version_id");
+
+                    b.HasKey("FormVersionId", "SectionVersionId")
+                        .HasName("pk_form_version_section");
+
+                    b.HasIndex("SectionVersionId")
+                        .HasDatabaseName("ix_form_version_section_section_version");
+
+                    b.ToTable("form_version_section", "forms");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.Section", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("slug");
+
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_section");
+
+                    b.HasIndex("WorkspaceId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_section_workspace_slug");
+
+                    b.ToTable("section", "forms");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.SectionDraft", b =>
+                {
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("item");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workspace_id");
+
+                    b.HasKey("OwnerId")
+                        .HasName("pk_section_draft");
+
+                    b.ToTable("section_draft", "forms");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.SectionVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Item")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("item");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("PublishedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("published_by");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("section_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_section_version");
+
+                    b.HasIndex("SectionId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ux_section_version_section_number");
+
+                    b.ToTable("section_version", "forms");
                 });
 
             modelBuilder.Entity("ClinicIntake.Modules.Forms.Form", b =>
@@ -103,6 +266,16 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                         .HasConstraintName("fk_form_active_version");
                 });
 
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.FormDraft", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Forms.Form", null)
+                        .WithOne()
+                        .HasForeignKey("ClinicIntake.Modules.Forms.FormDraft", "OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_form_draft_owner");
+                });
+
             modelBuilder.Entity("ClinicIntake.Modules.Forms.FormVersion", b =>
                 {
                     b.HasOne("ClinicIntake.Modules.Forms.Form", null)
@@ -111,6 +284,43 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_form_version_form");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.FormVersionSection", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Forms.FormVersion", null)
+                        .WithMany()
+                        .HasForeignKey("FormVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_form_version_section_form_version");
+
+                    b.HasOne("ClinicIntake.Modules.Forms.SectionVersion", null)
+                        .WithMany()
+                        .HasForeignKey("SectionVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_form_version_section_section_version");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.SectionDraft", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Forms.Section", null)
+                        .WithOne()
+                        .HasForeignKey("ClinicIntake.Modules.Forms.SectionDraft", "OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_section_draft_owner");
+                });
+
+            modelBuilder.Entity("ClinicIntake.Modules.Forms.SectionVersion", b =>
+                {
+                    b.HasOne("ClinicIntake.Modules.Forms.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_section_version_section");
                 });
 #pragma warning restore 612, 618
         }

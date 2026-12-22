@@ -717,6 +717,96 @@
       "errors": []
     },
     {
+      "name": "a date with a minimum that cannot be in the future",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "date",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueDate": "1900-01-01"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "a number that cannot be in the future",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.not_allowed",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "two rules against a future date",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "date",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                  "valueBoolean": true
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/not-in-future",
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.duplicate",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
       "name": "condition on a question that does not exist",
       "item": [
         {
