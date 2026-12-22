@@ -65,6 +65,15 @@ export class FormState {
     this.answers.set(flatten(saved));
   }
 
+  /** The same answers in another version of the form, for the preview of an editor. */
+  withDefinition(definition: FormDefinition): FormState {
+    const next = new FormState(definition, []);
+    next.answers.set(this.answers());
+    next.unreadable.set(this.unreadable());
+    next.shown.set(this.shown());
+    return next;
+  }
+
   /** The enabled items. An unknown answer cannot enable an item, so all answers can take part. */
   readonly enabled = computed<ReadonlySet<string>>(() => {
     // Disabled questions have no answer for the engine, so one pass over all answers is enough.

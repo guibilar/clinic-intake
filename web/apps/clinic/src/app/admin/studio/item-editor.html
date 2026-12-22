@@ -1,0 +1,197 @@
+<div class="line" [class.group]="isGroup()" [class.wrong]="problems().length > 0">
+  <button
+    type="button"
+    class="toggle"
+    [id]="id('toggle')"
+    [attr.aria-expanded]="isOpen()"
+    (click)="studio.setOpen(key(), !isOpen())"
+  >
+    <span class="name">{{ name() }}</span>&ngsp;
+    <span class="muted">{{ summary() }}</span>
+  </button>
+  <button
+    type="button"
+    class="tool"
+    [id]="id('up')"
+    [attr.aria-label]="'Move up: ' + name()"
+    [attr.aria-disabled]="index() === 0"
+    (click)="studio.move(path(), -1, 'up')"
+  >
+    ↑
+  </button>
+  <button
+    type="button"
+    class="tool"
+    [id]="id('down')"
+    [attr.aria-label]="'Move down: ' + name()"
+    [attr.aria-disabled]="index() === count() - 1"
+    (click)="studio.move(path(), 1, 'down')"
+  >
+    ↓
+  </button>
+  <button
+    type="button"
+    class="tool"
+    [attr.aria-label]="'Remove: ' + name()"
+    (click)="studio.remove(path())"
+  >
+    ×
+  </button>
+</div>
+@if (!isOpen() && conditions()) {
+<p class="when">Shown only when {{ conditions() }}</p>
+} @if (problems().length > 0) {
+<ul class="problems" [attr.aria-label]="'Problems of ' + name()">
+  @for (problem of problems(); track $index) {
+  <li class="error">{{ problem }}</li>
+  }
+</ul>
+} @if (isOpen()) {
+<div class="panel">
+  @if (pin(); as pin) {
+  <p>
+    The questions come from the shared section “{{ name() }}”. Edit them there, and every form can
+    use the new version.
+  </p>
+  @if (newerVersion(); as newer) {
+  <button type="button" class="secondary" (click)="useVersion(newer)">
+    Use version {{ newer }}
+  </button>
+  } } @else {
+  <label [for]="id('text')">Text</label>
+  <textarea
+    #text
+    rows="2"
+    [id]="id('text')"
+    [value]="item().text ?? ''"
+    (input)="set({ text: text.value })"
+  ></textarea>
+  } @if (isQuestion()) {
+  <label class="check">
+    <input
+      #required
+      type="checkbox"
+      [checked]="item().required ?? false"
+      (change)="set({ required: required.checked || undefined })"
+    />
+    Patients must answer this question
+  </label>
+  } @if (item().type === 'choice') {
+  <label class="check">
+    <input
+      #repeats
+      type="checkbox"
+      [checked]="item().repeats ?? false"
+      (change)="set({ repeats: repeats.checked || undefined })"
+    />
+    Patients can choose several options
+  </label>
+  <fieldset>
+    <legend>Options</legend>
+    <p class="muted">
+      Correct a label here. For an option with another meaning, remove the old one and add a new
+      one.
+    </p>
+    <ol class="options">
+      @for (option of item().answerOption; track $index) {
+      <li class="fields">
+        <input
+          #label
+          class="wide"
+          autocomplete="off"
+          [attr.aria-label]="'Option ' + ($index + 1)"
+          [value]="labelOf(option)"
+          (input)="renameOption($index, label.value)"
+        />
+        <button
+          type="button"
+          class="tool"
+          [attr.aria-label]="'Move up: option ' + labelOf(option)"
+          [attr.aria-disabled]="$first"
+          (click)="$first || moveOption($index)"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          class="tool"
+          [attr.aria-label]="'Remove: option ' + labelOf(option)"
+          (click)="removeOption($index, newOption)"
+        >
+          ×
+        </button>
+      </li>
+      }
+    </ol>
+    <div class="fields">
+      <div class="wide">
+        <label [for]="id('option')">New option</label>
+        <input
+          #newOption
+          autocomplete="off"
+          [id]="id('option')"
+          (keydown.enter)="$event.preventDefault(); addOption(newOption)"
+        />
+      </div>
+      <button type="button" class="secondary" (click)="addOption(newOption)">Add option</button>
+    </div>
+  </fieldset>
+  } @if (isNumber() || isDate()) {
+  <div class="fields">
+    <div>
+      <label [for]="id('min')">{{ isDate() ? 'Earliest date' : 'Minimum' }}</label>
+      <input
+        #min
+        [type]="isDate() ? 'date' : 'number'"
+        step="any"
+        [id]="id('min')"
+        [value]="minimum()"
+        (change)="setLimit(minValue, min)"
+      />
+    </div>
+    <div>
+      <label [for]="id('max')">{{ isDate() ? 'Latest date' : 'Maximum' }}</label>
+      <input
+        #max
+        [type]="isDate() ? 'date' : 'number'"
+        step="any"
+        [id]="id('max')"
+        [value]="maximum()"
+        (change)="setLimit(maxValue, max)"
+      />
+    </div>
+  </div>
+  } @if (isDate()) {
+  <label class="check">
+    <input
+      #future
+      type="checkbox"
+      [checked]="notInFuture()"
+      (change)="setNotInFuture(future.checked)"
+    />
+    No date after today
+  </label>
+  } @if (isText()) {
+  <label [for]="id('length')">Longest answer, in characters</label>
+  <input
+    #length
+    class="short"
+    type="number"
+    min="1"
+    max="10000"
+    [id]="id('length')"
+    [value]="item().maxLength ?? ''"
+    (change)="setMaxLength(length)"
+  />
+  }
+  <app-condition-editor [item]="item()" [path]="path()" />
+  @for (flag of flags(); track $index) {
+  <p class="muted">Flag for clinicians: {{ flag }}. Use the JSON view to change it.</p>
+  }
+  <p class="muted">ID: <code>{{ item().linkId }}</code></p>
+</div>
+} @if (isGroup()) {
+<div class="inside">
+  <app-item-list [path]="path()" [label]="'Items of ' + name()" />
+</div>
+}

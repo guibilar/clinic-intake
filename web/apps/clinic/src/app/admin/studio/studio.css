@@ -1,0 +1,191 @@
+:host {
+  display: block;
+}
+/* The actions stay at the top of the page, and must not cover the field that has the focus. */
+button,
+input,
+select,
+textarea {
+  scroll-margin-top: 8rem;
+}
+h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+label,
+legend {
+  display: block;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  font-weight: 600;
+}
+input:not([type='checkbox']),
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+input.wide {
+  width: auto;
+}
+.short {
+  max-width: 12rem;
+}
+fieldset {
+  min-width: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  font-weight: 400;
+}
+.check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 0.75rem;
+}
+.fields > div {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+.fields > .wide {
+  flex: 3 1 12rem;
+  min-width: 0;
+}
+.fields .hint {
+  flex-basis: 100%;
+}
+.line {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.line.wrong {
+  border: 2px solid var(--danger);
+}
+.toggle {
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+.name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.group .name {
+  font-weight: 700;
+}
+.tool {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+}
+.tool[aria-disabled='true'] {
+  cursor: default;
+}
+.panel {
+  padding: 0 0.75rem 0.75rem;
+  border-inline-start: 3px solid var(--accent);
+}
+.inside {
+  margin-inline-start: 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--line);
+}
+.options,
+.problems,
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.options .fields {
+  flex-wrap: nowrap;
+  margin-top: 0.5rem;
+}
+.condition {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.when,
+.hint,
+.problems {
+  margin: 0.25rem 0.75rem;
+}
+.when,
+.hint,
+.muted {
+  color: var(--muted);
+}
+.toggle .muted,
+.when,
+.hint {
+  font-size: 0.875rem;
+}
+.error {
+  margin: 0.25rem 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+fieldset .secondary {
+  margin-top: 0.5rem;
+}
+.add {
+  margin: 0.75rem 0 1rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.changes li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+dl {
+  margin: 0;
+}
+dt {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+ins {
+  text-decoration: none;
+}

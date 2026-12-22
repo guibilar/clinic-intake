@@ -1,17 +1,12 @@
 <p><a routerLink="/admin">Forms and sections</a></p>
 @if (draft.hasValue()) {
 <h1 appFocusOnShow>{{ saved().title }}</h1>
-<form (submit)="$event.preventDefault()">
-  <label for="title">Title</label>
-  <input #name id="title" autocomplete="off" [value]="title()" (input)="title.set(name.value)" />
-  <label for="items">Questions, as JSON</label>
-  <textarea
-    #items
-    id="items"
-    spellcheck="false"
-    [value]="text()"
-    (input)="text.set(items.value)"
-  ></textarea>
+} @else if (draft.error()) {
+<h1 appFocusOnShow>This page did not open</h1>
+}
+
+<div class="top" [class.sticky]="draft.hasValue()">
+  @if (draft.hasValue()) {
   <div class="actions">
     <button type="button" class="secondary" [attr.aria-disabled]="busy()" (click)="save()">
       Save draft
@@ -20,15 +15,15 @@
       Check
     </button>
     <button type="button" [attr.aria-disabled]="busy()" (click)="publish()">Publish</button>
+    @if (changed()) {
+    <span class="muted">Not saved</span>
+    }
   </div>
-</form>
-} @else if (draft.error()) {
-<h1 appFocusOnShow>This page did not open</h1>
-}
-
-<!-- Always present, because screen readers announce only a change in an element that they know. -->
-<p role="status">{{ result() }}</p>
-<div role="alert">
+  }
+  <!-- Always present, because screen readers announce only a change in an element that they know. -->
+  <p role="status">{{ result() }}</p>
+</div>
+<div role="alert" #alerts>
   @if (refusal(); as refusal) {
   <p class="message">{{ refusal }}</p>
   } @if (errors().length > 0) {
@@ -37,8 +32,10 @@
     <ul>
       @for (error of errors(); track $index) {
       <li>
-        @if (error.form) { In {{ error.form }}: } @if (error.linkId) {
-        <code>{{ error.linkId }}</code>: } {{ problemText(error.code) }}
+        @if (error.form) { In {{ error.form }}: } @if (error.linkId; as linkId) { @if (!error.form
+        && isListed(linkId)) {
+        <button type="button" class="link" (click)="showItem(linkId)">{{ linkId }}</button>: } @else
+        { <code>{{ linkId }}</code>: } } {{ textOf(error) }}
       </li>
       }
     </ul>
@@ -46,14 +43,58 @@
   } @if (outdated()) {
   <div class="message">
     <p>
-      Another admin changed this draft. Copy your text if you need it, because the new draft
-      replaces it.
+      Another admin changed this draft. Copy your text from the JSON view if you need it, because
+      the new draft replaces it.
     </p>
     <button type="button" class="secondary" (click)="loadAgain()">Load the new draft</button>
   </div>
   }
 </div>
-@if (problem(); as problem) {
+@if (draft.hasValue()) {
+<label for="title">Title</label>
+<input #name id="title" autocomplete="off" [value]="title()" (input)="title.set(name.value)" />
+<div class="views" role="group" aria-label="View">
+  @for (choice of views; track choice.view) {
+  <button
+    type="button"
+    class="view"
+    [attr.aria-pressed]="view() === choice.view"
+    (click)="view.set(choice.view)"
+  >
+    {{ choice.name }}
+  </button>
+  }
+</div>
+@if (view() === 'json') {
+<label for="items">Questions, as JSON</label>
+<textarea
+  #items
+  id="items"
+  spellcheck="false"
+  [value]="text()"
+  (input)="text.set(items.value)"
+></textarea>
+} @else if (studio.obstacle(); as obstacle) {
+<div class="message">
+  <p>Only the JSON view can show this draft. {{ obstacle }}</p>
+  <button type="button" class="secondary" (click)="view.set('json')">Open the JSON view</button>
+</div>
+} @else { @if (studio.sectionsFailed()) {
+<div class="message">
+  <p>The shared sections did not load.</p>
+  <button type="button" class="secondary" (click)="studio.reloadFailed()">Load them again</button>
+</div>
+} @switch (view()) { @case ('edit') {
+<div class="columns">
+  <app-item-list [path]="[]" [label]="isForm() ? 'Sections' : 'Questions'" />
+  <!-- Only on a wide screen. A narrow one has a view for it. -->
+  <aside aria-label="Preview"><app-preview /></aside>
+</div>
+} @case ('preview') {
+<app-preview />
+} @case ('compare') {
+<app-comparison [version]="publishedNumber()" />
+} } } } @if (problem(); as problem) {
 <app-problem-message [problem]="problem" />
 @if (!draft.hasValue()) {
 <button type="button" (click)="loadAgain()">Try again</button>
@@ -89,7 +130,7 @@
     <button
       type="button"
       class="secondary"
-      [attr.aria-label]="'Make version ' + version.number + ' active'"
+      [attr.aria-label]="'Make active: version ' + version.number"
       [attr.aria-disabled]="busy()"
       (click)="activate(version)"
     >

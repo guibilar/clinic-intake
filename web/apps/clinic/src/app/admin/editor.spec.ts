@@ -39,11 +39,20 @@ describe('Editor', () => {
     request.flush(body, revision ? { headers: { ETag: revision } } : {});
     await settle();
   };
-  const load = async () => {
+  const published = { title: 'Eyes', item: [] as object[] };
+  const load = async (items: object[] = []) => {
     await answer(api.expectOne(`${PATH}/versions`), [
       { id: 'v1', number: 1, publishedAt: '2026-01-01T00:00:00Z', active: true },
     ]);
-    await answer(api.expectOne(`${PATH}/draft`), { title: 'Eyes', item: [] }, '"1"');
+    await answer(api.expectOne(`${PATH}/versions/1`), published);
+    await answer(api.expectOne('/api/admin/sections'), [
+      { id: 's1', slug: 'medications', title: 'Medications', latestVersion: 2 },
+    ]);
+    await answer(api.expectOne(`${PATH}/draft`), { title: 'Eyes', item: items }, '"1"');
+  };
+  const loadAsJson = async () => {
+    await load();
+    await click('JSON');
   };
 
   beforeEach(async () => {
@@ -64,7 +73,7 @@ describe('Editor', () => {
   });
 
   it('saves the changes before it publishes them', async () => {
-    await load();
+    await loadAsJson();
     type('#items', '[{"linkId":"s"}]');
     await click('Publish');
     const save = api.expectOne(`${PATH}/draft`);
@@ -92,7 +101,7 @@ describe('Editor', () => {
   });
 
   it('sends nothing when the text is not correct JSON', async () => {
-    await load();
+    await loadAsJson();
     type('#items', '[');
     await click('Save draft');
     expect(field('[role=alert]').textContent).toContain('not correct JSON');
@@ -111,7 +120,7 @@ describe('Editor', () => {
     await load();
     await click('Check');
     await answer(api.expectOne(`${PATH}/draft/validate`), { errors: [] });
-    expect(field('ul').textContent).toContain('Version 1');
+    expect(element().textContent).toContain('Version 1');
     page.componentRef.setInput('id', 'f2');
     await settle();
     expect(element().textContent).not.toContain('Version 1');
@@ -123,8 +132,8 @@ describe('Editor', () => {
   });
 
   it('loads after a new sign-in when the session had ended', async () => {
-    for (const path of ['versions', 'draft']) {
-      api.expectOne(`${PATH}/${path}`).flush(null, { status: 401, statusText: 'Unauthorized' });
+    for (const path of [`${PATH}/versions`, `${PATH}/draft`, '/api/admin/sections']) {
+      api.expectOne(path).flush(null, { status: 401, statusText: 'Unauthorized' });
       await settle();
     }
     session.staff.set({ name: 'A', role: 'admin' });

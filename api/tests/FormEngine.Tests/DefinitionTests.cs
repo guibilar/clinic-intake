@@ -26,7 +26,30 @@ public sealed class DefinitionTests
     {
         var json = Case("fixtures/definitions/shape.json", name)["definition"];
 
-        AssertError(DefinitionErrors.Shape, null, FormDefinitionReader.Read(json.Bytes()));
+        var result = FormDefinitionReader.Read(json.Bytes());
+
+        Assert.Equal(DefinitionErrors.Shape, Assert.Single(result.Errors).Code);
+        Assert.Null(result.Definition);
+    }
+
+    /// <summary>An unfinished item is common in the studio, so its error must be beside it.</summary>
+    [Fact]
+    public void Names_each_item_with_a_wrong_shape()
+    {
+        var unfinished = Question("unfinished");
+        unfinished["enableWhen"] = new JsonArray(new JsonObject { ["question"] = "first", ["operator"] = "=" });
+        var blank = Question("blank");
+        blank["text"] = " ";
+        var sections = Section([Question("first"), unfinished, blank]);
+        var section = sections[0]!;
+        section["text"] = "";
+
+        var result = FormDefinitionReader.Read(Contracts.FormWith(sections).Bytes());
+
+        Assert.Equal(
+            new[] { (string?)section["linkId"], "unfinished", "blank" }
+                .Select(linkId => new DefinitionError(DefinitionErrors.Shape, linkId)),
+            result.Errors);
     }
 
     [Fact]

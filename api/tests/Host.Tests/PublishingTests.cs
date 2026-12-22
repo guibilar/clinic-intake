@@ -109,6 +109,26 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Equal(2, (await admin.ReadAsync($"{path}/versions")).AsArray().Count);
     }
 
+    [Theory]
+    [InlineData("forms", "cardiology", "Cardiology intake")]
+    [InlineData("sections", "medications", "Medications")]
+    public async Task A_version_shows_the_content_that_the_admin_published(string kind, string slug, string title)
+    {
+        await using var api = await ApiAsync();
+        var admin = await StaffClient.SignedInAsync(api);
+        var path = await admin.FindAsync(kind, slug);
+        var number = (int)(await admin.ReadAsync($"{path}/versions"))[0]!["number"]!;
+        var (before, _) = await admin.DraftAsync(path);
+
+        await admin.ChangeAndPublishAsync(path, content => content["title"] = "New title");
+
+        var old = await admin.ReadAsync($"{path}/versions/{number}");
+        Assert.Equal(title, (string?)old["title"]);
+        Assert.True(JsonNode.DeepEquals(before, old), old.ToJsonString());
+        Assert.Equal("New title", (string?)(await admin.ReadAsync($"{path}/versions/{number + 1}"))["title"]);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"{path}/versions/{number + 2}")).StatusCode);
+    }
+
     /// <summary>PostgreSQL refuses these. Without a check, the answer is an unexpected error.</summary>
     [Theory]
     [InlineData("""{"text":"a\u0000b"}""")]
@@ -335,6 +355,7 @@ public sealed class PublishingTests(DatabaseFixture database)
             {
                 await stranger.GetAsync($"{path}/draft"),
                 await stranger.GetAsync($"{path}/versions"),
+                await stranger.GetAsync($"{path}/versions/1"),
                 await stranger.SaveDraftAsync(path, draft, revision),
                 await stranger.PublishAsync(path, revision),
                 await stranger.SendAsync(HttpMethod.Post, $"{path}/draft/validate", null),

@@ -1,8 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
-import { Browser, expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
+import { checkAxe, create, run, signIn, startAsPatient } from './staff.js';
 
-/** Each run makes its own form and section, so the seeded ones stay as other tests expect them. */
-const run = Date.now().toString(36);
 const formTitle = `Eye test ${run}`;
 
 const question = (linkId: string, text: string) => ({ linkId, type: 'string', text });
@@ -13,40 +11,11 @@ const section = (linkId: string, ...item: object[]) => ({
   item,
 });
 
-async function signIn(page: Page): Promise<void> {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Staff' }).click();
-  await page.getByLabel('Email address').fill('admin@example.org');
-  await page.getByLabel('Password').fill('local-staff');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Forms and sections' })).toBeVisible();
-}
-
-async function create(page: Page, kind: 'form' | 'shared section', title: string, slug: string) {
-  await page.goto('/admin');
-  await page.getByLabel('Title').fill(title);
-  await page.getByLabel(/Name in addresses/).fill(slug);
-  await page.getByRole('button', { name: `Create a ${kind}` }).click();
-  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-}
-
 async function publish(page: Page, items: object[]): Promise<void> {
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
   await page.getByLabel('Questions, as JSON').fill(JSON.stringify(items));
   await page.getByRole('button', { name: 'Publish' }).click();
 }
-
-/** A new patient with an own browser. */
-async function startAsPatient(browser: Browser): Promise<Page> {
-  const page = await (await browser.newContext()).newPage();
-  await page.goto('/');
-  await page.getByRole('button', { name: formTitle }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Your eyes' })).toBeVisible();
-  return page;
-}
-
-const checkAxe = async (page: Page) => {
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-};
 
 test('an admin adds a question for new patients, and takes it back', async ({ page, browser }) => {
   await signIn(page);
@@ -60,7 +29,7 @@ test('an admin adds a question for new patients, and takes it back', async ({ pa
     'Version 1 is active. New patients get it now.',
   );
   await checkAxe(page);
-  const early = await startAsPatient(browser);
+  const early = await startAsPatient(browser, formTitle, 'Your eyes');
 
   await publish(page, [
     section('eyes', question('glasses', 'Do you wear glasses?'), question('pain', 'Any pain?')),
@@ -70,11 +39,15 @@ test('an admin adds a question for new patients, and takes it back', async ({ pa
   await early.reload();
   await expect(early.getByLabel(/glasses/)).toBeVisible();
   await expect(early.getByLabel(/pain/)).toHaveCount(0);
-  await expect((await startAsPatient(browser)).getByLabel(/pain/)).toBeVisible();
+  await expect(
+    (await startAsPatient(browser, formTitle, 'Your eyes')).getByLabel(/pain/),
+  ).toBeVisible();
 
-  await page.getByRole('button', { name: 'Make version 1 active' }).click();
+  await page.getByRole('button', { name: 'Make active: version 1' }).click();
   await expect(page.getByRole('status')).toContainText('Version 1 is active');
-  await expect((await startAsPatient(browser)).getByLabel(/pain/)).toHaveCount(0);
+  await expect(
+    (await startAsPatient(browser, formTitle, 'Your eyes')).getByLabel(/pain/),
+  ).toHaveCount(0);
 });
 
 test('a new version of a shared section reaches its forms in one action', async ({ page }) => {

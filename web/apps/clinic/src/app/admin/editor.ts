@@ -6,13 +6,12 @@ import {
   effect,
   inject,
   input,
-  linkedSignal,
   resource,
   signal,
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DefinitionError, DependentForm } from '@clinic-intake/api-client';
+import { DependentForm } from '@clinic-intake/api-client';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
@@ -20,6 +19,12 @@ import { AdminApi, Kind, problemOf } from './admin-api';
 import { fromText, problemText, toText } from './definition-text';
 import { FocusOnShow } from './focus-on-show';
 import { StaffSession } from './staff-session';
+import { Content } from './studio/compare';
+import { Comparison } from './studio/comparison';
+import { walk } from './studio/draft-items';
+import { ItemList } from './studio/item-list';
+import { Preview } from './studio/preview';
+import { Listed, Studio } from './studio/studio';
 
 interface Version {
   readonly id?: string;
@@ -29,24 +34,30 @@ interface Version {
   readonly active?: boolean;
 }
 
-interface Listed extends DefinitionError {
-  /** Only when several forms are published together. */
-  readonly form?: string;
-}
+type View = 'edit' | 'preview' | 'compare' | 'json';
 
-/** Edits the draft of one form or shared section as JSON, publishes it, and moves between its versions. */
+const VIEWS: readonly { readonly view: View; readonly name: string }[] = [
+  { view: 'edit', name: 'Edit' },
+  { view: 'preview', name: 'Preview' },
+  { view: 'compare', name: 'Changes' },
+  { view: 'json', name: 'JSON' },
+];
+
+/** Edits the draft of one form or shared section, publishes it, and moves between its versions. */
 @Component({
   selector: 'app-editor',
-  imports: [DatePipe, FocusOnShow, ProblemMessage, RouterLink],
+  imports: [Comparison, DatePipe, FocusOnShow, ItemList, Preview, ProblemMessage, RouterLink],
+  providers: [Studio],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   templateUrl: './editor.html',
-  styleUrl: './admin.css',
+  styleUrls: ['./admin.css', './editor.css'],
 })
 export class Editor {
   private readonly api = inject(AdminApi);
   private readonly session = inject(StaffSession);
   private readonly pageTitle = inject(PageTitle);
+  protected readonly studio = inject(Studio);
 
   /** Both come from the address. */
   readonly kind = input.required<Kind>();
@@ -55,11 +66,14 @@ export class Editor {
   protected readonly isForm = computed(() => this.kind() === 'forms');
   protected readonly draft = resource({
     params: () => ({ kind: this.kind(), id: this.id() }),
-    loader: async ({ params: { kind, id } }) => {
+    loader: async ({ params: { kind, id }, abortSignal }) => {
       try {
         const { content, revision } = await this.api.draft(kind, id);
+        // A link opened another form in the meantime.
+        if (abortSignal.aborted) return false;
         this.pageTitle.setPage(content.title);
-        return { title: content.title, text: toText(content.item), revision };
+        this.studio.saved.set({ title: content.title, text: toText(content.item), revision });
+        return true;
       } catch (error) {
         this.fail(error);
         throw error;
@@ -88,23 +102,41 @@ export class Editor {
     this.history.hasValue() ? this.history.value().dependents : [],
   );
 
-  /** What the page shows. The next save names the revision. */
-  protected readonly saved = linkedSignal(() =>
-    this.draft.hasValue() ? this.draft.value() : { title: '', text: '', revision: '' },
-  );
-  protected readonly title = linkedSignal(() => this.saved().title);
-  protected readonly text = linkedSignal(() => this.saved().text);
-  protected readonly changed = computed(
-    () => this.title() !== this.saved().title || this.text() !== this.saved().text,
-  );
+  /** The version that patients get now. A shared section has no active version, so its newest one counts. */
+  protected readonly publishedNumber = computed(() => {
+    const version = this.isForm()
+      ? this.versions().find(({ active }) => active)
+      : this.versions()[0];
+    return version?.number ?? null;
+  });
+  private readonly published = resource({
+    params: () => {
+      const number = this.publishedNumber();
+      return number === null ? undefined : { kind: this.kind(), id: this.id(), number };
+    },
+    loader: async ({ params: { kind, id, number } }) => {
+      try {
+        return (await this.api.version(kind, id, number)) as Content;
+      } catch (error) {
+        this.fail(error);
+        throw error;
+      }
+    },
+  });
+
+  protected readonly views = VIEWS;
+  protected readonly view = signal<View>('edit');
+  protected readonly saved = this.studio.saved;
+  protected readonly title = this.studio.title;
+  protected readonly text = this.studio.text;
+  protected readonly changed = this.studio.changed;
+  protected readonly result = this.studio.notice;
+  protected readonly errors = this.studio.errors;
 
   protected readonly busy = signal(false);
-  protected readonly result = signal('');
   protected readonly refusal = signal('');
-  protected readonly errors = signal<readonly Listed[]>([]);
   protected readonly outdated = signal(false);
   protected readonly problem = signal<ApiProblem | null>(null);
-  protected readonly problemText = problemText;
 
   constructor() {
     // The session can end before a page is complete, so a new sign-in loads the rest.
@@ -113,16 +145,39 @@ export class Editor {
       untracked(() => {
         if (this.draft.status() === 'error') this.draft.reload();
         if (this.history.status() === 'error') this.history.reload();
+        if (this.published.status() === 'error') this.published.reload();
+        this.studio.reloadFailed();
       });
+    });
+    effect(() => {
+      this.studio.published.set(this.published.hasValue() ? this.published.value() : null);
     });
     // A link can open another form in the same editor.
     effect(() => {
       this.id();
+      const kind = this.kind();
       untracked(() => {
+        this.studio.reset(kind);
+        this.view.set('edit');
         this.clear();
         this.outdated.set(false);
       });
     });
+  }
+
+  /** True when the item is in the studio, and not inside a shared section. */
+  protected isListed(linkId: string | undefined): boolean {
+    return walk(this.studio.items()).some(({ item }) => item.linkId === linkId);
+  }
+
+  protected textOf(error: Listed): string {
+    const found = walk(this.studio.items()).find(({ item }) => item.linkId === error.linkId);
+    return problemText(error.code, error.form ? undefined : found?.item);
+  }
+
+  protected showItem(linkId: string): void {
+    this.view.set('edit');
+    this.studio.show(linkId);
   }
 
   canLeave(): boolean {

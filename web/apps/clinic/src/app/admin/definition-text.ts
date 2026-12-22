@@ -1,3 +1,5 @@
+import { DraftItem, isComplete, MAX_VALUE, MIN_VALUE } from './studio/draft-items';
+
 /** The order in which a person reads an item. The database does not keep the order of the author. */
 const FIELDS = [
   'linkId',
@@ -61,7 +63,8 @@ function countNames(text: string): number {
 }
 
 const PROBLEMS: Partial<Record<string, string>> = {
-  'condition.behavior_missing': 'Several conditions need enableBehavior: all or any.',
+  'condition.behavior_missing':
+    'Choose if all conditions must be true, or at least one (enableBehavior).',
   'condition.not_earlier': 'A condition can refer only to an earlier question.',
   'condition.operator_not_allowed': 'This operator works only with numbers and dates.',
   'condition.too_many': 'An item can have at most 10 conditions.',
@@ -71,9 +74,9 @@ const PROBLEMS: Partial<Record<string, string>> = {
   'condition.wrong_type': 'The value in a condition or flag does not fit the question.',
   'flag.not_allowed': 'Only a question can have a flag.',
   'item.children_not_allowed': 'Only a section can contain items.',
-  'item.duplicate_link_id': 'Another item has the same linkId.',
+  'item.duplicate_link_id': 'Another item has the same ID (linkId).',
   'item.empty_section': 'This section has no items.',
-  'item.repeats_not_allowed': 'Only a choice question can have repeats.',
+  'item.repeats_not_allowed': 'Only a choice question can have several answers (repeats).',
   'item.required_not_allowed': 'Only a question can be required.',
   'item.top_level_not_section': 'The top level can contain only sections.',
   'limit.duplicate': 'A limit appears twice.',
@@ -96,6 +99,33 @@ const PROBLEMS: Partial<Record<string, string>> = {
   'section.unknown_version': 'This version of the shared section does not exist.',
 };
 
-export function problemText(code: string): string {
-  return PROBLEMS[code] ?? `The form breaks the rule ${code}.`;
+/** With the item, the text says which part of it is wrong. */
+export function problemText(code: string, item?: DraftItem): string {
+  const shape = code === 'definition.shape' && item ? shapeText(item) : null;
+  return shape ?? PROBLEMS[code] ?? `The form breaks the rule ${code}.`;
+}
+
+/** The API says only that the item has a wrong shape. This finds the usual reason. */
+function shapeText(item: DraftItem): string | null {
+  const isEmpty = (text = '') => text.trim() === '';
+  const isTooLong = (text = '') => [...text].length > 1000;
+  const labels = item.answerOption?.map(({ valueCoding }) => valueCoding.display) ?? [];
+  const limits = (item.extension ?? []).filter(({ url }) => url === MIN_VALUE || url === MAX_VALUE);
+  if (isEmpty(item.text)) return 'Enter a text.';
+  if (isTooLong(item.text)) return 'The text can have at most 1,000 characters.';
+  if (labels.some(isEmpty)) return 'An option has no text.';
+  if (labels.some(isTooLong)) return 'An option can have at most 1,000 characters.';
+  if (item.enableWhen?.some((condition) => !isComplete(condition)))
+    return 'A condition is not complete.';
+  if (item.enableWhen?.some(({ answerInteger: n }) => n !== undefined && !Number.isInteger(n)))
+    return 'The number in a condition must be a whole number.';
+  if (limits.some(({ valueInteger: n }) => n !== undefined && !Number.isInteger(n)))
+    return 'The minimum and the maximum must be whole numbers.';
+  const { maxLength } = item;
+  if (
+    maxLength !== undefined &&
+    !(Number.isInteger(maxLength) && maxLength > 0 && maxLength <= 10_000)
+  )
+    return 'The longest answer must have from 1 to 10,000 characters.';
+  return null;
 }

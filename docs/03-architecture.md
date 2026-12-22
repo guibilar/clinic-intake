@@ -138,6 +138,15 @@ The browser evaluates rules for quick feedback. **The server decides.**
 - The **session** (`intake/`) loads, saves, and submits. It waits 2 seconds after the last change, runs one save at a time, and saves at once when the patient hides or leaves the page. A request without a reply counts as failed after 15 seconds.
 - Answers to questions that no longer apply stay in memory, so they return when the patient changes back. They are never sent.
 
+### The studio
+
+- The **text of the draft is the only state** (`admin/studio/`). The editor, the preview, and the comparison read the items from that JSON, and each change writes it. So the views always agree, and a save sends exactly what the JSON view shows.
+- The studio shows a draft only when it understands **every** field in it. Any other draft opens in the JSON view, with the reason, so an admin never publishes something that the page hides.
+- The **preview** gives the draft to the same renderer and the same rule engine as the patient form. It keeps its answers while the form changes, and sends nothing. A shared section comes from its published version.
+- The **server decides** what is a problem. The page puts each problem beside its item and turns the code into a sentence.
+- The **comparison** uses the version that patients get now, as its author published it, with references to shared sections.
+- An item gets its ID from its text when it is created. The ID and the type never change in the studio, because answers and conditions depend on them.
+
 ## Failure behaviour
 
 | Failure | Behaviour |
