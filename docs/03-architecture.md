@@ -30,7 +30,9 @@ The backend is a **modular monolith**: one deployable service with clear interna
 | Telemetry | OpenTelemetry; Prometheus, Loki, Tempo, and Grafana locally |
 | Delivery | Docker, Docker Compose, GitHub Actions |
 
-## Planned repository layout
+## Repository layout
+
+This is the target layout. Folders appear in the phase that needs them.
 
 ```text
 api/
@@ -44,11 +46,14 @@ web/                     npm workspaces
   apps/react-demo/       React renderer
   packages/form-engine/  TypeScript rules, no framework dependency
   packages/api-client/   types generated from OpenAPI
+  e2e/                   Playwright tests against the full system
 contracts/
   form-definition.schema.json
   fixtures/              cases run by both engines
   openapi.json
-deploy/                  Compose files, dashboards, alert rules
+compose.yaml             the full system on one machine
+deploy/                  database roles, dashboards, alert rules
+scripts/                 repository checks
 load-tests/
 docs/
 ```

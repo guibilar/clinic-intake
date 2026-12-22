@@ -8,6 +8,8 @@ We use four separate signals. Logs explain an event, metrics show a trend, trace
 
 We log an allow-list of fields, because a deny-list misses new ones. A test submits a unique marker value and fails if it appears in any telemetry.
 
+Two consequences for developers: a log entry holds the message **template**, not the text with its values, and an exception is logged as its type and stack trace, without its message. To log a new value, add its name to `LogFields`, and only if it can never hold patient input.
+
 ## Logs
 
 - Structured JSON to standard output, collected by the platform.
@@ -25,7 +27,7 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 
 ## Traces
 
-- W3C trace context flows from the browser to the API and the database.
+- W3C trace context flows from the API to the database, and from the browser from phase 3, together with browser error reports.
 - Custom spans cover definition loading, rule evaluation, publishing, and submission.
 - SQL parameters are not recorded.
 - External URLs are recorded without the query string, because it contains the search text. This also applies to automatic HTTP instrumentation and proxy logs.

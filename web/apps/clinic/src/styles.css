@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#17262b, #e6eff0);
+  --muted: light-dark(#4a5f66, #a5b8bd);
+  --canvas: light-dark(#f4f8f8, #10191c);
+  --surface: light-dark(#ffffff, #18252a);
+  --line: light-dark(#cddadc, #324449);
+  --accent: light-dark(#0b6470, #7dd0da);
+  --on-accent: light-dark(#ffffff, #06262b);
+  --danger: light-dark(#a12a1f, #ffb0a6);
+  --notice: light-dark(#fff3d1, #3b3010);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

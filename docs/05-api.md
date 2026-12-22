@@ -8,6 +8,7 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 
 | Method and path | Purpose |
 | --- | --- |
+| `GET /api/workspace` | Name of the current workspace |
 | `GET /api/forms` | Active forms of the workspace |
 | `GET /api/form-versions/{id}` | One immutable definition |
 | `POST /api/responses` | Start a response and create the patient session |
@@ -48,6 +49,7 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 | --- | --- |
 | `GET /health/live` | The process runs |
 | `GET /health/ready` | The instance can serve traffic, database included, external services excluded |
+| `POST /api/diagnostics/error` | Fails on purpose. Off unless `Diagnostics:Enabled` is true. |
 | `POST /api/client-errors` | Restricted browser error report |
 
 ## Behaviour

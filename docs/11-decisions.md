@@ -1,6 +1,6 @@
 # Decisions
 
-All decisions are **proposed** until phase 0 is approved. A changed decision gets a new entry; the old entry stays and links to it.
+All decisions below were **accepted** at the end of phase 0. A changed decision gets a new entry; the old entry stays and links to it.
 
 | ID | Decision | Why | Cost we accept |
 | --- | --- | --- | --- |
@@ -21,14 +21,13 @@ All decisions are **proposed** until phase 0 is approved. A changed decision get
 | D15 | PostgreSQL outbox for deliveries | Atomic with the submission, no new infrastructure | We write the lease and retry logic |
 | D16 | Medication search uses `open-choice` | Free text is a valid answer, so the fallback needs no special case | Some answers are not coded |
 | D17 | Simulated health record system | Failures can be shown on demand, with no data sent to a third party | It does not prove compatibility with a real product |
+| D18 | Name `clinic-intake`, MIT licence, public repository (closes O1 to O3) | Clear name, simple reuse, and a visible process | The history must stay presentable |
+| D19 | One all-in-one telemetry container for local use | One service instead of five | Not a production setup; phase 9 decides that |
 
 ## Open decisions
 
 | ID | Question | Proposal | Needed before |
 | --- | --- | --- | --- |
-| O1 | Product and repository name | `clinic-intake` as the working name | Phase 1 |
-| O2 | Licence | MIT | Phase 1 |
-| O3 | Public or private during development | Public, because the history shows the process | Phase 1 |
 | O4 | UI foundation | Angular CDK with own styles, for accessible behaviour and a distinct look | Phase 3 |
 | O5 | Hosting provider and monthly budget | Any provider that runs containers and PostgreSQL | Phase 9 |
 
