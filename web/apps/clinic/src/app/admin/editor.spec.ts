@@ -7,7 +7,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Editor } from './editor';
-import { StaffSession } from './staff-session';
+import { StaffSession } from '../staff/staff-session';
 
 const PATH = '/api/admin/forms/f1';
 
@@ -70,6 +70,21 @@ describe('Editor', () => {
 
   afterEach(() => {
     api.verify();
+  });
+
+  it('gives the text of one form to no other form that opens during the save', async () => {
+    await load();
+    type('#title', 'Ears');
+    await click('Save draft');
+    const save = api.expectOne({ method: 'PUT', url: `${PATH}/draft` });
+    page.componentRef.setInput('id', 'f2');
+    await settle();
+    await answer(api.expectOne('/api/admin/forms/f2/versions'), []);
+    await answer(api.expectOne('/api/admin/forms/f2/draft'), { title: 'Nose', item: [] }, '"9"');
+    await answer(save, null, '"2"');
+    expect(field<HTMLInputElement>('#title').value).toBe('Nose');
+    expect(element().textContent).not.toContain('Not saved');
+    expect(element().textContent).not.toContain('The draft is saved');
   });
 
   it('saves the changes before it publishes them', async () => {

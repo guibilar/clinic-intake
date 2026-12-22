@@ -4,13 +4,15 @@ import { Browser, expect, Page } from '@playwright/test';
 /** Each run makes its own forms and sections, so the seeded ones stay as other tests expect them. */
 export const run = Date.now().toString(36);
 
-export async function signIn(page: Page): Promise<void> {
+const FIRST_PAGE = { admin: 'Forms and sections', clinician: 'Submitted forms' };
+
+export async function signIn(page: Page, role: keyof typeof FIRST_PAGE = 'admin'): Promise<void> {
   await page.goto('/');
   await page.getByRole('link', { name: 'Staff' }).click();
-  await page.getByLabel('Email address').fill('admin@example.org');
+  await page.getByLabel('Email address').fill(`${role}@example.org`);
   await page.getByLabel('Password').fill('local-staff');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Forms and sections' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: FIRST_PAGE[role] })).toBeVisible();
 }
 
 export async function create(

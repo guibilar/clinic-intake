@@ -20,7 +20,8 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    loadComponent: () => import('./admin/staff-area').then((m) => m.StaffArea),
+    data: { role: 'admin' },
+    loadComponent: () => import('./staff/staff-area').then((m) => m.StaffArea),
     children: [
       {
         path: '',
@@ -29,6 +30,28 @@ export const routes: Routes = [
       },
       editorOf('forms'),
       editorOf('sections'),
+      {
+        path: 'audit',
+        title: 'Audit log',
+        loadComponent: () => import('./admin/audit').then((m) => m.Audit),
+      },
+    ],
+  },
+  {
+    path: 'clinic',
+    data: { role: 'clinician' },
+    loadComponent: () => import('./staff/staff-area').then((m) => m.StaffArea),
+    children: [
+      {
+        path: '',
+        title: 'Submitted forms',
+        loadComponent: () => import('./clinic/response-list').then((m) => m.ResponseList),
+      },
+      {
+        path: 'responses/:id',
+        title: 'Submitted form',
+        loadComponent: () => import('./clinic/response-summary').then((m) => m.ResponseSummary),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

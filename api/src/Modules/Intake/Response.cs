@@ -14,8 +14,14 @@ internal sealed class Response
     public required int Revision { get; set; }
     public required DateTimeOffset StartedAt { get; init; }
 
-    /// <summary>Null for a draft. After this is set, nothing changes.</summary>
+    /// <summary>Null for a draft. After this is set, only the review changes.</summary>
     public DateTimeOffset? SubmittedAt { get; set; }
+
+    /// <summary>When a clinician marked the response as reviewed.</summary>
+    public DateTimeOffset? ReviewedAt { get; init; }
+
+    /// <summary>The name of the clinician.</summary>
+    public string? ReviewedBy { get; init; }
     public List<ResponseFlag> Flags { get; } = [];
 }
 
@@ -24,6 +30,9 @@ internal sealed class ResponseFlag
 {
     public const int MaxLinkIdLength = 64;
     public const int MaxSeverityLength = 16;
+
+    /// <summary>The severity that a clinician must see first. The other one is "info".</summary>
+    public const string Important = "important";
 
     public required Guid ResponseId { get; init; }
     public required int Position { get; init; }

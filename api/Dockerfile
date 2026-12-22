@@ -4,6 +4,7 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
 COPY src/Host/ClinicIntake.Host.csproj src/Host/packages.lock.json src/Host/
 COPY src/Modules/Access/ClinicIntake.Modules.Access.csproj src/Modules/Access/packages.lock.json src/Modules/Access/
+COPY src/Modules/Audit/ClinicIntake.Modules.Audit.csproj src/Modules/Audit/packages.lock.json src/Modules/Audit/
 COPY src/Modules/Forms/ClinicIntake.Modules.Forms.csproj src/Modules/Forms/packages.lock.json src/Modules/Forms/
 COPY src/Modules/Intake/ClinicIntake.Modules.Intake.csproj src/Modules/Intake/packages.lock.json src/Modules/Intake/
 COPY src/FormEngine/ClinicIntake.FormEngine.csproj src/FormEngine/packages.lock.json src/FormEngine/

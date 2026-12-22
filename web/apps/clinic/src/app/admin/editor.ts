@@ -15,13 +15,13 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DependentForm } from '@clinic-intake/api-client';
-import { ApiProblem, toApiProblem } from '../core/api-problem';
+import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
 import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
-import { AdminApi, Kind, problemOf } from './admin-api';
+import { FocusOnShow } from '../staff/focus-on-show';
+import { StaffSession } from '../staff/staff-session';
+import { AdminApi, Kind } from './admin-api';
 import { fromText, problemText, toText } from './definition-text';
-import { FocusOnShow } from './focus-on-show';
-import { StaffSession } from './staff-session';
 import { Content } from './studio/compare';
 import { Comparison } from './studio/comparison';
 import { walk } from './studio/draft-items';
@@ -54,7 +54,7 @@ const VIEWS: readonly { readonly view: View; readonly name: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
   templateUrl: './editor.html',
-  styleUrls: ['./admin.css', './editor.css'],
+  styleUrls: ['../staff/staff.css', './editor.css'],
 })
 export class Editor {
   private readonly api = inject(AdminApi);
@@ -273,12 +273,15 @@ export class Editor {
       return false;
     }
     const content = { title: this.title(), text: this.text() };
+    const id = this.id();
     const revision = await this.api.save(
       this.kind(),
       this.id(),
       { title: content.title, item },
       this.saved().revision,
     );
+    // A link opened another form in the meantime, and that one must not get this text.
+    if (this.id() !== id) return false;
     // The admin can type during the save, and that text must stay.
     const typed = { title: this.title(), text: this.text() };
     this.saved.set({ ...content, revision });

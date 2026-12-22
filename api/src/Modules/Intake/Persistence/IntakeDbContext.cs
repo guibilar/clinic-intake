@@ -27,6 +27,11 @@ internal sealed class IntakeDbContext(DbContextOptions<IntakeDbContext> options)
             response.Property(entity => entity.Revision).HasColumnName("revision").IsConcurrencyToken();
             response.Property(entity => entity.StartedAt).HasColumnName("started_at");
             response.Property(entity => entity.SubmittedAt).HasColumnName("submitted_at");
+            response.Property(entity => entity.ReviewedAt).HasColumnName("reviewed_at");
+            response.Property(entity => entity.ReviewedBy).HasColumnName("reviewed_by").HasMaxLength(100);
+            // For the list of a clinician. A draft is not in it.
+            response.HasIndex(entity => new { entity.WorkspaceId, entity.SubmittedAt, entity.Id })
+                .HasFilter("submitted_at IS NOT NULL").HasDatabaseName("ix_response_workspace_submitted");
         });
         modelBuilder.Entity<ResponseFlag>(flag =>
         {

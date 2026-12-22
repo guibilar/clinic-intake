@@ -41,3 +41,43 @@ public static class Revisions
         return tags is [var tag] && tag.Tag == current ? null : Problems.OldRevision();
     }
 }
+
+/// <summary>One part of a list, with the newest entry first.</summary>
+/// <param name="Next">The <c>cursor</c> of the next part. Missing in the last one.</param>
+public sealed record Page<T>(List<T> Items, string? Next);
+
+/// <summary>
+/// The last entry that a client has. New entries do not move the ones after it, so a client gets each entry once.
+/// </summary>
+public readonly record struct PageCursor(DateTimeOffset Time, Guid Id)
+{
+    private const int DefaultSize = 50;
+    private const int MaxSize = 100;
+
+    /// <summary>The number of entries that a client gets when it asks for this many.</summary>
+    public static int SizeOf(int? limit) => Math.Clamp(limit ?? DefaultSize, 1, MaxSize);
+
+    /// <param name="rows">One more row than the size of the page, if there is one.</param>
+    /// <param name="size">The size of the page.</param>
+    /// <param name="cursorOf">The place of a row in the list.</param>
+    public static Page<T> PageOf<T>(List<T> rows, int size, Func<T, PageCursor> cursorOf) => rows.Count > size
+        ? new Page<T>(rows[..size], cursorOf(rows[size - 1]).ToString())
+        : new Page<T>(rows, null);
+
+    public override string ToString() =>
+        string.Create(CultureInfo.InvariantCulture, $"{Time.UtcTicks}-{Id:N}");
+
+    public static bool TryParse(string? text, IFormatProvider? provider, out PageCursor cursor)
+    {
+        cursor = default;
+        if (text?.Split('-') is not [var ticks, var id]
+            || !long.TryParse(ticks, NumberStyles.None, CultureInfo.InvariantCulture, out var time)
+            || time > DateTime.MaxValue.Ticks
+            || !Guid.TryParseExact(id, "N", out var last))
+        {
+            return false;
+        }
+        cursor = new PageCursor(new DateTimeOffset(time, TimeSpan.Zero), last);
+        return true;
+    }
+}

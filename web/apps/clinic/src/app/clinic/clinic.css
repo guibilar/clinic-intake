@@ -1,0 +1,58 @@
+.filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 1rem;
+}
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* The text says what the colour shows. */
+.flag {
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--field-line);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.flag.important {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.flagged {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.flagged.important {
+  border-left-color: var(--danger);
+}
+.flagged p {
+  margin: 0;
+}
+.answer {
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.message-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+  margin-top: 0.75rem;
+}

@@ -65,6 +65,15 @@ namespace ClinicIntake.Modules.Intake.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("form_version_id");
 
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reviewed_by");
+
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
                         .HasColumnType("integer")
@@ -84,6 +93,10 @@ namespace ClinicIntake.Modules.Intake.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_response");
+
+                    b.HasIndex("WorkspaceId", "SubmittedAt", "Id")
+                        .HasDatabaseName("ix_response_workspace_submitted")
+                        .HasFilter("submitted_at IS NOT NULL");
 
                     b.ToTable("response", "intake");
                 });

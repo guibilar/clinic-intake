@@ -20,7 +20,7 @@ Two consequences for developers: a log entry holds the message **template**, not
 | --- | --- | --- |
 | Error | A request or job failed unexpectedly | `response.save_failed` |
 | Warning | Unusual, but handled | `definition.unknown_type` |
-| Information | A business event | `staff.signed_in`, `form.published`, `response.submitted` |
+| Information | A business event | `staff.signed_in`, `form.published`, `response.submitted`, `response.reviewed` |
 | Debug | Local diagnosis, off in production | `rules.evaluated` |
 
 Expected validation failures are metrics, not errors. Autosaves are metrics and sampled traces, not Information logs, because their volume hides useful events.
@@ -86,7 +86,17 @@ Each alert links to a short runbook. Ratio alerts need a minimum number of reque
 
 ## Audit log
 
-The audit log is product data in PostgreSQL, not a log stream. An entry holds actor, action, target, time, and trace ID, and never an answer. It is written in the same transaction as the change. For a staff read, the entry is committed before the response is sent. The application's database role can insert and read entries, but cannot update or delete them. A separate cleanup role removes expired demo workspaces.
+The audit log is product data in PostgreSQL, not a log stream. An entry holds actor, action, target, time, and trace ID, and never an answer. It is written in the same transaction as the change. For a staff read, the entry is committed before the response is sent. The application's database role can insert and read entries, but cannot update or delete them. From phase 9, a separate cleanup role removes expired demo workspaces.
+
+| Action | When |
+| --- | --- |
+| `response.submitted` | A patient submits. The entry has no staff member. |
+| `response.read`, `response.exported` | A clinician opens or exports one response. A list has no answers, so it adds no entry. |
+| `response.reviewed` | The first review of a response |
+| `form.published`, `section.published` | One entry for each new version, also for each form of a bulk publish |
+| `form.rolled_back`, `form.activated` | An admin activates an older or a newer version |
+
+A refused request, or one that changes nothing, adds no entry. An entry also holds the name of the staff member at that time, and the short name and version of the form or section.
 
 ## Retention
 

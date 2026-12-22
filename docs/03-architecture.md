@@ -97,12 +97,12 @@ erDiagram
 | `section_version` | `id`, `section_id`, `number`, `title`, `item` (jsonb), `published_at`, `published_by` |
 | `form_version_section` | `form_version_id`, `section_version_id` |
 | `staff`, `staff_session` | `workspace_id`, `email`, `role`, `password_hash`; `token_hash`, `staff_id`, `expires_at` |
-| `response` | `id`, `workspace_id`, `form_version_id`, `answers` (jsonb), `revision`, `started_at`, `submitted_at`, `reviewed_at` |
+| `response` | `id`, `workspace_id`, `form_version_id`, `answers` (jsonb), `revision`, `started_at`, `submitted_at`, `reviewed_at`, `reviewed_by` |
 | `patient_session` | `token_hash`, `workspace_id`, `response_id`, `expires_at` |
 | `flag` | `response_id`, `position`, `link_id`, `severity`, `message` |
 | `delivery` | `id`, `workspace_id`, `response_id`, `status`, `attempts`, `next_attempt_at`, `lease_until`, `last_error_code`, `external_id` |
 | `lookup_cache` | `source`, `query`, `results` (jsonb), `expires_at` |
-| `audit_entry` | `id`, `workspace_id`, `actor`, `action`, `target`, `occurred_at`, `trace_id` |
+| `audit_entry` | `id`, `workspace_id`, `staff_id`, `staff_name`, `action`, `target_id`, `slug`, `version`, `occurred_at`, `trace_id` |
 
 `definition` is what clients get. `source_item` is the same content before the shared sections were inserted, so a bulk publish can replace one section. Every workspace-owned table carries `workspace_id`. The lookup cache is shared, because it holds public medication names and no link to a patient.
 
@@ -113,7 +113,7 @@ erDiagram
 1. The server replaces section references with the content of the pinned section versions.
 2. It validates the complete form: the shape and the rules between items.
 3. It stores the complete result as a new immutable `form_version`.
-4. It moves `active_version_id` to the new version, in the same transaction. From phase 6, an audit entry is part of it.
+4. It moves `active_version_id` to the new version, in the same transaction. The audit entry is part of it.
 
 Rollback only moves `active_version_id`. No version is edited or deleted.
 

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using ClinicIntake.FormEngine;
 using ClinicIntake.Modules.Access;
+using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake.Persistence;
 using Microsoft.AspNetCore.Http;
@@ -71,7 +72,7 @@ internal static class IntakeEndpoints
         {
             return TypedResults.NoContent();
         }
-        var form = await FormOfAsync(catalog, current.Response, cancellationToken);
+        var form = await FormOfAsync(catalog, current.Response.FormVersionId, cancellationToken);
         SetRevision(http, current.Response);
         return TypedResults.Ok(View(current.Response, form, current.ExpiresAt));
     }
@@ -98,7 +99,7 @@ internal static class IntakeEndpoints
             return problem;
         }
 
-        var form = await FormOfAsync(catalog, response, cancellationToken);
+        var form = await FormOfAsync(catalog, response.FormVersionId, cancellationToken);
         var rejected = Evaluate(form, request.Answers, EvaluationMode.Draft, time).Errors
             .Where(error => !AllowedInDraft.Contains(error.Code))
             .ToList();
@@ -123,6 +124,7 @@ internal static class IntakeEndpoints
         IFormCatalog catalog,
         IntakeDbContext database,
         TimeProvider time,
+        IAuditLog audit,
         HttpContext http,
         ILogger<IntakeEvents> logger,
         CancellationToken cancellationToken)
@@ -131,7 +133,7 @@ internal static class IntakeEndpoints
         {
             return NoSession();
         }
-        var form = await FormOfAsync(catalog, response, cancellationToken);
+        var form = await FormOfAsync(catalog, response.FormVersionId, cancellationToken);
         if (response.SubmittedAt is not null)
         {
             return Submitted(response);
@@ -159,7 +161,7 @@ internal static class IntakeEndpoints
             Severity = flag.Severity,
             Message = flag.Message,
         }));
-        if (!await TrySaveAsync(database, cancellationToken))
+        if (!await TrySubmitAsync())
         {
             // Another request was first. When it was the same submission, its result is also the answer to this one.
             database.ChangeTracker.Clear();
@@ -172,6 +174,19 @@ internal static class IntakeEndpoints
         logger.ResponseSubmitted(response.WorkspaceId, form.FormId, form.Definition.Version, response.Id);
         return Submitted(response);
 
+        async Task<bool> TrySubmitAsync()
+        {
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            if (!await TrySaveAsync(database, cancellationToken))
+            {
+                return false;
+            }
+            var entry = new AuditEvent(AuditActions.ResponseSubmitted, response.Id, form.Slug, form.Number);
+            await audit.AddAsync(database, staff: null, entry, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return true;
+        }
+
         Ok<ResponseView> Submitted(Response submitted)
         {
             SetRevision(http.Response, submitted);
@@ -179,9 +194,9 @@ internal static class IntakeEndpoints
         }
     }
 
-    private static async Task<PublishedForm> FormOfAsync(
-        IFormCatalog catalog, Response response, CancellationToken cancellationToken) =>
-        await catalog.FindVersionAsync(response.FormVersionId, cancellationToken)
+    internal static async Task<PublishedForm> FormOfAsync(
+        IFormCatalog catalog, Guid versionId, CancellationToken cancellationToken) =>
+        await catalog.FindVersionAsync(versionId, cancellationToken)
             ?? throw new InvalidOperationException("The form version of a response is missing.");
 
     private static Evaluation Evaluate(
@@ -195,7 +210,7 @@ internal static class IntakeEndpoints
         return result;
     }
 
-    private static IReadOnlyList<ResponseItem> ReadAnswers(Response response) =>
+    internal static IReadOnlyList<ResponseItem> ReadAnswers(Response response) =>
         JsonSerializer.Deserialize<IReadOnlyList<ResponseItem>>(response.Answers, FormJson.Options)!;
 
     private static ResponseView View(Response response, PublishedForm form, DateTimeOffset expiresAt) => new(

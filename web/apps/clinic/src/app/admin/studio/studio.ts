@@ -11,10 +11,11 @@ import {
 } from '@angular/core';
 import { AdminSection, DefinitionError } from '@clinic-intake/api-client';
 import { FormDefinition, FormItem } from '@clinic-intake/form-engine';
+import { problemOf } from '../../core/api-problem';
 import { FormState } from '../../renderer/form-state';
-import { AdminApi, Kind, problemOf } from '../admin-api';
+import { StaffSession } from '../../staff/staff-session';
+import { AdminApi, Kind } from '../admin-api';
 import { fromText, toText } from '../definition-text';
-import { StaffSession } from '../staff-session';
 import { Content } from './compare';
 import { conditionText, FindQuestion, quote } from './describe';
 import {

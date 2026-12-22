@@ -4,6 +4,7 @@ using ClinicIntake.Host.Errors;
 using ClinicIntake.Host.Health;
 using ClinicIntake.Host.Telemetry;
 using ClinicIntake.Modules.Access;
+using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake;
 
@@ -21,6 +22,7 @@ if (args is ["migrate"])
     {
         await AccessModule.SeedStaffAsync(owner, AccessModule.SeededWorkspaceId, password, CancellationToken.None);
     }
+    await AuditModule.MigrateAsync(owner, CancellationToken.None);
     await FormsModule.MigrateAsync(owner, CancellationToken.None);
     await FormsModule.SeedAsync(owner, AccessModule.SeededWorkspaceId, CancellationToken.None);
     await IntakeModule.MigrateAsync(owner, CancellationToken.None);
@@ -35,6 +37,7 @@ builder.Services.AddApiErrors();
 builder.Services.AddDatabaseHealth(connectionString);
 builder.Services.AddAccessModule(
     connectionString, secureCookies: builder.Configuration.GetValue("SecureCookies", defaultValue: true));
+builder.Services.AddAuditModule(connectionString);
 builder.Services.AddFormsModule(connectionString);
 builder.Services.AddIntakeModule(connectionString);
 
@@ -48,6 +51,7 @@ app.UseAuthorization();
 
 app.MapHealth();
 app.MapAccessModule();
+app.MapAuditModule();
 app.MapFormsModule();
 app.MapIntakeModule();
 if (app.Configuration.GetValue<bool>("Diagnostics:Enabled"))

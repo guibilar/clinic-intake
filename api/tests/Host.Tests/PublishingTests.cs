@@ -315,6 +315,36 @@ public sealed class PublishingTests(DatabaseFixture database)
         Assert.Equal((code, "m"), ((string?)error["code"], (string?)error["linkId"]));
     }
 
+    /// <summary>The JSON has the escaped character, as a paste from a word processor can bring it.</summary>
+    [Theory]
+    [InlineData("title", null)]
+    [InlineData("text", "about-you")]
+    [InlineData("display", "problem-type")]
+    public async Task A_text_with_a_hidden_character_is_not_published(string place, string? linkId)
+    {
+        await using var api = new ApiFactory(
+            database.AppConnectionString, workspaceId: await database.CreateWorkspaceAsync());
+        var admin = await StaffClient.SignedInAsync(api);
+        var form = await admin.FindAsync("forms", "dermatology");
+
+        var response = await admin.ChangeAndPublishAsync(form, draft =>
+        {
+            var type = draft["item"]!.AsArray().SelectMany(section => section!["item"]?.AsArray() ?? [])
+                .First(item => (string?)item!["linkId"] == "problem-type")!;
+            var (target, name) = place switch
+            {
+                "title" => (draft, "title"),
+                "text" => (draft["item"]![0]!, "text"),
+                _ => (type["answerOption"]![0]!["valueCoding"]!, "display"),
+            };
+            target[name] = "Two\u000blines";
+        });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var error = Assert.Single((await PatientClient.JsonAsync(response))["errors"]!.AsArray())!;
+        Assert.Equal(("text.hidden_character", linkId), ((string?)error["code"], (string?)error["linkId"]));
+    }
+
     [Fact]
     public async Task A_section_stands_alone()
     {

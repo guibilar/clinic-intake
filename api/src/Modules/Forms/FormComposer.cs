@@ -21,6 +21,8 @@ internal static class FormComposer
     /// <summary>The section that stands around the questions while they are checked. No author can type this ID.</summary>
     private const string TemporaryLinkId = "shared-section-check";
 
+    private const string HiddenCharacter = "text.hidden_character";
+
     /// <summary>A new draft has no items yet. Without this, its only problem is "wrong shape".</summary>
     private static readonly DefinitionError NoQuestions = new(DefinitionErrors.NoQuestions, null);
 
@@ -103,8 +105,9 @@ internal static class FormComposer
 
     public static byte[] HashOf(FormDefinition definition) => SHA256.HashData(ToJson(definition));
 
-    private static FormDefinitionResult Read(string slug, int number, string title, JsonArray items) =>
-        FormDefinitionReader.Read(Encoding.UTF8.GetBytes(new JsonObject
+    private static FormDefinitionResult Read(string slug, int number, string title, JsonArray items)
+    {
+        var result = FormDefinitionReader.Read(Encoding.UTF8.GetBytes(new JsonObject
         {
             ["resourceType"] = "Questionnaire",
             ["url"] = FormUrlPrefix + slug,
@@ -114,4 +117,42 @@ internal static class FormComposer
             ["extension"] = new JsonArray(JsonSerializer.SerializeToNode(FormDefinition.CurrentFormat, FormJson.Options)),
             ["item"] = items,
         }.ToJsonString()));
+        return result.Definition is { } definition && FindHiddenCharacters(definition) is { Count: > 0 } errors
+            ? new FormDefinitionResult(null, errors)
+            : result;
+    }
+
+    /// <summary>
+    /// FHIR forbids control characters, and an author cannot see them. This is a rule for new versions only: the reader
+    /// does not have it, because a version that is published already must stay readable.
+    /// </summary>
+    private static List<DefinitionError> FindHiddenCharacters(FormDefinition definition)
+    {
+        var errors = new List<DefinitionError>();
+        if (IsHidden(definition.Title))
+        {
+            errors.Add(new DefinitionError(HiddenCharacter, null));
+        }
+        Visit(definition.Item);
+        return errors;
+
+        void Visit(IReadOnlyList<FormItem> items)
+        {
+            foreach (var item in items)
+            {
+                if (IsHidden(item.Text)
+                    || item.AnswerOption?.Any(option => IsHidden(option.ValueCoding.Display)) == true
+                    || item.EnableWhen?.Any(condition => IsHidden(condition.AnswerString)) == true
+                    || item.Extension?.Any(extension => extension.Parts?.Any(part => IsHidden(part.ValueString)) == true)
+                        == true)
+                {
+                    errors.Add(new DefinitionError(HiddenCharacter, item.LinkId));
+                }
+                Visit(item.Item ?? []);
+            }
+        }
+
+        static bool IsHidden(string? text) =>
+            text?.Any(character => char.IsControl(character) && character is not ('\t' or '\r' or '\n')) == true;
+    }
 }

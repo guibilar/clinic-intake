@@ -1,15 +1,28 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
-import { ApiProblem, toApiProblem } from '../core/api-problem';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
-import { problemOf } from './admin-api';
 import { FocusOnShow } from './focus-on-show';
-import { StaffSession } from './staff-session';
+import { Role, StaffSession } from './staff-session';
 
-/** The frame of all staff pages. It shows the sign-in form instead of a page until an admin is signed in. */
+/** The first page of each role. */
+const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
+  admin: { url: '/admin', name: 'Forms and sections' },
+  clinician: { url: '/clinic', name: 'Submitted forms' },
+};
+
+/** The frame of all staff pages. It shows the sign-in form instead of a page until somebody with the role is signed in. */
 @Component({
   selector: 'app-staff-area',
-  imports: [FocusOnShow, ProblemMessage, RouterOutlet],
+  imports: [FocusOnShow, ProblemMessage, RouterLink, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let staff = session.staff();
@@ -18,14 +31,24 @@ import { StaffSession } from './staff-session';
         <span>{{ staff.name }}</span>
         <button type="button" class="secondary" (click)="signOut()">Sign out</button>
       </p>
-      @if (!session.isAdmin()) {
+      @if (elsewhere(); as home) {
         <h1 appFocusOnShow>You have no access to this page</h1>
-        <p>Only an admin can edit forms.</p>
+        <p>
+          {{
+            role() === 'admin'
+              ? 'Only an admin can open it.'
+              : 'Only a clinician can see the answers of patients.'
+          }}
+          Your pages start at <a [routerLink]="home.url">{{ home.name }}</a>.
+        </p>
       }
     } @else if (staff === null) {
-      @if (open()) {
+      @if (ended()) {
         <p role="alert">
-          Your session ended. Sign in again to continue. Your changes are still here.
+          Your session ended. Sign in again to continue.
+          @if (open()) {
+            Your changes are still here.
+          }
         </p>
         <h2>Sign in</h2>
       } @else {
@@ -50,28 +73,53 @@ import { StaffSession } from './staff-session';
         <button type="button" (click)="load()">Try again</button>
       }
     }
-    <!-- It stays when the session ends, because an editor can have changes that are not saved. -->
     @if (open()) {
       <router-outlet />
     }
   `,
-  styleUrl: './admin.css',
+  styleUrl: './staff.css',
 })
 export class StaffArea {
   protected readonly session = inject(StaffSession);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** Who can use the pages in this area. */
+  readonly role = input.required<Role>();
 
   protected readonly open = signal(false);
+  protected readonly ended = signal(false);
+  /** The first page of somebody who has another role. */
+  protected readonly elsewhere = signal<(typeof HOME)[Role] | null>(null);
   protected readonly busy = signal(false);
   protected readonly refusal = signal('');
   protected readonly problem = signal<ApiProblem | null>(null);
 
   constructor() {
     effect(() => {
-      if (this.session.isAdmin()) this.open.set(true);
-      else if (this.session.staff()) this.open.set(false);
+      const staff = this.session.staff();
+      const role = this.session.role();
+      const hasRole = role === this.role();
+      untracked(() => {
+        this.show(staff === null, hasRole, hasRole || !role ? null : HOME[role]);
+      });
     });
-    void this.load();
+    // With a session that ended, the first request of the page says so.
+    if (!this.session.staff()) void this.load();
+  }
+
+  private show(isSignedOut: boolean, hasRole: boolean, home: (typeof HOME)[Role] | null): void {
+    if (home && this.route.snapshot.firstChild?.routeConfig?.path === '') {
+      // The link to the staff pages is the same for everybody.
+      void this.router.navigateByUrl(home.url, { replaceUrl: true });
+      return;
+    }
+    this.elsewhere.set(home);
+    this.ended.set(isSignedOut && (this.open() || this.ended()));
+    // An editor can have changes that are not saved, so it stays when the session ends. The answers of a patient must
+    // not stay on the screen.
+    if (hasRole) this.open.set(true);
+    else if (home || this.role() === 'clinician') this.open.set(false);
   }
 
   protected async load(): Promise<void> {
@@ -106,7 +154,9 @@ export class StaffArea {
 
   protected async signOut(): Promise<void> {
     // The editor can stop this, when it has changes that are not saved.
-    if ((await this.router.navigateByUrl('/admin')) === false) return;
+    // The router also says "false" when the page is already there.
+    const { url } = HOME[this.role()];
+    if (this.router.url !== url && (await this.router.navigateByUrl(url)) === false) return;
     try {
       await this.session.signOut();
       this.open.set(false);

@@ -35,6 +35,10 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D29 | The JSON text of a draft is the only state of the studio | Four views cannot disagree, and unknown content is never lost | The page reads the text again after each change |
 | D30 | The ID and the type of an item are fixed in the studio | A `linkId` keeps its meaning forever, and conditions depend on the type | To change the type, an admin adds a new question or uses the JSON view |
 | D31 | The studio shows flags, but edits them only as JSON | No requirement asks for it, and the studio must not grow without end | An admin needs the JSON view for a flag |
+| D32 | The list of responses shows only the number of flags | A list without answers needs no audit entry, so the log shows real reads only | A clinician opens a response to see why it has a flag |
+| D33 | A module writes its audit entry into its own open transaction | An action and its entry exist together or not at all | The audit module gets a database connection from its caller |
+| D34 | Tests validate exports with the FHIR implementation of Firely | It is independent of our code and has the official R4 definitions | A larger test dependency; it does not run in production |
+| D35 | The browser turns the days of a filter into points in time | Only the browser knows the time zone of the clinician | Two clinicians in different time zones can see different lists for one day |
 
 ## Open decisions
 

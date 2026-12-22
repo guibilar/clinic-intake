@@ -66,6 +66,23 @@ internal static class ApiDescription
         SetOptional("AdminSection", "latestVersion", Integer());
         SetOptional("FormVersionSummary", "publishedBy", Text());
         SetOptional("SectionVersionSummary", "publishedBy", Text());
+        SetOptional("PageOfAuditEntryView", "next", Text());
+        SetOptional("AuditEntryView", "staffName", Text());
+        SetOptional("AuditEntryView", "traceId", Text());
+        SetOptional("PageOfResponseSummary", "next", Text());
+        foreach (var name in new[] { "ResponseSummary", "ClinicResponse" })
+        {
+            SetOptional(name, "reviewedAt", new OpenApiSchema { Type = JsonSchemaType.String, Format = "date-time" });
+            SetOptional(name, "reviewedBy", Text());
+        }
+        schemas["Flag"] = Object(["linkId", "severity", "message"], new()
+        {
+            ["linkId"] = Text(),
+            ["severity"] = Text(),
+            ["message"] = Text(),
+        }, "The severity is \"important\" or \"info\".");
+        ((OpenApiSchema)schemas["ClinicResponse"]).Properties!["flags"] = ListOf("Flag");
+        schemas.Remove("IReadOnlyListOfFlag");
         schemas["DefinitionError"] = Object(["code"], new() { ["code"] = Text(), ["linkId"] = Text() });
         ((OpenApiSchema)schemas["DraftCheck"]).Properties!["errors"] = ListOf("DefinitionError");
         schemas.Remove("IReadOnlyListOfDefinitionError");
@@ -83,6 +100,13 @@ internal static class ApiDescription
             Type = JsonSchemaType.Object,
             Description = "A FHIR R4 Questionnaire as in form-definition.schema.json, without the flag rules.",
         };
+        var export = (OpenApiMediaType)document.Paths["/api/clinic/responses/{id}/fhir"].Operations![HttpMethod.Get]
+            .Responses!["200"].Content!["application/fhir+json"];
+        export.Schema = new OpenApiSchema
+        {
+            Type = JsonSchemaType.Object,
+            Description = "A FHIR R4 QuestionnaireResponse.",
+        };
         // Each endpoint can also fail in a general way, such as 400, 403, or 503.
         foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations!.Values))
         {
@@ -95,7 +119,7 @@ internal static class ApiDescription
                 },
             };
         }
-        foreach (var name in new[] { "AnswersRequest", "ResponseView" })
+        foreach (var name in new[] { "AnswersRequest", "ResponseView", "ClinicResponse" })
         {
             ((OpenApiSchema)schemas[name]).Properties!["answers"] = ListOf("ResponseItem");
         }
