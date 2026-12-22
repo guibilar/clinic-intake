@@ -56,7 +56,7 @@ cd web && npm ci && npm start         # http://localhost:4200
 | Web tests, types, and lint | `cd web && npm test && npm run typecheck && npm run lint` |
 | API contract, after an endpoint changes | `cd api && UPDATE_CONTRACTS=1 dotnet test`, then `cd web && npm run api:generate` |
 | Formatting | `cd api && dotnet format`, `cd web && npm run format` |
-| End to end, against the running system | `cd web/e2e && npx playwright install chromium && npm run e2e` |
+| End to end, against the running system | `cd web/e2e && npx playwright install && npm run e2e` |
 | Documentation | `python3 scripts/check-docs.py` |
 
 To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/<Module> -o Persistence/Migrations`.

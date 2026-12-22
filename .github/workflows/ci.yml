@@ -102,7 +102,7 @@ jobs:
         run: docker compose up --build --wait
       - run: npm ci
         working-directory: web
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: web/e2e
       - run: npm run e2e
         working-directory: web
