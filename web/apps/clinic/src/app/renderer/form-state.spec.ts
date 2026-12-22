@@ -64,7 +64,7 @@ describe('FormState', () => {
 
   it('reports text that is not a number until the patient corrects it', () => {
     smoke(true);
-    state.setUnreadableText('per-day');
+    state.setUnreadableText('per-day', 'ten');
     expect(state.errors().get('per-day')).toBe('unreadable');
     state.setAnswers('per-day', []);
     expect(state.errors().has('per-day')).toBe(false);

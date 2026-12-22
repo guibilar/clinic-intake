@@ -4,6 +4,7 @@ import {
   computed,
   input,
   linkedSignal,
+  OnInit,
   untracked,
 } from '@angular/core';
 import { Answer, FormItem } from '@clinic-intake/form-engine';
@@ -53,12 +54,13 @@ import { FormState } from './form-state';
         [attr.aria-invalid]="!!error()"
         [attr.aria-describedby]="error() ? id() + '-error' : null"
         (input)="read(field)"
-        (blur)="state().visited(item().linkId)"
+        (blur)="leave(field)"
+        (keydown.enter)="leave(field)"
       />
     }
   `,
 })
-export class TextQuestion {
+export class TextQuestion implements OnInit {
   readonly item = input.required<FormItem>();
   readonly state = input.required<FormState>();
   protected readonly id = computed(() => `question-${this.item().linkId}`);
@@ -70,8 +72,21 @@ export class TextQuestion {
   /** What the patient typed. It starts from the answer, and it stays as typed: "4,50" does not become "4.5". */
   protected readonly text = linkedSignal({
     source: () => ({ item: this.item(), state: this.state() }),
-    computation: ({ item, state }) => untracked(() => textOf(state.answersOf(item.linkId)[0])),
+    computation: ({ item, state }) =>
+      untracked(() => state.unreadableText(item.linkId) ?? textOf(state.answersOf(item.linkId)[0])),
   });
+
+  ngOnInit(): void {
+    // A browser does not give the text of an incomplete date, so the field is empty after a return to this step.
+    const { linkId } = this.item();
+    if (this.state().unreadableText(linkId) === '') this.state().setAnswers(linkId, []);
+  }
+
+  protected leave(field: HTMLInputElement): void {
+    // Browsers send no input event for a part of a date, so this is the first chance to see it.
+    if (this.item().type === 'date') this.read(field);
+    this.state().visited(this.item().linkId);
+  }
 
   protected read(field: HTMLInputElement | HTMLTextAreaElement): void {
     const { linkId, type } = this.item();
@@ -80,7 +95,7 @@ export class TextQuestion {
     if (answer) this.state().setAnswers(linkId, [answer]);
     // A date field with only a day has the value "", and only this property tells.
     else if (field.value.trim() !== '' || field.validity.badInput)
-      this.state().setUnreadableText(linkId);
+      this.state().setUnreadableText(linkId, field.value);
     else this.state().setAnswers(linkId, []);
   }
 }

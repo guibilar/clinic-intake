@@ -14,9 +14,13 @@ internal static class IntakeMetrics
     private static readonly Counter<long> FailureCount = Meter.CreateCounter<long>("intake.validation.failures");
     private static readonly Counter<long> SaveFailureCount = Meter.CreateCounter<long>("intake.save.failures");
     private static readonly Histogram<double> SaveDuration =
-        Meter.CreateHistogram<double>("intake.save.duration", unit: "s");
+        CreateDuration("intake.save.duration", [0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.5, 1, 2.5, 5]);
     private static readonly Histogram<double> Evaluation =
-        Meter.CreateHistogram<double>("rules.evaluation.duration", unit: "s");
+        CreateDuration("rules.evaluation.duration", [0.0001, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1]);
+
+    /// <summary>The default buckets are for milliseconds, and would put every value in seconds into the first one.</summary>
+    private static Histogram<double> CreateDuration(string name, IReadOnlyList<double> buckets) =>
+        Meter.CreateHistogram(name, unit: "s", advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = buckets });
 
     public static void Started(string form) => StartedCount.Add(1, new KeyValuePair<string, object?>("form", form));
 

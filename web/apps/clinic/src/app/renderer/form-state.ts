@@ -53,8 +53,8 @@ export function limitOf(item: FormItem, name: 'minValue' | 'maxValue'): string |
 export class FormState {
   /** Every answer that the patient gave. Answers of disabled questions stay here, and `response` leaves them out. */
   private readonly answers = signal<ReadonlyMap<string, readonly Answer[]>>(new Map());
-  /** Questions with text that has no value, such as "ten" for a number. */
-  private readonly unreadable = signal<ReadonlySet<string>>(new Set());
+  /** Text that has no value, such as "ten" for a number, by question. */
+  private readonly unreadable = signal<ReadonlyMap<string, string>>(new Map());
   private readonly shown = signal<ReadonlySet<string>>(new Set());
 
   constructor(
@@ -114,13 +114,17 @@ export class FormState {
 
   setAnswers(linkId: string, answers: readonly Answer[]): void {
     this.answers.update((all) => new Map(all).set(linkId, answers));
-    this.setUnreadable(linkId, false);
+    this.setUnreadable(linkId, null);
   }
 
   /** Keeps no answer, and reports the question until the text has a value or is empty. */
-  setUnreadableText(linkId: string): void {
+  setUnreadableText(linkId: string, text: string): void {
     this.setAnswers(linkId, []);
-    this.setUnreadable(linkId, true);
+    this.setUnreadable(linkId, text);
+  }
+
+  unreadableText(linkId: string): string | null {
+    return this.unreadable().get(linkId) ?? null;
   }
 
   /** The error to show now. A question that the patient has not visited yet shows none. */
@@ -146,11 +150,11 @@ export class FormState {
     this.shown.update((shown) => new Set([...shown, ...linkIds]));
   }
 
-  private setUnreadable(linkId: string, value: boolean): void {
-    if (this.unreadable().has(linkId) === value) return;
+  private setUnreadable(linkId: string, text: string | null): void {
+    if (text === null && !this.unreadable().has(linkId)) return;
     this.unreadable.update((all) => {
-      const next = new Set(all);
-      if (value) next.add(linkId);
+      const next = new Map(all);
+      if (text !== null) next.set(linkId, text);
       else next.delete(linkId);
       return next;
     });

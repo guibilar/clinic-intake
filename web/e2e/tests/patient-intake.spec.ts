@@ -6,6 +6,7 @@ async function checkPage(page: Page, heading: string): Promise<void> {
   const title = page.getByRole('heading', { level: 1, name: heading });
   await expect(title).toBeVisible();
   await expect(title).toBeFocused();
+  await expect(page).toHaveTitle(`${heading} – Clinic Intake (demo)`);
   await expect(page.getByText('Do not enter real health data.')).toBeVisible();
 
   const { violations } = await new AxeBuilder({ page })
@@ -131,10 +132,57 @@ test('a second tab gets the answers of the first', async ({ page, context }) => 
   await expect(page.getByLabel(/date of birth/i)).toHaveValue('1977-07-07');
 });
 
+test('a double click on Continue moves one step', async ({ page }) => {
+  await start(page, 'Dermatology intake');
+  await page.getByLabel(/date of birth/i).fill('1988-11-30');
+  await page.getByRole('button', { name: 'Continue' }).dblclick();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your skin problem' })).toBeVisible();
+  await expect(page.getByText('Choose an answer.')).toHaveCount(0);
+});
+
+test('an incomplete date is an error, even when the question is optional', async ({ page }) => {
+  await start(page, 'Dermatology intake');
+  await page.getByLabel(/date of birth/i).fill('1988-11-30');
+  await next(page);
+  const date = page.getByLabel(/When did you first notice it/);
+  await date.focus();
+  await page.keyboard.type('05');
+  await page.getByLabel(/How much does it itch/).focus();
+  await expect(page.getByText('Enter a complete date.')).toBeVisible();
+  await date.fill('2020-05-01');
+  await expect(page.getByText('Enter a complete date.')).toHaveCount(0);
+  await date.fill('');
+  await expect(page.getByText('Enter a complete date.')).toHaveCount(0);
+});
+
+test('an error on the review disappears after the patient leaves it', async ({ page }) => {
+  await start(page, 'Dermatology intake');
+  await completeDermatology(page);
+  await page.route('**/submit', (route) => route.fulfill({ status: 500, json: { traceId: 'a1' } }));
+  await page.getByRole('button', { name: 'Send to the clinic' }).click();
+  await expect(page.getByTestId('error-id')).toBeVisible();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await next(page);
+  await checkPage(page, 'Check your answers');
+  await expect(page.getByTestId('error-id')).toHaveCount(0);
+});
+
 test('a browser without a session finds the way to the forms', async ({ page }) => {
   await page.goto('/intake/2');
   await checkPage(page, 'You have no open form');
 });
+
+async function completeDermatology(page: Page): Promise<void> {
+  await page.goto('/intake/1');
+  await page.getByLabel(/date of birth/i).fill('1988-11-30');
+  await next(page);
+  await choose(page, /want us to look at/, 'Acne');
+  await tick(page, /Where is it/, 'Face');
+  await next(page);
+  await choose(page, /cancer/i, 'No');
+  await next(page);
+  await completeMedications(page);
+}
 
 async function completeMedications(page: Page): Promise<void> {
   await checkPage(page, 'Medications');

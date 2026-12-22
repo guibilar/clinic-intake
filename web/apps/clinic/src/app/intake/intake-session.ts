@@ -68,7 +68,8 @@ export class IntakeSession {
   /** Saves now. True when nothing is left to save. */
   async flush(): Promise<boolean> {
     clearTimeout(this.timer);
-    await this.running;
+    // Again after each wait, because two callers can wait for the same save.
+    while (this.running) await this.running;
     const response = this.form()?.response();
     if (this.status() === 'draft' && response && this.needsSave(response)) {
       this.running = this.save(response).finally(() => (this.running = null));

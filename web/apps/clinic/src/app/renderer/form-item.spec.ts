@@ -70,6 +70,26 @@ describe('FormItemView', () => {
     expect(options()[0]?.getAttribute('aria-describedby')).toBe('question-q-error');
   });
 
+  it('shows the unreadable text again after a return to the step', () => {
+    show('integer');
+    type('ten');
+    const again = TestBed.createComponent(FormItemView);
+    again.componentRef.setInput('item', state.definition.item[0]?.item?.[0]);
+    again.componentRef.setInput('state', state);
+    TestBed.tick();
+    expect((again.nativeElement as HTMLElement).querySelector('input')?.value).toBe('ten');
+  });
+
+  it('forgets an incomplete date after a return to the step', () => {
+    show('date');
+    state.setUnreadableText('q', '');
+    const again = TestBed.createComponent(FormItemView);
+    again.componentRef.setInput('item', state.definition.item[0]?.item?.[0]);
+    again.componentRef.setInput('state', state);
+    TestBed.tick();
+    expect(state.errors().has('q')).toBe(false);
+  });
+
   it('reads yes and no, and clears an optional answer', () => {
     show('boolean');
     click(1);

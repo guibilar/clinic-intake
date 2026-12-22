@@ -73,7 +73,8 @@
   <app-form-item [item]="item" [state]="form" />
   }
   <div class="actions">
-    <button type="submit">Continue</button>
+    <!-- The second click of a double click would press the button of the next step. -->
+    <button type="submit" (click)="ignoreSecondClick($event)">Continue</button>
     @if (previous(); as previous) {
     <a class="button secondary" [routerLink]="['/intake', previous.number]">Back</a>
     }

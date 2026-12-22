@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
 import { FormItemView } from '../renderer/form-item';
 import { AnswerList } from './answer-list';
@@ -45,6 +46,7 @@ export class Intake {
   protected readonly session = inject(IntakeSession);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly title = inject(PageTitle);
 
   /** From the address: the number of a section in the form, or "review". */
   readonly step = input.required<string>();
@@ -79,7 +81,15 @@ export class Intake {
       }
     });
     afterRenderEffect(() => {
-      if (this.view() !== null) document.querySelector<HTMLElement>('h1')?.focus();
+      if (this.view() === null) return;
+      const heading = document.querySelector<HTMLElement>('h1');
+      heading?.focus();
+      this.title.setPage(heading?.textContent.trim() ?? '');
+    });
+    // A problem belongs to the page on which it happened.
+    effect(() => {
+      this.step();
+      this.session.problem.set(null);
     });
   }
 
@@ -99,6 +109,10 @@ export class Intake {
       void this.session.flush();
       event.preventDefault();
     }
+  }
+
+  protected ignoreSecondClick(event: MouseEvent): void {
+    if (event.detail > 1) event.preventDefault();
   }
 
   protected continue(): void {

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Text;
 using System.Security.Cryptography;
 using ClinicIntake.Modules.Access;
@@ -43,17 +44,11 @@ internal sealed class PatientSessions(
     }
 
     /// <summary>
-    /// Adds a session for a new response and sends its cookie. The browser forgets its earlier session, so that one
-    /// ends too. The caller saves the changes.
+    /// Adds a session for a new response, saves both, and sends the cookie. The browser forgets its earlier session, so
+    /// that one ends too.
     /// </summary>
     public async Task<DateTimeOffset> StartAsync(Response response, CancellationToken cancellationToken)
     {
-        if (CurrentTokenHash() is { } earlier)
-        {
-            database.Sessions.RemoveRange(
-                await database.Sessions.Where(session => session.TokenHash == earlier).ToListAsync(cancellationToken));
-        }
-
         var token = RandomNumberGenerator.GetBytes(TokenBytes);
         var expiresAt = time.GetUtcNow() + PatientSession.Lifetime;
         database.Sessions.Add(new PatientSession
@@ -63,6 +58,12 @@ internal sealed class PatientSessions(
             ResponseId = response.Id,
             ExpiresAt = expiresAt,
         });
+        await database.SaveChangesAsync(cancellationToken);
+        if (CurrentTokenHash() is { } earlier)
+        {
+            // Two tabs can do this at the same time, and then the second one finds nothing to delete.
+            await database.Sessions.Where(session => session.TokenHash == earlier).ExecuteDeleteAsync(cancellationToken);
+        }
         Http.Response.Cookies.Append(CookieName, Base64Url.EncodeToString(token), new CookieOptions
         {
             HttpOnly = true,
@@ -79,7 +80,7 @@ internal sealed class PatientSessions(
     {
         Span<byte> token = stackalloc byte[TokenBytes];
         return Http.Request.Cookies[CookieName] is { Length: <= 64 } text
-            && Base64Url.TryDecodeFromChars(text, token, out var length)
+            && Base64Url.DecodeFromChars(text, token, out _, out var length) == OperationStatus.Done
             && length == TokenBytes
                 ? SHA256.HashData(token)
                 : null;

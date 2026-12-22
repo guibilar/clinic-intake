@@ -289,6 +289,30 @@ public sealed class IntakeTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task Two_tabs_can_start_a_form_at_the_same_time()
+    {
+        await using var api = Api();
+        var patient = await StartedAsync(api);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => patient.StartAsync(Dermatology)));
+
+        Assert.All(results, result => Assert.Equal(HttpStatusCode.Created, result.StatusCode));
+    }
+
+    [Theory]
+    [InlineData("%%%")]
+    [InlineData("AAAA")]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
+    public async Task A_damaged_cookie_is_no_session(string value)
+    {
+        await using var api = Api();
+        var client = api.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        client.DefaultRequestHeaders.Add("Cookie", $"clinic-intake-session={value}");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await new PatientClient(client).GetAsync()).StatusCode);
+    }
+
+    [Fact]
     public async Task The_cookie_is_protected_and_the_database_has_only_its_hash()
     {
         await using var api = Api();
@@ -347,6 +371,37 @@ public sealed class IntakeTests(DatabaseFixture database)
         await database.MigrateAsync();
 
         Assert.Equal(before, await database.SqlAsync(versions));
+    }
+
+    [Fact]
+    public async Task Instances_can_migrate_at_the_same_time()
+    {
+        await database.SqlAsync("DROP SCHEMA IF EXISTS intake CASCADE; DROP SCHEMA forms CASCADE");
+
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => database.MigrateAsync()));
+
+        Assert.Equal(3L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
+    }
+
+    [Fact]
+    public async Task Durations_are_measured_in_buckets_that_tell_fast_from_slow()
+    {
+        await using var api = Api();
+        await (await StartedAsync(api)).SaveAsync("[]");
+        api.Services.GetRequiredService<MeterProvider>().ForceFlush();
+
+        foreach (var name in new[] { "intake.save.duration", "rules.evaluation.duration" })
+        {
+            var bounds = new List<double>();
+            foreach (ref readonly var point in api.Metrics.ToArray().Last(metric => metric.Name == name).GetMetricPoints())
+            {
+                foreach (var bucket in point.GetHistogramBuckets())
+                {
+                    bounds.Add(bucket.ExplicitBound);
+                }
+            }
+            Assert.InRange(bounds.Count(bound => bound is > 0 and < 1), 5, 20);
+        }
     }
 
     private ApiFactory Api() => new(database.AppConnectionString);

@@ -10,9 +10,14 @@ namespace ClinicIntake.Modules.Forms;
 /// <summary>Publishes the forms of <c>contracts/forms</c>. It adds missing versions and never changes one.</summary>
 internal static class FormSeeder
 {
+    /// <summary>Any number that no other lock in this database uses.</summary>
+    private const long LockId = 7_301_944_120_551;
+
     public static async Task SeedAsync(FormsDbContext database, Guid workspaceId, CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        // Two instances can start a release at the same time. The second one waits, and then finds all versions.
+        await database.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({LockId})", cancellationToken);
         foreach (var seeds in ReadSeeds().GroupBy(seed => seed.Slug))
         {
             var form = await database.Forms.SingleOrDefaultAsync(

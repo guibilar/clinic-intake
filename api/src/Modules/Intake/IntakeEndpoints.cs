@@ -59,7 +59,6 @@ internal static class IntakeEndpoints
         };
         database.Responses.Add(response);
         var expiresAt = await sessions.StartAsync(response, cancellationToken);
-        await database.SaveChangesAsync(cancellationToken);
 
         IntakeMetrics.Started(form.Slug);
         logger.ResponseStarted(workspace.Id, form.FormId, form.Definition.Version, response.Id);
