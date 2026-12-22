@@ -1,0 +1,94 @@
+# Observability
+
+We use four separate signals. Logs explain an event, metrics show a trend, traces show where time went, and the audit log shows who did what.
+
+## The main rule
+
+**Telemetry never contains answers, patient names, question option values chosen by a patient, tokens, cookies, or request and response bodies.** Record IDs, versions, counts, durations, and error codes instead.
+
+We log an allow-list of fields, because a deny-list misses new ones. A test submits a unique marker value and fails if it appears in any telemetry.
+
+## Logs
+
+- Structured JSON to standard output, collected by the platform.
+- UTC timestamps and stable event names.
+- Every entry has `service`, `version`, `environment`, `traceId`, and `event`. Entries also have `workspaceId`, `formId`, `formVersion`, and `responseId` when relevant.
+
+| Level | Use | Example |
+| --- | --- | --- |
+| Error | A request or job failed unexpectedly | `response.save_failed` |
+| Warning | Unusual, but handled | `definition.unknown_type` |
+| Information | A business event | `form.published`, `response.submitted` |
+| Debug | Local diagnosis, off in production | `rules.evaluated` |
+
+Expected validation failures are metrics, not errors. Autosaves are metrics and sampled traces, not Information logs, because their volume hides useful events.
+
+## Traces
+
+- W3C trace context flows from the browser to the API and the database.
+- Custom spans cover definition loading, rule evaluation, publishing, and submission.
+- SQL parameters are not recorded.
+- External URLs are recorded without the query string, because it contains the search text. This also applies to automatic HTTP instrumentation and proxy logs.
+- A delivery stores the trace ID of its submission, so its later attempts link back to it.
+- The collector keeps all error and slow traces, and 10% of the rest.
+
+## Metrics
+
+| Metric | Labels |
+| --- | --- |
+| Request count and duration | route, method, status class |
+| `intake.responses.started`, `intake.responses.submitted` | specialty |
+| `intake.save.duration`, `intake.save.failures` | reason |
+| `intake.save.conflicts` | none |
+| `intake.validation.failures` | rule code |
+| `forms.published`, `forms.rolled_back` | none |
+| `rules.evaluation.duration` | operation |
+| `definitions.cache.requests` | hit or miss |
+| `integration.requests`, `integration.duration` | service, outcome |
+| `integration.circuit.state` | service |
+| `lookup.fallbacks` | reason |
+| `delivery.pending`, `delivery.oldest_age`, `delivery.attempts` | outcome, for attempts |
+| Database pool use and command duration | operation |
+
+IDs are never metric labels, because each value creates a new time series.
+
+## Browser
+
+The client reports uncaught errors, failed saves, unknown types, and Core Web Vitals. The payload has fixed fields only: error code, component type, app version, route template, and trace ID. Free-text error messages are not sent, because they can contain answers.
+
+## Service objectives
+
+| Objective | Target over 30 days |
+| --- | --- |
+| Successful API requests | 99.5% |
+| Successful saves (excluding 4xx) | 99.9% |
+| Saves faster than 200 ms on the server | 95% |
+
+## Alerts
+
+| Alert | Condition |
+| --- | --- |
+| Saves are failing | More than 1% fail for 5 minutes |
+| API errors | More than 2% are 5xx for 5 minutes |
+| Slow saves | p95 above 500 ms for 10 minutes |
+| Database pool | Above 80% used for 5 minutes |
+| Unknown component type | Any occurrence in production |
+| Deliveries are late | The oldest pending delivery is more than 15 minutes old |
+| Delivery needs attention | Any occurrence |
+| Search is degraded | More than 20% fallbacks for 10 minutes |
+| Demo cleanup | No successful run for 2 hours |
+
+Each alert links to a short runbook. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
+
+## Audit log
+
+The audit log is product data in PostgreSQL, not a log stream. An entry holds actor, action, target, time, and trace ID, and never an answer. It is written in the same transaction as the change. For a staff read, the entry is committed before the response is sent. The application's database role can insert and read entries, but cannot update or delete them. A separate cleanup role removes expired demo workspaces.
+
+## Retention
+
+| Data | Kept for |
+| --- | --- |
+| Logs | 14 days |
+| Traces | 7 days |
+| Metrics | 30 days |
+| Audit entries | The life of the workspace |

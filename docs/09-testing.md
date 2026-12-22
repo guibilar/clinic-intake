@@ -1,0 +1,39 @@
+# Testing
+
+## Shared fixtures
+
+`contracts/fixtures/` is the core of the test strategy. Each case holds a definition, answers, and the expected enabled items, errors, and flags. The C# and TypeScript engines run every case, and CI fails if either differs. Every rule bug gets a fixture before its fix.
+
+## Test layers
+
+| Layer | Covers | Tools |
+| --- | --- | --- |
+| Engine | Rules, validation, limits | xUnit, Vitest, shared fixtures |
+| Property | Random valid forms give the same result in both engines | Generated cases with a recorded seed |
+| API integration | Endpoints, transactions, permissions | xUnit, Testcontainers with real PostgreSQL |
+| Integration adapters | Each failure mode, timeout, and circuit state | xUnit with the simulator |
+| Contract | OpenAPI and generated types are current | CI comparison |
+| Component | Each question type and the fallback | Angular and React test tools |
+| End to end | The demo story | Playwright |
+| Accessibility | Patient pages | axe, plus a manual checklist |
+| Architecture | Module boundaries | Automated dependency test |
+| Load | Scalability targets | k6 |
+
+## Tests that must exist
+
+- A response on version 1 can be completed after version 2 is published.
+- A rollback affects new responses only.
+- Every endpoint rejects data from another workspace.
+- An answer to a disabled question is rejected.
+- Two saves with the same revision: one succeeds and one gets 412.
+- Two concurrent submissions create one submission and one set of flags.
+- If a bulk publish contains one invalid form, no form is published.
+- With both external services down, a patient can complete and submit a form.
+- If the worker stops after sending but before recording success, the destination still has one record.
+- A rolled-back submission leaves no delivery.
+- The marker value, also used as a medication search, never appears in logs, traces, metrics, or audit entries.
+- Both renderers show the same questions for each seeded form.
+
+## CI
+
+Every pull request runs formatting, static analysis, builds, tests, security scans, bundle-size checks, and documentation link checks. A small scheduled check calls the real RxNorm API to detect format changes; it never blocks a pull request. Load tests run manually or on a schedule, because shared CI machines give unreliable timings.

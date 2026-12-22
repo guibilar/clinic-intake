@@ -1,0 +1,52 @@
+# Security and privacy
+
+The demo stores invented data, but the design treats every answer as sensitive.
+
+## Main threats
+
+| Threat | Protection |
+| --- | --- |
+| A patient opens another patient's response | The session, not a URL ID, selects the response |
+| Data leaks between workspaces | Workspace ID comes from the session; queries filter by it; tests try cross-workspace access on every endpoint |
+| A visitor enters real health data | Clear warnings, no contact-detail questions in seeds, deletion after 24 hours |
+| Answers leak through telemetry | Allow-listed fields and the marker test |
+| A client bypasses hidden or required questions | The server evaluates every rule |
+| Script injection through form text | Definitions are plain text; HTML and Markdown are not supported |
+| Costly definitions or requests | Size, depth, and count limits; no expressions or regular expressions in definitions |
+| The server is made to call an internal address | Fixed external hosts in configuration; definitions contain no URLs; redirects are not followed |
+| Search text reveals a patient | Only the text is sent, with no IDs, and it is never logged |
+| A bad external response | Size limit, strict parsing, and results shown as plain text |
+| Cross-site request forgery | `SameSite` cookies and anti-forgery tokens on state changes |
+| Automated abuse of the public demo | Rate limits, workspace quotas, and expiry |
+
+## Authentication
+
+- **Patients** receive a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database stores only its hash. It expires after 24 hours.
+- **Staff** use ASP.NET Core Identity with a cookie.
+- **Demo visitors** receive a session for their own workspace and can switch roles only inside it.
+
+## Authorization
+
+| Action | Patient | Clinician | Admin |
+| --- | --- | --- | --- |
+| Fill own response | Yes | No | No |
+| Read submitted responses | Own only | Yes | No |
+| Mark as reviewed | No | Yes | No |
+| Edit and publish forms | No | No | Yes |
+| View and retry deliveries | No | No | Yes |
+| Read the audit log | No | No | Yes |
+
+Endpoints deny access by default. An admin cannot read answers, because form editing does not need them.
+
+## Baseline
+
+- HTTPS everywhere, with HSTS and a strict Content Security Policy
+- Encryption at rest from the hosting provider
+- Secrets from environment configuration, never from the repository
+- Separate database roles for migrations, the application, and cleanup
+- Containers without root access
+- Dependency, secret, and container scans in CI
+
+## What we do not claim
+
+The project shows access control, data minimization, and auditing. It has had no compliance assessment and must not process real patient data.

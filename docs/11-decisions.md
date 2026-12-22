@@ -1,0 +1,43 @@
+# Decisions
+
+All decisions are **proposed** until phase 0 is approved. A changed decision gets a new entry; the old entry stays and links to it.
+
+| ID | Decision | Why | Cost we accept |
+| --- | --- | --- | --- |
+| D1 | One repository for frontend, backend, and contracts | A contract change is one pull request | CI needs path filters |
+| D2 | Modular monolith | Simple transactions and operation | Modules scale together |
+| D3 | A FHIR R4 subset instead of a custom format | Known, documented model with a clear domain fit | More verbose JSON |
+| D4 | Two engines with shared fixtures | Quick feedback in the browser, authority on the server | Each rule is written twice |
+| D5 | Published versions are immutable and complete | Safe history, simple caching, old forms keep working | Some duplicate storage |
+| D6 | Rollback moves a pointer | Immediate and reversible | The active version is not always the newest |
+| D7 | Shared sections are pinned, never updated silently | Staff always know what patients see | An extra publishing step |
+| D8 | Answers in one `jsonb` document | Forms change without table changes | Reporting across answers is harder |
+| D9 | Autosave sends the full document | Simple, and safe to repeat | More bytes than a partial update |
+| D10 | No Redis or message broker at first | No measured need | Rate limits are per instance |
+| D11 | Structured editor instead of drag and drop | Accessible and faster to build | Less impressive in a screenshot |
+| D12 | Workspace isolation from phase 3 | Hard to add safely later | Every table and test must consider it |
+| D13 | Angular main client, small React renderer | One full product, and proof of independence | Two UI toolchains |
+| D14 | Two integrations with different patterns | Shows both waiting for a service and working without it | One more module and a simulator |
+| D15 | PostgreSQL outbox for deliveries | Atomic with the submission, no new infrastructure | We write the lease and retry logic |
+| D16 | Medication search uses `open-choice` | Free text is a valid answer, so the fallback needs no special case | Some answers are not coded |
+| D17 | Simulated health record system | Failures can be shown on demand, with no data sent to a third party | It does not prove compatibility with a real product |
+
+## Open decisions
+
+| ID | Question | Proposal | Needed before |
+| --- | --- | --- | --- |
+| O1 | Product and repository name | `clinic-intake` as the working name | Phase 1 |
+| O2 | Licence | MIT | Phase 1 |
+| O3 | Public or private during development | Public, because the history shows the process | Phase 1 |
+| O4 | UI foundation | Angular CDK with own styles, for accessible behaviour and a distinct look | Phase 3 |
+| O5 | Hosting provider and monthly budget | Any provider that runs containers and PostgreSQL | Phase 9 |
+
+## Main risks
+
+| Risk | Response |
+| --- | --- |
+| The studio grows without end | Fixed requirements; the JSON view is the first item to drop |
+| The definition becomes a programming language | No expressions; new rule features need a decision entry |
+| The two engines drift apart | Shared fixtures and generated cases |
+| The project stops before it is finished | Phases 3 and 4 already form a complete portfolio piece |
+| Visitors treat it as medical software | Clear labels, neutral flags, invented data only |

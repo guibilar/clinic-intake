@@ -1,0 +1,135 @@
+# Architecture
+
+## Overview
+
+```mermaid
+flowchart LR
+  P[Patient] --> W[Angular app]
+  A[Admin] --> W
+  C[Clinician] --> W
+  V[Reviewer] --> R[React demo renderer]
+  W --> G[Reverse proxy / CDN]
+  R --> G
+  G --> API[ASP.NET Core API<br/>1..n instances]
+  API --> DB[(PostgreSQL)]
+  API --> X[RxNorm API]
+  API --> H[Health record<br/>simulated]
+  API -. telemetry .-> O[OpenTelemetry Collector]
+```
+
+The backend is a **modular monolith**: one deployable service with clear internal boundaries. The load and team size do not justify separate services.
+
+## Technology
+
+| Area | Choice |
+| --- | --- |
+| API | .NET 10, ASP.NET Core minimal APIs, EF Core |
+| Database | PostgreSQL, with `jsonb` for definitions and answers |
+| Main client | Angular, TypeScript, reactive forms |
+| Second client | React, renderer only |
+| Telemetry | OpenTelemetry; Prometheus, Loki, Tempo, and Grafana locally |
+| Delivery | Docker, Docker Compose, GitHub Actions |
+
+## Planned repository layout
+
+```text
+api/
+  src/Host/              startup, middleware, configuration
+  src/Modules/           Forms, Intake, Access, Audit, Integrations
+  src/Simulator/         fake external services with failure modes
+  src/FormEngine/        C# rules, no web or database dependency
+  tests/
+web/                     npm workspaces
+  apps/clinic/           Angular: intake, studio, summary (lazy routes)
+  apps/react-demo/       React renderer
+  packages/form-engine/  TypeScript rules, no framework dependency
+  packages/api-client/   types generated from OpenAPI
+contracts/
+  form-definition.schema.json
+  fixtures/              cases run by both engines
+  openapi.json
+deploy/                  Compose files, dashboards, alert rules
+load-tests/
+docs/
+```
+
+One repository lets a contract change update both engines, both clients, and the fixtures in one pull request. CI runs only the jobs affected by the changed paths; a change in `contracts/` runs all of them.
+
+## Backend modules
+
+| Module | Owns |
+| --- | --- |
+| **Forms** | Forms, shared sections, drafts, versions, active version |
+| **Intake** | Patient sessions, responses, flags, reviews |
+| **Access** | Workspaces, staff, roles |
+| **Audit** | Append-only audit entries |
+| **Integrations** | External clients, lookup cache, deliveries, delivery worker |
+
+Each module has its own database schema and exposes a small internal interface. A module does not query another module's tables; an architecture test enforces this. Modules share one transaction when consistency needs it, for example a submission with its flags, audit entry, and delivery.
+
+## Data model
+
+```mermaid
+erDiagram
+  WORKSPACE ||--o{ FORM : has
+  WORKSPACE ||--o{ SECTION : has
+  FORM ||--o| FORM_DRAFT : edits
+  FORM ||--o{ FORM_VERSION : publishes
+  FORM |o--o| FORM_VERSION : "active version"
+  SECTION ||--o{ SECTION_VERSION : publishes
+  FORM_VERSION }o--o{ SECTION_VERSION : "built from"
+  FORM_VERSION ||--o{ RESPONSE : "answered by"
+  RESPONSE ||--o{ FLAG : raises
+  RESPONSE ||--o| DELIVERY : "sent by"
+  WORKSPACE ||--o{ AUDIT_ENTRY : records
+```
+
+| Table | Important columns |
+| --- | --- |
+| `form` | `id`, `workspace_id`, `slug`, `active_version_id` |
+| `form_draft` | `form_id`, `definition` (jsonb), `revision` |
+| `form_version` | `id`, `form_id`, `number`, `definition` (jsonb), `content_hash`, `published_at`, `published_by` |
+| `section_version` | `id`, `section_id`, `number`, `content` (jsonb) |
+| `response` | `id`, `workspace_id`, `form_version_id`, `status`, `answers` (jsonb), `revision`, `submitted_at`, `reviewed_at` |
+| `flag` | `response_id`, `link_id`, `severity`, `message` |
+| `delivery` | `id`, `workspace_id`, `response_id`, `status`, `attempts`, `next_attempt_at`, `lease_until`, `last_error_code`, `external_id` |
+| `lookup_cache` | `source`, `query`, `results` (jsonb), `expires_at` |
+| `audit_entry` | `id`, `workspace_id`, `actor`, `action`, `target`, `occurred_at`, `trace_id` |
+
+Shared sections have a draft in the same way as forms. Every workspace-owned table carries `workspace_id`. The lookup cache is shared, because it holds public medication names and no link to a patient.
+
+## Key flows
+
+### Publish and rollback
+
+1. The server validates the draft against the JSON Schema and the semantic rules.
+2. It replaces section references with the content of the pinned section versions.
+3. It stores the complete result as a new immutable `form_version`.
+4. It moves `active_version_id` to the new version and writes an audit entry, in the same transaction.
+
+Rollback only moves `active_version_id`. No version is edited or deleted.
+
+Publishing a shared section does not silently change any form. The admin sees the affected forms and can publish new versions for all of them in one transaction. If one form is invalid, none is published.
+
+### Fill and submit
+
+1. The client starts a response. The server pins the active form version.
+2. The client downloads that version by ID and renders it.
+3. After a short pause in typing, the client saves the full answer document with its last known revision.
+4. The server checks types, options, and visibility, then stores the answers and increases the revision. Missing required answers are allowed in a draft.
+5. On submit, the server runs full validation, calculates flags, locks the response, and records a delivery.
+6. A background worker sends the response to the health record system. See [Integrations](12-integrations.md).
+
+The browser evaluates rules for quick feedback. **The server decides.**
+
+## Failure behaviour
+
+| Failure | Behaviour |
+| --- | --- |
+| Save fails | The client keeps answers in memory, retries with increasing delays, and shows "Not saved". |
+| Response open in two tabs | The older revision gets 412. The client reloads the saved answers and tells the patient. |
+| Submit is sent twice | The second request returns the first result. |
+| Database is unavailable | Readiness fails and the API returns 503. No save is confirmed. |
+| Medication search is down | The patient enters free text. |
+| Health record system is down | Submission succeeds; the delivery is retried. |
+| Client does not know a type | It shows a fallback for that item; the rest of the form works. |

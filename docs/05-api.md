@@ -1,0 +1,69 @@
+# API
+
+JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detailed reference in phase 3, and client types are generated from it.
+
+## Endpoints
+
+### Patient
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/forms` | Active forms of the workspace |
+| `GET /api/form-versions/{id}` | One immutable definition |
+| `POST /api/responses` | Start a response and create the patient session |
+| `GET /api/responses/current` | The patient's own response |
+| `PUT /api/responses/current/answers` | Save the full answer document |
+| `POST /api/responses/current/submit` | Validate and submit |
+| `GET /api/lookups/medications?q=` | Search; returns `available: false` when the service cannot answer |
+
+### Admin
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET`, `POST /api/admin/forms` | List or create forms |
+| `GET`, `PUT /api/admin/forms/{id}/draft` | Read or save a draft |
+| `POST /api/admin/forms/{id}/draft/validate` | Check without publishing |
+| `POST /api/admin/forms/{id}/versions` | Publish the draft |
+| `GET /api/admin/forms/{id}/versions` | Version history |
+| `PUT /api/admin/forms/{id}/active-version` | Activate a version (rollback) |
+| `/api/admin/sections/...` | The same draft and version operations for shared sections |
+| `POST /api/admin/sections/{id}/publish-dependents` | Publish all affected forms |
+| `GET /api/admin/audit` | Audit log |
+| `GET /api/admin/deliveries` | Delivery status and attempts, without answers |
+| `POST /api/admin/deliveries/{id}/retry` | Retry a delivery that needs attention |
+| `PUT /api/admin/integrations/{name}/simulator-mode` | Demo only: change the failure mode |
+
+### Clinician
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/clinic/responses` | List submitted responses |
+| `GET /api/clinic/responses/{id}` | Read one response with its questions and flags |
+| `POST /api/clinic/responses/{id}/review` | Mark as reviewed |
+| `GET /api/clinic/responses/{id}/fhir` | FHIR export |
+
+### Operations
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /health/live` | The process runs |
+| `GET /health/ready` | The instance can serve traffic, database included, external services excluded |
+| `POST /api/client-errors` | Restricted browser error report |
+
+## Behaviour
+
+- **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`. Validation errors list the `linkId`, never the rejected value.
+- **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412.
+- **Submit is idempotent.** Submitting a submitted response returns its existing result.
+- **Lists** use cursor pagination, 50 items by default and 100 at most.
+- **Caching:** a definition's content is immutable, so its response is cacheable for a year. Form lists are revalidated. Answers are never cached (`no-store`).
+- **Rate limits** return 429 with `Retry-After`.
+
+| Status | Meaning |
+| --- | --- |
+| 400 | The request is malformed |
+| 401 / 403 | Not signed in / role not allowed |
+| 404 | Missing, or belongs to another workspace |
+| 409 | The state does not allow it, such as saving a submitted response |
+| 412 / 428 | Old revision / revision required |
+| 422 | The definition or answers break a rule |
