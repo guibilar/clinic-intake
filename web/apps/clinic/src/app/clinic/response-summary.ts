@@ -116,13 +116,15 @@ export class ResponseSummary {
       this.problem.set(null);
       this.missing.set(false);
       try {
-        const response = await this.api.read(id);
+        const response = await this.api.read(id).catch((error: unknown) => {
+          this.missing.set(problemOf(error).status === 404);
+          throw error;
+        });
         const definition = await this.intake.definition(response.formVersionId);
         this.title.setPage(response.formTitle);
         return { response, state: new FormState(definition, response.answers) };
       } catch (error) {
-        if (problemOf(error).status === 404) this.missing.set(true);
-        else this.fail(error);
+        if (!this.missing()) this.fail(error);
         throw error;
       }
     },

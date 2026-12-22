@@ -1,7 +1,8 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Staff } from '@clinic-intake/api-client';
 import { firstValueFrom } from 'rxjs';
+import { problemOf } from '../core/api-problem';
 
 export type Role = 'admin' | 'clinician';
 
@@ -34,9 +35,13 @@ export class StaffSession {
     this.staff.set(null);
   }
 
-  /** A session can end while a page is open. True when the error says so. */
+  /**
+   * A session can end while a page is open. True when the error says so. Somebody else can also sign in with another
+   * tab, and then this tab must not keep the answers of patients or lose the changes of an admin.
+   */
   hasEnded(error: unknown): boolean {
-    const ended = error instanceof HttpErrorResponse && error.status === 401;
+    const { status, code } = problemOf(error);
+    const ended = status === 401 || code === 'role_not_allowed';
     if (ended) this.staff.set(null);
     return ended;
   }

@@ -105,6 +105,8 @@ The client keeps a disabled answer in memory, so it returns if the patient chang
 
 These limits bound evaluation cost and storage. Requests above them are rejected.
 
+A new version cannot contain hidden control characters in its texts, because FHIR forbids them. They usually come with text from a word processor. Only a publication checks this, so an older version stays readable.
+
 ## Extensions
 
 | Need | Approach |

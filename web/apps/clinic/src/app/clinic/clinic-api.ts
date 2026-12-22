@@ -21,6 +21,9 @@ const timeout = 15_000;
 export class ClinicApi {
   private readonly http = inject(HttpClient);
 
+  /** The response that the clinician opened from the list, for the way back. */
+  opened: { readonly id: string; readonly shown: number; readonly filter: string } | null = null;
+
   list(filter: ResponseFilter, cursor?: string): Promise<Page<ResponseSummary>> {
     let params = new HttpParams();
     for (const [name, value] of Object.entries({ ...filter, cursor })) {

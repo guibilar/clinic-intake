@@ -97,6 +97,8 @@ const PROBLEMS: Partial<Record<string, string>> = {
   'section.reference_invalid':
     'A reference to a shared section needs a linkId, the type group, and one extension with the section and its version.',
   'section.unknown_version': 'This version of the shared section does not exist.',
+  'text.hidden_character':
+    'A text has a hidden character that is not allowed. Delete the text and type it again.',
 };
 
 /** With the item, the text says which part of it is wrong. */

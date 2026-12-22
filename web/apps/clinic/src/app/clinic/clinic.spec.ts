@@ -26,6 +26,8 @@ const definition = formOf([
     ],
   },
 ]);
+const timeOf = (text: string) =>
+  new Date(text).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const ID = '0193e2a0-1111-7000-8000-0000abcd1234';
 const response = {
   id: ID,
@@ -141,6 +143,47 @@ describe('The pages of a clinician', () => {
     expect(pages.text).not.toContain('Error ID');
   });
 
+  it('moves the focus to the first new entry, also after the last page', async () => {
+    await openList();
+    await pages.answer(LIST, { items: [row('1')], next: 'c1' });
+    await pages.click('Show more');
+    await pages.answer(`${LIST}?cursor=c1`, { items: [row('2')] });
+    expect(document.activeElement).toBe(pages.element.querySelectorAll('li')[1]);
+  });
+
+  it('returns from a response to the same entries and the same place', async () => {
+    await openList();
+    await pages.answer(LIST, { items: [row('1')], next: 'c1' });
+    await pages.click('Show more');
+    await pages.answer(`${LIST}?cursor=c1`, { items: [row('2')], next: 'c2' });
+    await pages.click('Form 2, 1 January 2026, ' + timeOf('2026-01-01T10:00:00Z'));
+    await pages.answer(`${LIST}/2`, { ...response, id: '2' });
+    await pages.answer('/api/form-versions/v1', definition);
+
+    await pages.click('All submitted forms');
+    await pages.answer('/api/forms', []);
+    await pages.answer(LIST, { items: [row('1')], next: 'c1' });
+    await pages.answer(`${LIST}?cursor=c1`, { items: [row('2')], next: 'c2' });
+    expect(status()).toBe('The newest 2 forms');
+    expect(document.activeElement).toBe(pages.element.querySelectorAll('li a')[1]);
+  });
+
+  it('shows a form filter that is not in the menu', async () => {
+    await open(`/clinic?form=${FORM}`);
+    await pages.refuse('/api/forms', 500);
+    await pages.answer(`${LIST}?form=${FORM}`, { items: [] });
+    const menu = pages.element.querySelector<HTMLSelectElement>('#form');
+    expect(menu?.selectedOptions[0]?.textContent).toBe('One form');
+  });
+
+  it('hides the answers when somebody with another role signed in', async () => {
+    await openResponse();
+    await pages.click('Download as FHIR');
+    await pages.refuse(`${LIST}/${ID}/fhir`, 403, 'role_not_allowed');
+    expect(pages.text).toContain('Your session ended');
+    expect(pages.text).not.toContain('How many moles?');
+  });
+
   it('shows each flagged question once, the important ones first, and then all answers', async () => {
     await openResponse();
     const flagged = [...pages.element.querySelectorAll('.flagged')].map(textOf);
@@ -210,7 +253,21 @@ describe('startOfDay', () => {
     expect(local(startOfDay('2026-03-29'))).toBe('2026-03-29 00:00:00');
     expect(local(startOfDay('2026-03-29', 1))).toBe('2026-03-30 00:00:00');
     expect(local(startOfDay('2026-12-31', 1))).toBe('2027-01-01 00:00:00');
-    for (const text of [undefined, '', 'x', '0202-01-01', '2026-13-01', '12026-01-01'])
+    // Where a day can start at one o'clock, one more hour must not appear on the next day.
+    const days = Array.from({ length: 366 }, (_, day) =>
+      new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10),
+    );
+    for (const [index, day] of days.slice(0, -1).entries())
+      expect(startOfDay(day, 1)).toBe(startOfDay(days[index + 1]));
+    for (const text of [
+      undefined,
+      '',
+      'x',
+      '0202-01-01',
+      '2026-13-01',
+      '2026-02-30',
+      '12026-01-01',
+    ])
       expect(startOfDay(text)).toBeUndefined();
   });
 });

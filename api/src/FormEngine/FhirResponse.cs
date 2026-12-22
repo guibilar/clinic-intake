@@ -58,12 +58,10 @@ public static class FhirResponse
                 : ("answer", WriteAnswers(item, given.GetValueOrDefault(item.LinkId) ?? []));
             if (content.Count > 0)
             {
-                written.Add((JsonNode)new JsonObject
-                {
-                    ["linkId"] = item.LinkId,
-                    ["text"] = ToFhirText(item.Text),
-                    [name] = content,
-                });
+                var entry = new JsonObject { ["linkId"] = item.LinkId };
+                AddText(entry, "text", item.Text);
+                entry[name] = content;
+                written.Add((JsonNode)entry);
             }
         }
         return written;
@@ -93,11 +91,17 @@ public static class FhirResponse
             coding["system"] = system;
         }
         coding["code"] = given.Code;
-        if (option?.ValueCoding.Display is { } display)
-        {
-            coding["display"] = ToFhirText(display);
-        }
+        AddText(coding, "display", option?.ValueCoding.Display);
         return coding;
+    }
+
+    /// <summary>FHIR forbids an empty text too.</summary>
+    private static void AddText(JsonObject target, string name, string? text)
+    {
+        if (text is not null && ToFhirText(text) is { Length: > 0 } shown)
+        {
+            target[name] = shown;
+        }
     }
 
     /// <summary>

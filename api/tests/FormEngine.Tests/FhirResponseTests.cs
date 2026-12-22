@@ -101,6 +101,19 @@ public sealed class FhirResponseTests
         Assert.Equal(expected, (string?)resource["item"]?[0]!["item"]![0]!["answer"]![0]!["valueString"]);
     }
 
+    /// <summary>A version from before the rule against hidden characters.</summary>
+    [Fact]
+    public void A_question_without_a_visible_text_is_exported_without_one()
+    {
+        var question = Question("q", "string");
+        question["text"] = "\u0007";
+
+        var resource = Write([question], """[{"linkId":"q","answer":[{"valueString":"yes"}]}]""");
+
+        Assert.Empty(ProblemsOf(resource));
+        Assert.False(resource["item"]![0]!["item"]![0]!.AsObject().ContainsKey("text"));
+    }
+
     /// <summary>Returns the number of submissions.</summary>
     private static int AssertAllValid(JsonNode definitionJson, JsonNode cases)
     {

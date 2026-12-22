@@ -3,10 +3,10 @@
  * also for a year that somebody is still typing.
  */
 export function startOfDay(date: string | undefined, daysLater = 0): string | undefined {
-  if (!date || !/^\d{4}-\d\d-\d\d$/.test(date) || date < '1900') return undefined;
-  const start = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(start.getTime())) return undefined;
-  // Not 24 hours, because a day can have 23 or 25 of them.
-  start.setDate(start.getDate() + daysLater);
-  return start.toISOString();
+  const [, year = 0, month = 0, day = 0] =
+    /^(\d{4})-(\d\d)-(\d\d)$/.exec(date ?? '')?.map(Number) ?? [];
+  if (year < 1900) return undefined;
+  const isReal = new Date(Date.UTC(year, month - 1, day)).toISOString().startsWith(date ?? '');
+  // One step from the numbers, because a day can have 23 or 25 hours, and in some places a day starts at one o'clock.
+  return isReal ? new Date(year, month - 1, day + daysLater).toISOString() : undefined;
 }

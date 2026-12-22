@@ -273,12 +273,15 @@ export class Editor {
       return false;
     }
     const content = { title: this.title(), text: this.text() };
+    const id = this.id();
     const revision = await this.api.save(
       this.kind(),
       this.id(),
       { title: content.title, item },
       this.saved().revision,
     );
+    // A link opened another form in the meantime, and that one must not get this text.
+    if (this.id() !== id) return false;
     // The admin can type during the save, and that text must stay.
     const typed = { title: this.title(), text: this.text() };
     this.saved.set({ ...content, revision });
