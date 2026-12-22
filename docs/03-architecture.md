@@ -25,7 +25,7 @@ The backend is a **modular monolith**: one deployable service with clear interna
 | --- | --- |
 | API | .NET 10, ASP.NET Core minimal APIs, EF Core |
 | Database | PostgreSQL, with `jsonb` for definitions and answers |
-| Main client | Angular, TypeScript, reactive forms |
+| Main client | Angular, TypeScript, signals |
 | Second client | React, renderer only |
 | Telemetry | OpenTelemetry; Prometheus, Loki, Tempo, and Grafana locally |
 | Delivery | Docker, Docker Compose, GitHub Actions |
@@ -95,8 +95,9 @@ erDiagram
 | `form_draft` | `form_id`, `definition` (jsonb), `revision` |
 | `form_version` | `id`, `form_id`, `number`, `definition` (jsonb), `content_hash`, `published_at`, `published_by` |
 | `section_version` | `id`, `section_id`, `number`, `content` (jsonb) |
-| `response` | `id`, `workspace_id`, `form_version_id`, `status`, `answers` (jsonb), `revision`, `submitted_at`, `reviewed_at` |
-| `flag` | `response_id`, `link_id`, `severity`, `message` |
+| `response` | `id`, `workspace_id`, `form_version_id`, `answers` (jsonb), `revision`, `started_at`, `submitted_at`, `reviewed_at` |
+| `patient_session` | `token_hash`, `workspace_id`, `response_id`, `expires_at` |
+| `flag` | `response_id`, `position`, `link_id`, `severity`, `message` |
 | `delivery` | `id`, `workspace_id`, `response_id`, `status`, `attempts`, `next_attempt_at`, `lease_until`, `last_error_code`, `external_id` |
 | `lookup_cache` | `source`, `query`, `results` (jsonb), `expires_at` |
 | `audit_entry` | `id`, `workspace_id`, `actor`, `action`, `target`, `occurred_at`, `trace_id` |
@@ -127,11 +128,19 @@ Publishing a shared section does not silently change any form. The admin sees th
 
 The browser evaluates rules for quick feedback. **The server decides.**
 
+### The patient client
+
+- The **renderer** (`renderer/`) draws any definition. It knows nothing about the API, so the studio preview can use it too.
+- The **session** (`intake/`) loads, saves, and submits. It waits 2 seconds after the last change, runs one save at a time, and saves at once when the patient hides or leaves the page. A request without a reply counts as failed after 15 seconds.
+- Answers to questions that no longer apply stay in memory, so they return when the patient changes back. They are never sent.
+
 ## Failure behaviour
 
 | Failure | Behaviour |
 | --- | --- |
 | Save fails | The client keeps answers in memory, retries with increasing delays, and shows "Not saved". |
+| Save succeeds, but its reply is lost | The retry gets 412. The client finds its own answers on the server and continues from there. |
+| The session ends | The client says that the form is closed and offers a new start. |
 | Response open in two tabs | The older revision gets 412. The client reloads the saved answers and tells the patient. |
 | Submit is sent twice | The second request returns the first result. |
 | Database is unavailable | Readiness fails and the API returns 503. No save is confirmed. |

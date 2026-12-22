@@ -8,7 +8,11 @@ export class PageTitle extends TitleStrategy {
   private readonly title = inject(Title);
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const page = this.buildTitle(snapshot);
+    this.setPage(this.buildTitle(snapshot));
+  }
+
+  /** For a page whose name comes from its content. */
+  setPage(page: string | undefined): void {
     this.title.setTitle(page ? `${page} – Clinic Intake (demo)` : 'Clinic Intake (demo)');
   }
 }

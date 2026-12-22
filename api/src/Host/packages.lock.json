@@ -2,6 +2,15 @@
   "version": 2,
   "dependencies": {
     "net10.0": {
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "NPHf2gF36awdM8oW1bDNGTuHaDCSoI1ir51LTHdbHDq4pk3T4tEtKXc17cFFmvMnZQNZZ6ZHIYKGj9120ILTbA==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
+        }
+      },
       "Npgsql.OpenTelemetry": {
         "type": "Direct",
         "requested": "[10.0.4, )",
@@ -67,6 +76,11 @@
         "resolved": "10.0.16",
         "contentHash": "dsNCStcFi8YYnW3XYCdhNaMtba5AGmSbTFM0VYxz6rzWGVffxkGn7o2QdMBIGdhv3foexwbWhXRkgkXP5btdVg=="
       },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "2.13.0",
+        "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "10.0.4",
@@ -101,9 +115,31 @@
         "resolved": "11.0.0",
         "contentHash": "+boRR9uSKiIPtFeRLGwO5xylhDF80xpwM+dmk5jgIqqeUKLbujGkGICMTKqQrBzKO6fIp8BU8DV6YZkQukqo3A=="
       },
+      "clinicintake.formengine": {
+        "type": "Project"
+      },
       "clinicintake.modules.access": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "clinicintake.modules.forms": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.FormEngine": "[1.0.0, )",
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "clinicintake.modules.intake": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.FormEngine": "[1.0.0, )",
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "ClinicIntake.Modules.Forms": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }

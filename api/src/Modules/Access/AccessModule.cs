@@ -11,12 +11,18 @@ namespace ClinicIntake.Modules.Access;
 /// <summary>Workspaces, staff, and roles.</summary>
 public static class AccessModule
 {
+    public static Guid SeededWorkspaceId => Workspace.SeededId;
+
     public static IServiceCollection AddAccessModule(this IServiceCollection services, string connectionString) =>
-        services.AddDbContext<AccessDbContext>(options => AccessDbContext.Configure(options, connectionString));
+        services
+            .AddDbContext<AccessDbContext>(options => AccessDbContext.Configure(options, connectionString))
+            .AddSingleton<ICurrentWorkspace, SeededWorkspace>();
 
     public static IEndpointRouteBuilder MapAccessModule(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/api/workspace", GetWorkspaceAsync);
+        endpoints.MapGet("/api/workspace", GetWorkspaceAsync)
+            .WithName("getWorkspace")
+            .ProducesProblem(StatusCodes.Status404NotFound);
         return endpoints;
     }
 
@@ -29,13 +35,12 @@ public static class AccessModule
         await database.Database.MigrateAsync(cancellationToken);
     }
 
-    // Until sessions exist (phase 3), every request belongs to the seeded workspace.
     private static async Task<Results<Ok<WorkspaceResponse>, NotFound>> GetWorkspaceAsync(
-        AccessDbContext database, CancellationToken cancellationToken)
+        AccessDbContext database, ICurrentWorkspace current, CancellationToken cancellationToken)
     {
         var workspace = await database.Workspaces
             .AsNoTracking()
-            .Where(candidate => candidate.Id == Workspace.SeededId)
+            .Where(candidate => candidate.Id == current.Id)
             .Select(candidate => new WorkspaceResponse(candidate.Name))
             .SingleOrDefaultAsync(cancellationToken);
 

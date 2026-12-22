@@ -1,6 +1,6 @@
 # API
 
-JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detailed reference in phase 3, and client types are generated from it.
+JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI document](../contracts/openapi.json), and the client types are generated from it. Tables below also list endpoints of later phases.
 
 ## Endpoints
 
@@ -12,7 +12,7 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 | `GET /api/forms` | Active forms of the workspace |
 | `GET /api/form-versions/{id}` | One immutable definition |
 | `POST /api/responses` | Start a response and create the patient session |
-| `GET /api/responses/current` | The patient's own response |
+| `GET /api/responses/current` | The patient's own response, or 204 when this browser has none |
 | `PUT /api/responses/current/answers` | Save the full answer document |
 | `POST /api/responses/current/submit` | Validate and submit |
 | `GET /api/lookups/medications?q=` | Search; returns `available: false` when the service cannot answer |
@@ -50,21 +50,23 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 | `GET /health/live` | The process runs |
 | `GET /health/ready` | The instance can serve traffic, database included, external services excluded |
 | `POST /api/diagnostics/error` | Fails on purpose. Off unless `Diagnostics:Enabled` is true. |
-| `POST /api/client-errors` | Restricted browser error report |
+| `POST /api/client-errors` | Restricted browser error report, from phase 8 |
 
 ## Behaviour
 
 - **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`, whatever the client accepts. An error from the proxy (413, 503) has no `traceId`. Validation errors list the `linkId`, never the rejected value.
-- **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412.
+- **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412. The tag names the response and its revision, so a tab with an earlier form cannot save into a new one.
 - **Submit is idempotent.** Submitting a submitted response returns its existing result.
+- **Drafts** can be incomplete, and can break a limit, such as a maximum, so that one wrong number does not stop the save of other answers. A wrong type, an unknown option, or an answer to a disabled question is rejected at once.
+- **A list of errors** has at most 100 entries.
 - **Lists** use cursor pagination, 50 items by default and 100 at most.
-- **Caching:** a definition's content is immutable, so its response is cacheable for a year. Form lists are revalidated. Everything else, with all answers, is never stored (`no-store`).
+- **Caching:** a definition's content is immutable, so its response is cacheable for a year. Everything else, with all answers, is never stored (`no-store`).
 - **Rate limits** return 429 with `Retry-After`.
 
 | Status | Meaning |
 | --- | --- |
 | 400 | The request is malformed |
-| 401 / 403 | Not signed in / role not allowed |
+| 401 / 403 | No valid session / role not allowed, or a change sent from another site |
 | 404 | Missing, or belongs to another workspace |
 | 409 | The state does not allow it, such as saving a submitted response |
 | 412 / 428 | Old revision / revision required |

@@ -4,8 +4,13 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 COPY .editorconfig Directory.Build.props Directory.Packages.props global.json ./
 COPY src/Host/ClinicIntake.Host.csproj src/Host/packages.lock.json src/Host/
 COPY src/Modules/Access/ClinicIntake.Modules.Access.csproj src/Modules/Access/packages.lock.json src/Modules/Access/
+COPY src/Modules/Forms/ClinicIntake.Modules.Forms.csproj src/Modules/Forms/packages.lock.json src/Modules/Forms/
+COPY src/Modules/Intake/ClinicIntake.Modules.Intake.csproj src/Modules/Intake/packages.lock.json src/Modules/Intake/
+COPY src/FormEngine/ClinicIntake.FormEngine.csproj src/FormEngine/packages.lock.json src/FormEngine/
 RUN dotnet restore src/Host --locked-mode
 COPY src/ src/
+# The seeded forms are outside this folder. compose.yaml names it as an extra context.
+COPY --from=contracts forms/ /contracts/forms/
 RUN dotnet publish src/Host --no-restore -c Release -o /app -p:UseAppHost=false
 
 # No shell, no package manager, and a user that is not root.

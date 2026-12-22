@@ -5,6 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Modules/Access/ClinicIntake.Modules.Access.csproj" />
+    <ProjectReference Include="../Modules/Forms/ClinicIntake.Modules.Forms.csproj" />
+    <ProjectReference Include="../Modules/Intake/ClinicIntake.Modules.Intake.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />

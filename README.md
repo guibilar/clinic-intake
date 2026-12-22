@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 2 of 9.** The system runs from the page to the database, and both rule engines work. Patient forms arrive in phase 3. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 3 of 9.** A patient can choose a form, answer it with automatic saves, and submit it. Staff pages arrive from phase 4. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -13,6 +13,14 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 - **One set of rules, two runtimes:** the C# and TypeScript rule engines pass the same test fixtures.
 - **Failure isolation:** the intake keeps working when an external service is slow or down.
 - **A real standard:** definitions and answers use a documented subset of HL7 FHIR R4.
+
+## The patient form
+
+| A step | The review |
+| --- | --- |
+| <img src="docs/images/intake-step.png" width="320" alt="The Symptoms step on a phone, with a follow-up question that appeared after the answer Chest pain"> | <img src="docs/images/intake-review.png" width="320" alt="The review page on a phone, with all answers and the questions that still need one"> |
+
+Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/2.json).
 
 ## Run it
 
@@ -46,11 +54,12 @@ cd web && npm ci && npm start         # http://localhost:4200
 | --- | --- |
 | API tests (needs Docker) | `cd api && dotnet test` |
 | Web tests, types, and lint | `cd web && npm test && npm run typecheck && npm run lint` |
+| API contract, after an endpoint changes | `cd api && UPDATE_CONTRACTS=1 dotnet test`, then `cd web && npm run api:generate` |
 | Formatting | `cd api && dotnet format`, `cd web && npm run format` |
-| End to end, against the running system | `cd web/e2e && npx playwright install chromium && npm run e2e` |
+| End to end, against the running system | `cd web/e2e && npx playwright install && npm run e2e` |
 | Documentation | `python3 scripts/check-docs.py` |
 
-To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/Access -o Persistence/Migrations`.
+To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/<Module> -o Persistence/Migrations`.
 
 ## Documentation
 

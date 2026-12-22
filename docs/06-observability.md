@@ -39,8 +39,9 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 | Metric | Labels |
 | --- | --- |
 | Request count and duration | route, method, status class |
-| `intake.responses.started`, `intake.responses.submitted` | specialty |
-| `intake.save.duration`, `intake.save.failures` | reason |
+| `intake.responses.started`, `intake.responses.submitted` | form |
+| `intake.save.duration` | none |
+| `intake.save.failures` | reason, the code of the problem |
 | `intake.save.conflicts` | none |
 | `intake.validation.failures` | rule code |
 | `forms.published`, `forms.rolled_back` | none |
@@ -56,7 +57,7 @@ IDs are never metric labels, because each value creates a new time series.
 
 ## Browser
 
-The client reports uncaught errors, failed saves, unknown types, and Core Web Vitals. The payload has fixed fields only: error code, component type, app version, route template, and trace ID. Free-text error messages are not sent, because they can contain answers.
+From phase 8, the client reports uncaught errors, failed saves, unknown types, and Core Web Vitals. The payload has fixed fields only: error code, component type, app version, route template, and trace ID. Free-text error messages are not sent, because they can contain answers.
 
 ## Service objectives
 

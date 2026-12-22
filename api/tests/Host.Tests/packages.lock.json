@@ -446,6 +446,11 @@
         "resolved": "10.0.16",
         "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
       },
+      "Microsoft.OpenApi": {
+        "type": "Transitive",
+        "resolved": "2.13.0",
+        "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
+      },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
         "resolved": "2.5.3",
@@ -626,10 +631,16 @@
           "xunit.v3.runner.common": "[4.0.4]"
         }
       },
+      "clinicintake.formengine": {
+        "type": "Project"
+      },
       "clinicintake.host": {
         "type": "Project",
         "dependencies": {
           "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "ClinicIntake.Modules.Forms": "[1.0.0, )",
+          "ClinicIntake.Modules.Intake": "[1.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Npgsql.OpenTelemetry": "[10.0.4, )",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "[1.22.0, )",
           "OpenTelemetry.Extensions.Hosting": "[1.22.0, )",
@@ -642,6 +653,34 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "clinicintake.modules.forms": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.FormEngine": "[1.0.0, )",
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "clinicintake.modules.intake": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.FormEngine": "[1.0.0, )",
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "ClinicIntake.Modules.Forms": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
+      },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "NPHf2gF36awdM8oW1bDNGTuHaDCSoI1ir51LTHdbHDq4pk3T4tEtKXc17cFFmvMnZQNZZ6ZHIYKGj9120ILTbA==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
         }
       },
       "Microsoft.EntityFrameworkCore.Relational": {

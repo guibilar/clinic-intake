@@ -16,12 +16,12 @@ The demo stores invented data, but the design treats every answer as sensitive.
 | The server is made to call an internal address | Fixed external hosts in configuration; definitions contain no URLs; redirects are not followed |
 | Search text reveals a patient | Only the text is sent, with no IDs, and it is never logged |
 | A bad external response | Size limit, strict parsing, and results shown as plain text |
-| Cross-site request forgery | `SameSite` cookies and anti-forgery tokens on state changes |
+| Cross-site request forgery | `SameSite` cookies, and the API refuses a change when the browser says that another site sent it (`Sec-Fetch-Site`) |
 | Automated abuse of the public demo | Rate limits, workspace quotas, and expiry |
 
 ## Authentication
 
-- **Patients** receive a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database stores only its hash. It expires after 24 hours.
+- **Patients** receive a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database stores only its hash. It expires 24 hours after the start of the form, and it ends when the same browser starts another form. Only a system without HTTPS, such as a local one, turns `Secure` off.
 - **Staff** use ASP.NET Core Identity with a cookie.
 - **Demo visitors** receive a session for their own workspace and can switch roles only inside it.
 

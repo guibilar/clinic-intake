@@ -11,35 +11,41 @@ public static class FormJson
 
     private static JsonSerializerOptions Create()
     {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-            AllowDuplicateProperties = false,
-            RespectNullableAnnotations = true,
-            Converters =
-            {
-                new ListConverterFactory(),
-                new NumberConverter(),
-                new CodeConverter<ItemType>(new()
-                {
-                    ["group"] = ItemType.Group,
-                    ["display"] = ItemType.Display,
-                    ["boolean"] = ItemType.Boolean,
-                    ["integer"] = ItemType.Integer,
-                    ["decimal"] = ItemType.Decimal,
-                    ["date"] = ItemType.Date,
-                    ["string"] = ItemType.String,
-                    ["text"] = ItemType.Text,
-                    ["choice"] = ItemType.Choice,
-                }),
-                new CodeConverter<EnableBehavior>(new() { ["all"] = EnableBehavior.All, ["any"] = EnableBehavior.Any }),
-                new CodeConverter<Operator>(Operators),
-            },
-        };
+        var options = new JsonSerializerOptions();
+        Configure(options);
         options.MakeReadOnly(populateMissingResolver: true);
         return options;
+    }
+
+    /// <summary>Applies the strict rules to other options, such as those of the web framework.</summary>
+    public static void Configure(JsonSerializerOptions options)
+    {
+        options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.PropertyNameCaseInsensitive = false;
+        options.NumberHandling = JsonNumberHandling.Strict;
+        options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+        options.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+        options.AllowDuplicateProperties = false;
+        options.RespectNullableAnnotations = true;
+        options.RespectRequiredConstructorParameters = true;
+        options.Converters.Add(new TextConverter());
+        options.Converters.Add(new ListConverterFactory());
+        options.Converters.Add(new NumberConverter());
+        options.Converters.Add(new CodeConverter<ItemType>(new()
+        {
+            ["group"] = ItemType.Group,
+            ["display"] = ItemType.Display,
+            ["boolean"] = ItemType.Boolean,
+            ["integer"] = ItemType.Integer,
+            ["decimal"] = ItemType.Decimal,
+            ["date"] = ItemType.Date,
+            ["string"] = ItemType.String,
+            ["text"] = ItemType.Text,
+            ["choice"] = ItemType.Choice,
+        }));
+        options.Converters.Add(
+            new CodeConverter<EnableBehavior>(new() { ["all"] = EnableBehavior.All, ["any"] = EnableBehavior.Any }));
+        options.Converters.Add(new CodeConverter<Operator>(Operators));
     }
 
     internal static Dictionary<string, Operator> Operators => new()
@@ -52,6 +58,19 @@ public static class FormJson
         [">="] = Operator.GreaterOrEqual,
         ["<="] = Operator.LessOrEqual,
     };
+
+    /// <summary>PostgreSQL cannot store the character U+0000, and nobody types it.</summary>
+    private sealed class TextConverter : JsonConverter<string>
+    {
+        public override string Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            var text = reader.TokenType == JsonTokenType.String ? reader.GetString()! : throw new JsonException();
+            return text.Contains('\0', StringComparison.Ordinal) ? throw new JsonException() : text;
+        }
+
+        public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) =>
+            writer.WriteStringValue(value);
+    }
 
     /// <summary>
     /// Reads a number as JavaScript does, so that both engines see the same value. Without this, a digit beyond the

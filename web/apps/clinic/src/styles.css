@@ -5,6 +5,7 @@
   --canvas: light-dark(#f4f8f8, #10191c);
   --surface: light-dark(#ffffff, #18252a);
   --line: light-dark(#cddadc, #324449);
+  --field-line: light-dark(#6b8087, #8199a0);
   --accent: light-dark(#0b6470, #7dd0da);
   --on-accent: light-dark(#ffffff, #06262b);
   --danger: light-dark(#a12a1f, #ffb0a6);
@@ -37,7 +38,10 @@ h1:focus {
   outline-offset: 2px;
 }
 
-button {
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.75rem;
   padding: 0 1.25rem;
   border: 0;
@@ -46,7 +50,23 @@ button {
   color: var(--on-accent);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.secondary {
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 button[aria-disabled='true'] {

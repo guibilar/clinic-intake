@@ -15,6 +15,9 @@ public sealed record FormDefinition
     public required string Status { get; init; }
     public required IReadOnlyList<Extension> Extension { get; init; }
     public required IReadOnlyList<FormItem> Item { get; init; }
+
+    /// <summary>The definition for a patient, who must not see which answers raise a flag.</summary>
+    public FormDefinition WithoutFlagRules() => this with { Item = [.. Item.Select(item => item.WithoutFlagRules())] };
 }
 
 public enum ItemType
@@ -43,6 +46,16 @@ public sealed record FormItem
     public EnableBehavior? EnableBehavior { get; init; }
     public IReadOnlyList<FormItem>? Item { get; init; }
     public IReadOnlyList<Extension>? Extension { get; init; }
+
+    internal FormItem WithoutFlagRules()
+    {
+        var kept = Extension?.Where(extension => extension.Url != ItemRules.FlagRuleUrl).ToList();
+        return this with
+        {
+            Extension = kept is { Count: > 0 } ? kept : null,
+            Item = Item is null ? null : [.. Item.Select(child => child.WithoutFlagRules())],
+        };
+    }
 }
 
 public sealed record AnswerOption

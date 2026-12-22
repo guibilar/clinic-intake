@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phases 0 and 1 are complete. Phase 2 is in review.
+**Now:** phases 0 to 2 are complete. Phase 3 is in review.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Requirements: EXT-1 to EXT-6
 
 Requirements: NFR-1, NFR-2, NFR-3, NFR-6, NFR-13
 
-**Build:** React renderer, load tests, dashboards, alerts, runbooks, and accessibility fixes.
+**Build:** React renderer, load tests, dashboards, alerts, runbooks, browser error reports, and accessibility fixes.
 
 **Exit criteria**
 - Both clients render all seeded forms with no contract change.

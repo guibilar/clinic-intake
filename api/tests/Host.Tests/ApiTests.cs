@@ -46,11 +46,7 @@ public sealed class ApiTests(DatabaseFixture database)
         // The server ends the request span just after the client has the response.
         await WaitUntilAsync(() => api.Spans.ToArray().Any(span => span.TraceId.ToHexString() == traceId));
 
-        var telemetry = string.Join('\n', api.Logs.SelectMany(entry => entry.Attributes!.Select(field => field.ToString())
-                .Append(entry.Body).Append(entry.FormattedMessage).Append(entry.Exception?.ToString())))
-            + string.Join('\n', api.Spans.ToArray().SelectMany(span => span.TagObjects.Select(tag => tag.ToString())
-                .Append(span.StatusDescription)
-                .Concat(span.Events.SelectMany(item => item.Tags.Select(tag => tag.ToString())))));
+        var telemetry = string.Join('\n', TelemetryText(api));
         Assert.DoesNotContain(Diagnostics.SecretDetail, body);
         Assert.DoesNotContain(Diagnostics.SecretDetail, telemetry);
     }
@@ -76,8 +72,23 @@ public sealed class ApiTests(DatabaseFixture database)
 
         var response = await api.CreateClient().GetAsync("/api/workspace", Cancel);
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal("request.failed", Assert.Single(api.Logs, entry => entry.LogLevel == LogLevel.Error).EventId.Name);
+    }
+
+    [Theory]
+    [InlineData("cross-site", HttpStatusCode.Forbidden)]
+    [InlineData("same-site", HttpStatusCode.Forbidden)]
+    [InlineData("same-origin", HttpStatusCode.InternalServerError)]
+    public async Task A_change_from_another_site_is_refused(string site, HttpStatusCode expected)
+    {
+        await using var api = new ApiFactory(database.AppConnectionString);
+        var client = api.CreateClient();
+        client.DefaultRequestHeaders.Add("Sec-Fetch-Site", site);
+
+        var response = await client.PostAsync("/api/diagnostics/error", content: null, Cancel);
+
+        Assert.Equal(expected, response.StatusCode);
     }
 
     [Fact]
@@ -143,7 +154,16 @@ public sealed class ApiTests(DatabaseFixture database)
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition)
+    /// <summary>All text in the exported logs and traces.</summary>
+    internal static IEnumerable<string?> TelemetryText(ApiFactory api) =>
+        api.Logs.ToArray().SelectMany(entry => (entry.Attributes ?? []).Select(field => field.ToString())
+            .Append(entry.Body).Append(entry.FormattedMessage).Append(entry.Exception?.ToString())
+            .Append(entry.EventId.Name))
+        .Concat(api.Spans.ToArray().SelectMany(span => span.TagObjects.Select(tag => tag.ToString())
+            .Append(span.DisplayName).Append(span.StatusDescription)
+            .Concat(span.Events.SelectMany(item => item.Tags.Select(tag => tag.ToString())))));
+
+    internal static async Task WaitUntilAsync(Func<bool> condition)
     {
         var deadline = DateTime.UtcNow.AddSeconds(5);
         while (!condition())

@@ -1,0 +1,16 @@
+{
+  "name": "@clinic-intake/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "scripts": {
+    "generate": "openapi-typescript ../../../contracts/openapi.json --immutable --output src/schema.ts && prettier --write src/schema.ts",
+    "generate:check": "openapi-typescript ../../../contracts/openapi.json --immutable --output src/schema.ts && prettier --write src/schema.ts && git diff --exit-code src/schema.ts",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
+  }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Access/ClinicIntake.Modules.Access.csproj" />
+    <ProjectReference Include="../Forms/ClinicIntake.Modules.Forms.csproj" />
+    <ProjectReference Include="../../FormEngine/ClinicIntake.FormEngine.csproj" />
+  </ItemGroup>
+</Project>
