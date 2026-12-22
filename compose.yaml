@@ -35,7 +35,8 @@ services:
     pull_policy: never
     environment:
       ASPNETCORE_ENVIRONMENT: Local
-      ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;GSS Encryption Mode=Disable
+      # PostgreSQL accepts 100 connections. 40 leaves room for a second instance. Other requests wait for a free one.
+      ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;Maximum Pool Size=40;GSS Encryption Mode=Disable
       Diagnostics__Enabled: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
       OTEL_METRIC_EXPORT_INTERVAL: "10000"

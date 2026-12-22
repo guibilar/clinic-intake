@@ -1,0 +1,2 @@
+# The same line endings everywhere. A shell script with Windows line endings does not run in a container.
+* text=auto eol=lf

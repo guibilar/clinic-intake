@@ -1,0 +1,18 @@
+{
+  "name": "@clinic-intake/form-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "fixtures:generate": "UPDATE_FIXTURES=1 vitest run test/generated.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "ajv": "^8.17.1",
+    "vitest": "^5.0.0"
+  }
+}

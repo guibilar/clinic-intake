@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 1 of 9.** The system runs from the page to the database, with logs, traces, and CI. Patient forms arrive in phase 3. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 2 of 9.** The system runs from the page to the database, and both rule engines work. Patient forms arrive in phase 3. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -45,8 +45,9 @@ cd web && npm ci && npm start         # http://localhost:4200
 | Check | Command |
 | --- | --- |
 | API tests (needs Docker) | `cd api && dotnet test` |
-| Web tests and lint | `cd web && npm test && npm run lint` |
-| End to end, against the running system | `cd web && npm run e2e` |
+| Web tests, types, and lint | `cd web && npm test && npm run typecheck && npm run lint` |
+| Formatting | `cd api && dotnet format`, `cd web && npm run format` |
+| End to end, against the running system | `cd web/e2e && npx playwright install chromium && npm run e2e` |
 | Documentation | `python3 scripts/check-docs.py` |
 
 To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/Access -o Persistence/Migrations`.
@@ -67,6 +68,7 @@ To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <
 | [Roadmap](docs/10-roadmap.md) | In which order do we build, and when is a phase done? |
 | [Decisions](docs/11-decisions.md) | What did we choose, why, and what is still open? |
 | [Integrations](docs/12-integrations.md) | How do we call external services without stopping the flow? |
+| [FHIR conformance](docs/13-fhir-conformance.md) | How does the contract differ from FHIR R4? |
 
 ## Licence
 

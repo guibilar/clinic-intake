@@ -1,0 +1,227 @@
+{
+  "description": "Every operator on a string question.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "source",
+            "type": "string",
+            "text": "Source"
+          },
+          {
+            "linkId": "exists",
+            "type": "boolean",
+            "text": "Exists",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "missing",
+            "type": "boolean",
+            "text": "Missing",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": false
+              }
+            ]
+          },
+          {
+            "linkId": "eq",
+            "type": "boolean",
+            "text": "Eq",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "=",
+                "answerString": "Yes"
+              }
+            ]
+          },
+          {
+            "linkId": "ne",
+            "type": "boolean",
+            "text": "Ne",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "!=",
+                "answerString": "Yes"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "no answer",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "source", "missing", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "equal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "Yes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq"],
+        "errors": []
+      }
+    },
+    {
+      "name": "spaces around the text do not count",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "  Yes\t"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq"],
+        "errors": []
+      }
+    },
+    {
+      "name": "letter case counts",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "yes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "only spaces is no answer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "  \n "
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "missing", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "a byte order mark and a no-break space are spaces",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "\ufeff\u00a0Yes\u2003"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq"],
+        "errors": []
+      }
+    },
+    {
+      "name": "a next-line control character is not a space",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueString": "Yes\u0085"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne"],
+        "errors": []
+      }
+    }
+  ]
+}

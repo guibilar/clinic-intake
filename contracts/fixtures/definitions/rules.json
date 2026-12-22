@@ -1,0 +1,1747 @@
+{
+  "description": "Definitions with a valid shape that break a rule between items, and near misses that are valid.",
+  "cases": [
+    {
+      "name": "minimal form",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "the top level holds only sections",
+      "item": [
+        {
+          "linkId": "x",
+          "type": "integer",
+          "text": "X"
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.top_level_not_section",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "a form needs a question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "t",
+              "type": "display",
+              "text": "T"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "definition.no_questions",
+          "linkId": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate linkId",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.duplicate_link_id",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "duplicate linkId in another section",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "linkId": "t",
+          "type": "group",
+          "text": "T",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.duplicate_link_id",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "section without items",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        },
+        {
+          "linkId": "t",
+          "type": "group",
+          "text": "T"
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.empty_section",
+          "linkId": "t"
+        }
+      ]
+    },
+    {
+      "name": "items inside a question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "item": [
+                {
+                  "linkId": "x",
+                  "type": "integer",
+                  "text": "X"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.children_not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "required section",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "required": true,
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.required_not_allowed",
+          "linkId": "s"
+        }
+      ]
+    },
+    {
+      "name": "required information text",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "t",
+              "type": "display",
+              "text": "T",
+              "required": true
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.required_not_allowed",
+          "linkId": "t"
+        }
+      ]
+    },
+    {
+      "name": "repeated text",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "repeats": true
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.repeats_not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "\"repeats\": false is fine everywhere",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "repeats": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "choice without options",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "choice",
+              "text": "P"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "option.missing",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "options on a text question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b",
+                    "display": "B"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c",
+                    "display": "C"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "option.not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "duplicate option",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "choice",
+              "text": "P",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b",
+                    "display": "B"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c",
+                    "display": "C"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "option.duplicate",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "the same code in two systems is fine",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "choice",
+              "text": "P",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/codes",
+                    "code": "a",
+                    "display": "A"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "maximum length of a number",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "maxLength": 3
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "minimum of a text",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "date limit on a number",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueDate": "2020-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "decimal limit on an integer",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueDecimal": 1.5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "limit with a day that does not exist",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "date",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueDate": "2021-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "limit with too many decimals",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "decimal",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueDecimal": 0.1234567
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "limit that is too large",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueInteger": 1000000000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "two minimums",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueInteger": 1
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueInteger": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.duplicate",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "minimum above maximum",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueInteger": 2
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "limit.inconsistent",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "minimum equal to maximum",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueInteger": 2
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueInteger": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "condition on a question that does not exist",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "z",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.unknown_question",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition on a section",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "s",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.unknown_question",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition on information text",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "t",
+              "type": "display",
+              "text": "T"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "t",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.unknown_question",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition on a later question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 1
+                }
+              ]
+            },
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.not_earlier",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition on itself",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "p",
+                  "operator": "=",
+                  "answerInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.not_earlier",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "section condition on its own question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "enableWhen": [
+            {
+              "question": "x",
+              "operator": "=",
+              "answerInteger": 1
+            }
+          ],
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.not_earlier",
+          "linkId": "s"
+        }
+      ]
+    },
+    {
+      "name": "condition with the wrong answer type",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerString": "1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "\"exists\" needs a boolean",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": "exists",
+                  "answerInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition with a day that does not exist",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "d",
+              "type": "date",
+              "text": "D"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "d",
+                  "operator": "=",
+                  "answerDate": "2021-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "order of booleans",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "b",
+              "type": "boolean",
+              "text": "B"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "b",
+                  "operator": ">",
+                  "answerBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.operator_not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "order of options",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "c",
+              "type": "choice",
+              "text": "C",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b",
+                    "display": "B"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c",
+                    "display": "C"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "c",
+                  "operator": "<=",
+                  "answerCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.operator_not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "order of texts",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "t",
+              "type": "string",
+              "text": "T"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "t",
+                  "operator": "<",
+                  "answerString": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.operator_not_allowed",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "condition on an option that does not exist",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "c",
+              "type": "choice",
+              "text": "C",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b",
+                    "display": "B"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c",
+                    "display": "C"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "c",
+                  "operator": "=",
+                  "answerCoding": {
+                    "code": "z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.unknown_option",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "two conditions need \"all\" or \"any\"",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": ">",
+                  "answerInteger": 1
+                },
+                {
+                  "question": "x",
+                  "operator": "<",
+                  "answerInteger": 5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.behavior_missing",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "10 conditions are fine",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 0
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 1
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 2
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 3
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 4
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 5
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 6
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 7
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 8
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 9
+                }
+              ],
+              "enableBehavior": "any"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "11 conditions are too many",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            },
+            {
+              "linkId": "p",
+              "type": "string",
+              "text": "P",
+              "enableWhen": [
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 0
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 1
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 2
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 3
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 4
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 5
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 6
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 7
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 8
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 9
+                },
+                {
+                  "question": "x",
+                  "operator": "=",
+                  "answerInteger": 10
+                }
+              ],
+              "enableBehavior": "any"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.too_many",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "flag on a section",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/flag-rule",
+              "extension": [
+                {
+                  "url": "operator",
+                  "valueCode": "exists"
+                },
+                {
+                  "url": "answer",
+                  "valueBoolean": true
+                },
+                {
+                  "url": "severity",
+                  "valueCode": "info"
+                },
+                {
+                  "url": "message",
+                  "valueString": "M"
+                }
+              ]
+            }
+          ],
+          "item": [
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "flag.not_allowed",
+          "linkId": "s"
+        }
+      ]
+    },
+    {
+      "name": "flag with the wrong answer type",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "integer",
+              "text": "P",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "="
+                    },
+                    {
+                      "url": "answer",
+                      "valueString": "1"
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "info"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "M"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.wrong_type",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "flag on an option that does not exist",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "choice",
+              "text": "P",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b",
+                    "display": "B"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c",
+                    "display": "C"
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "="
+                    },
+                    {
+                      "url": "answer",
+                      "valueCoding": {
+                        "code": "z"
+                      }
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "info"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "M"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.unknown_option",
+          "linkId": "p"
+        }
+      ]
+    },
+    {
+      "name": "4 levels",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "t",
+              "type": "group",
+              "text": "T",
+              "item": [
+                {
+                  "linkId": "u",
+                  "type": "group",
+                  "text": "U",
+                  "item": [
+                    {
+                      "linkId": "x",
+                      "type": "integer",
+                      "text": "X"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "5 levels",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "t",
+              "type": "group",
+              "text": "T",
+              "item": [
+                {
+                  "linkId": "u",
+                  "type": "group",
+                  "text": "U",
+                  "item": [
+                    {
+                      "linkId": "v",
+                      "type": "group",
+                      "text": "V",
+                      "item": [
+                        {
+                          "linkId": "x",
+                          "type": "integer",
+                          "text": "X"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "definition.too_deep",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "several errors, in the form order",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "p",
+              "type": "choice",
+              "text": "P"
+            },
+            {
+              "linkId": "r",
+              "type": "string",
+              "text": "R",
+              "repeats": true,
+              "enableWhen": [
+                {
+                  "question": "z",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "x",
+              "type": "integer",
+              "text": "X"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "option.missing",
+          "linkId": "p"
+        },
+        {
+          "code": "item.repeats_not_allowed",
+          "linkId": "r"
+        },
+        {
+          "code": "condition.unknown_question",
+          "linkId": "r"
+        }
+      ]
+    },
+    {
+      "name": "required and repeats on information, even when false",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "boolean",
+              "text": "Q"
+            },
+            {
+              "linkId": "info",
+              "type": "display",
+              "text": "Info",
+              "required": false,
+              "repeats": false
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.required_not_allowed",
+          "linkId": "info"
+        },
+        {
+          "code": "item.repeats_not_allowed",
+          "linkId": "info"
+        }
+      ]
+    },
+    {
+      "name": "required and repeats can be false on a section and a question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "required": false,
+          "repeats": false,
+          "item": [
+            {
+              "linkId": "q",
+              "type": "boolean",
+              "text": "Q",
+              "required": false,
+              "repeats": false
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Each push to main has its own group. In a shared one, a waiting run is cancelled, and its changes stay untested.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -28,7 +29,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           # Without a usable base commit, everything counts as changed.
-          files=$(git diff --name-only "$BASE...HEAD") || files=ALL
+          files=$(git diff --no-renames --name-only "$BASE...HEAD") || files=ALL
           changed() { [ "$files" = ALL ] || grep -qE "^($1)" <<<"$files" && echo true || echo false; }
           shared='contracts/|\.github/'
           {
@@ -80,7 +81,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run format:check
       - run: npm run lint
-      - run: npx tsc -p e2e
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
 

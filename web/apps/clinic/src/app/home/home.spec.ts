@@ -13,6 +13,7 @@ describe('Home', () => {
     });
     api = TestBed.inject(HttpTestingController);
     page = TestBed.createComponent(Home);
+    document.body.append(page.nativeElement as HTMLElement);
     TestBed.tick();
   });
 
@@ -31,11 +32,16 @@ describe('Home', () => {
     await page.whenStable();
     expect(text()).toContain('abc123');
 
-    (page.nativeElement as HTMLElement).querySelector('button')?.click();
+    const button = (page.nativeElement as HTMLElement).querySelector('button');
+    button?.focus();
+    button?.click();
     TestBed.tick();
+    expect(text()).toContain('Loading');
+    expect(text()).not.toContain('abc123');
+    expect(document.activeElement).toBe(button);
     api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
     await page.whenStable();
     expect(text()).toContain('Harbor Clinic');
-    expect(text()).not.toContain('abc123');
+    expect(document.activeElement?.tagName).toBe('H1');
   });
 });

@@ -1,0 +1,406 @@
+{
+  "resourceType": "Questionnaire",
+  "url": "https://example.org/clinic-intake/forms/dermatology",
+  "version": "1",
+  "title": "Dermatology intake",
+  "status": "active",
+  "extension": [
+    {
+      "url": "https://example.org/clinic-intake/fhir/format-version",
+      "valueInteger": 1
+    }
+  ],
+  "item": [
+    {
+      "linkId": "about-you",
+      "type": "group",
+      "text": "About you",
+      "item": [
+        {
+          "linkId": "birth-date",
+          "type": "date",
+          "text": "What is your date of birth?",
+          "required": true,
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueDate": "1900-01-01"
+            }
+          ]
+        },
+        {
+          "linkId": "skin-reaction",
+          "type": "choice",
+          "text": "How does your skin react to strong sun?",
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "burns",
+                "display": "It always burns"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "burns-then-tans",
+                "display": "It burns, then tans"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "tans",
+                "display": "It tans easily"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "skin-problem",
+      "type": "group",
+      "text": "Your skin problem",
+      "item": [
+        {
+          "linkId": "problem-type",
+          "type": "choice",
+          "text": "What do you want us to look at?",
+          "required": true,
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "mole",
+                "display": "A mole or a spot"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "rash",
+                "display": "A rash"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "acne",
+                "display": "Acne"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "other",
+                "display": "Something else"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "problem-other",
+          "type": "string",
+          "text": "What is it?",
+          "required": true,
+          "maxLength": 200,
+          "enableWhen": [
+            {
+              "question": "problem-type",
+              "operator": "=",
+              "answerCoding": {
+                "code": "other"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "body-areas",
+          "type": "choice",
+          "text": "Where is it?",
+          "required": true,
+          "repeats": true,
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "face",
+                "display": "Face or neck"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "torso",
+                "display": "Chest, stomach, or back"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "arms",
+                "display": "Arms or hands"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "legs",
+                "display": "Legs or feet"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "noticed-on",
+          "type": "date",
+          "text": "When did you first notice it?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueDate": "1900-01-01"
+            }
+          ]
+        },
+        {
+          "linkId": "mole-details",
+          "type": "group",
+          "text": "About the mole or spot",
+          "enableWhen": [
+            {
+              "question": "problem-type",
+              "operator": "=",
+              "answerCoding": {
+                "code": "mole"
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "mole-changed",
+              "type": "boolean",
+              "text": "Has its size, shape, or colour changed?",
+              "required": true,
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "="
+                    },
+                    {
+                      "url": "answer",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "important"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "Patient reports a mole or spot that changed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "linkId": "mole-size",
+              "type": "decimal",
+              "text": "How wide is it, in millimetres?",
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                  "valueDecimal": 0.1
+                },
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                  "valueDecimal": 500
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "itch-level",
+          "type": "integer",
+          "text": "How much does it itch, from 0 (not at all) to 10 (very much)?",
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+              "valueInteger": 0
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+              "valueInteger": 10
+            }
+          ]
+        },
+        {
+          "linkId": "itch-sleep",
+          "type": "boolean",
+          "text": "Does the itch disturb your sleep?",
+          "enableWhen": [
+            {
+              "question": "itch-level",
+              "operator": ">=",
+              "answerInteger": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "history",
+      "type": "group",
+      "text": "Your history",
+      "item": [
+        {
+          "linkId": "sunscreen",
+          "type": "boolean",
+          "text": "Do you use sunscreen regularly?"
+        },
+        {
+          "linkId": "family-skin-cancer",
+          "type": "boolean",
+          "text": "Has a close relative had skin cancer?",
+          "required": true,
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/flag-rule",
+              "extension": [
+                {
+                  "url": "operator",
+                  "valueCode": "="
+                },
+                {
+                  "url": "answer",
+                  "valueBoolean": true
+                },
+                {
+                  "url": "severity",
+                  "valueCode": "info"
+                },
+                {
+                  "url": "message",
+                  "valueString": "Patient reports skin cancer in the family"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "history-notes",
+          "type": "text",
+          "text": "Is there anything else that we should know?",
+          "maxLength": 2000
+        }
+      ]
+    },
+    {
+      "linkId": "medications",
+      "type": "group",
+      "text": "Medications",
+      "item": [
+        {
+          "linkId": "takes-medication",
+          "type": "boolean",
+          "text": "Do you take any medication?",
+          "required": true
+        },
+        {
+          "linkId": "medication-list",
+          "type": "text",
+          "text": "Which medication do you take?",
+          "required": true,
+          "maxLength": 2000,
+          "enableWhen": [
+            {
+              "question": "takes-medication",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "has-allergy",
+          "type": "boolean",
+          "text": "Are you allergic to any medication?",
+          "required": true
+        },
+        {
+          "linkId": "allergies",
+          "type": "choice",
+          "text": "Which medication are you allergic to?",
+          "required": true,
+          "repeats": true,
+          "enableWhen": [
+            {
+              "question": "has-allergy",
+              "operator": "=",
+              "answerBoolean": true
+            }
+          ],
+          "answerOption": [
+            {
+              "valueCoding": {
+                "code": "penicillin",
+                "display": "Penicillin"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "aspirin",
+                "display": "Aspirin"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "ibuprofen",
+                "display": "Ibuprofen"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "other",
+                "display": "Another medication"
+              }
+            }
+          ],
+          "extension": [
+            {
+              "url": "https://example.org/clinic-intake/fhir/flag-rule",
+              "extension": [
+                {
+                  "url": "operator",
+                  "valueCode": "="
+                },
+                {
+                  "url": "answer",
+                  "valueCoding": {
+                    "code": "penicillin"
+                  }
+                },
+                {
+                  "url": "severity",
+                  "valueCode": "important"
+                },
+                {
+                  "url": "message",
+                  "valueString": "Patient reports a penicillin allergy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "allergy-other",
+          "type": "string",
+          "text": "Which other medication are you allergic to?",
+          "required": true,
+          "maxLength": 200,
+          "enableWhen": [
+            {
+              "question": "allergies",
+              "operator": "=",
+              "answerCoding": {
+                "code": "other"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "description": "Flags are found only on submission, and only by the server. The browser engine ignores them.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "pain",
+            "type": "integer",
+            "text": "Pain",
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                "extension": [
+                  {
+                    "url": "operator",
+                    "valueCode": ">="
+                  },
+                  {
+                    "url": "answer",
+                    "valueInteger": 8
+                  },
+                  {
+                    "url": "severity",
+                    "valueCode": "important"
+                  },
+                  {
+                    "url": "message",
+                    "valueString": "Patient reports severe pain"
+                  }
+                ]
+              },
+              {
+                "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                "extension": [
+                  {
+                    "url": "operator",
+                    "valueCode": ">"
+                  },
+                  {
+                    "url": "answer",
+                    "valueInteger": 0
+                  },
+                  {
+                    "url": "severity",
+                    "valueCode": "info"
+                  },
+                  {
+                    "url": "message",
+                    "valueString": "Patient reports pain"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "reason",
+            "type": "string",
+            "text": "Reason",
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                "extension": [
+                  {
+                    "url": "operator",
+                    "valueCode": "exists"
+                  },
+                  {
+                    "url": "answer",
+                    "valueBoolean": false
+                  },
+                  {
+                    "url": "severity",
+                    "valueCode": "info"
+                  },
+                  {
+                    "url": "message",
+                    "valueString": "Patient gave no reason"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "allergies",
+            "type": "choice",
+            "text": "Allergies",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ],
+            "repeats": true,
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                "extension": [
+                  {
+                    "url": "operator",
+                    "valueCode": "="
+                  },
+                  {
+                    "url": "answer",
+                    "valueCoding": {
+                      "code": "a"
+                    }
+                  },
+                  {
+                    "url": "severity",
+                    "valueCode": "important"
+                  },
+                  {
+                    "url": "message",
+                    "valueString": "Patient reports allergy A"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "hidden",
+            "type": "boolean",
+            "text": "Hidden",
+            "enableWhen": [
+              {
+                "question": "pain",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ],
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                "extension": [
+                  {
+                    "url": "operator",
+                    "valueCode": "!="
+                  },
+                  {
+                    "url": "answer",
+                    "valueBoolean": true
+                  },
+                  {
+                    "url": "severity",
+                    "valueCode": "info"
+                  },
+                  {
+                    "url": "message",
+                    "valueString": "Not confirmed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "two rules on one question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "pain",
+              "answer": [
+                {
+                  "valueInteger": 9
+                }
+              ]
+            },
+            {
+              "linkId": "reason",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            },
+            {
+              "linkId": "hidden",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies", "hidden"],
+        "errors": [],
+        "flags": [
+          {
+            "linkId": "pain",
+            "severity": "important",
+            "message": "Patient reports severe pain"
+          },
+          {
+            "linkId": "pain",
+            "severity": "info",
+            "message": "Patient reports pain"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a hidden question raises no flag",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "reason",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a missing answer can raise a flag",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies"],
+        "errors": [],
+        "flags": [
+          {
+            "linkId": "reason",
+            "severity": "info",
+            "message": "Patient gave no reason"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one of several answers",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "reason",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            },
+            {
+              "linkId": "allergies",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies"],
+        "errors": [],
+        "flags": [
+          {
+            "linkId": "allergies",
+            "severity": "important",
+            "message": "Patient reports allergy A"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a draft raises no flag",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "pain",
+              "answer": [
+                {
+                  "valueInteger": 9
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies", "hidden"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a rejected submission raises no flag",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "pain",
+              "answer": [
+                {
+                  "valueInteger": 9
+                }
+              ]
+            },
+            {
+              "linkId": "hidden",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "pain", "reason", "allergies", "hidden"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "hidden"
+          }
+        ],
+        "flags": []
+      }
+    }
+  ]
+}

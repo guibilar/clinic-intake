@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rules only: no web, database, or package dependency. -->
+  <PropertyGroup>
+    <!-- The names follow FHIR: item types "integer" and "string", and the field "operator". -->
+    <NoWarn>$(NoWarn);CA1716;CA1720</NoWarn>
+  </PropertyGroup>
+</Project>

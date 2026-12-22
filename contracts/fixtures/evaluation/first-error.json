@@ -1,0 +1,317 @@
+{
+  "description": "A question gives only its first error, and the largest number is allowed.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "many",
+            "type": "choice",
+            "text": "Many",
+            "repeats": true,
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "number",
+            "type": "integer",
+            "text": "Number"
+          },
+          {
+            "linkId": "amount",
+            "type": "decimal",
+            "text": "Amount"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "an unknown option before a wrong type",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                },
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.unknown_option",
+            "linkId": "many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a wrong type before an unknown option",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueBoolean": true
+                },
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same unknown option twice",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.unknown_option",
+            "linkId": "many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two answers and a wrong type on a single question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueBoolean": true
+                },
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.too_many",
+            "linkId": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the largest integer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueInteger": 999999999
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": []
+      }
+    },
+    {
+      "name": "the smallest integer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueInteger": -999999999
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": []
+      }
+    },
+    {
+      "name": "the largest decimal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "amount",
+              "answer": [
+                {
+                  "valueDecimal": 999999999
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": []
+      }
+    },
+    {
+      "name": "above the largest decimal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "amount",
+              "answer": [
+                {
+                  "valueDecimal": 999999999.000001
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.number_too_large",
+            "linkId": "amount"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two answers and a number that is too large on a single question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueInteger": 1000000000
+                },
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "many", "number", "amount"],
+        "errors": [
+          {
+            "code": "answer.too_many",
+            "linkId": "number"
+          }
+        ]
+      }
+    }
+  ]
+}

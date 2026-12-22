@@ -1,0 +1,135 @@
+{
+  "description": "Every operator on a boolean question.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "source",
+            "type": "boolean",
+            "text": "Source"
+          },
+          {
+            "linkId": "exists",
+            "type": "boolean",
+            "text": "Exists",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "missing",
+            "type": "boolean",
+            "text": "Missing",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": false
+              }
+            ]
+          },
+          {
+            "linkId": "eq",
+            "type": "boolean",
+            "text": "Eq",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "=",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "ne",
+            "type": "boolean",
+            "text": "Ne",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "!=",
+                "answerBoolean": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "no answer is different from \"no\"",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "source", "missing", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "yes",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq"],
+        "errors": []
+      }
+    },
+    {
+      "name": "no",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne"],
+        "errors": []
+      }
+    }
+  ]
+}

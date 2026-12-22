@@ -54,11 +54,11 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 
 ## Behaviour
 
-- **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`. Validation errors list the `linkId`, never the rejected value.
+- **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`, whatever the client accepts. An error from the proxy (413, 503) has no `traceId`. Validation errors list the `linkId`, never the rejected value.
 - **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412.
 - **Submit is idempotent.** Submitting a submitted response returns its existing result.
 - **Lists** use cursor pagination, 50 items by default and 100 at most.
-- **Caching:** a definition's content is immutable, so its response is cacheable for a year. Form lists are revalidated. Answers are never cached (`no-store`).
+- **Caching:** a definition's content is immutable, so its response is cacheable for a year. Form lists are revalidated. Everything else, with all answers, is never stored (`no-store`).
 - **Rate limits** return 429 with `Retry-After`.
 
 | Status | Meaning |
@@ -68,4 +68,6 @@ JSON over HTTPS under `/api`. The generated OpenAPI document becomes the detaile
 | 404 | Missing, or belongs to another workspace |
 | 409 | The state does not allow it, such as saving a submitted response |
 | 412 / 428 | Old revision / revision required |
+| 413 | The request is too large |
 | 422 | The definition or answers break a rule |
+| 503 | The API is not available |

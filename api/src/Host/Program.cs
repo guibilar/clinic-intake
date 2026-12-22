@@ -24,6 +24,7 @@ builder.Services.AddAccessModule(connectionString);
 
 var app = builder.Build();
 
+app.UseApiConventions();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

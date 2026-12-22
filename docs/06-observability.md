@@ -27,7 +27,7 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 
 ## Traces
 
-- W3C trace context flows from the API to the database, and from the browser from phase 3, together with browser error reports.
+- W3C trace context flows from the API to the database. Each trace starts at the API: the proxy removes trace headers from outside, so that a client cannot choose an ID or switch off the trace of its own error. A browser error report carries the trace ID of the failed response.
 - Custom spans cover definition loading, rule evaluation, publishing, and submission.
 - SQL parameters are not recorded.
 - External URLs are recorded without the query string, because it contains the search text. This also applies to automatic HTTP instrumentation and proxy logs.
