@@ -70,6 +70,19 @@ describe('FormItemView', () => {
     expect(options()[0]?.getAttribute('aria-describedby')).toBe('question-q-error');
   });
 
+  it('shows an error only after the click that left the field', async () => {
+    show('integer');
+    type('ten');
+    document.dispatchEvent(new MouseEvent('mousedown'));
+    options()[0]?.dispatchEvent(new Event('blur'));
+    TestBed.tick();
+    expect(element.querySelector('.error')).toBeNull();
+    document.dispatchEvent(new MouseEvent('mouseup'));
+    await new Promise((done) => setTimeout(done));
+    TestBed.tick();
+    expect(element.querySelector('.error')).not.toBeNull();
+  });
+
   it('shows the unreadable text again after a return to the step', () => {
     show('integer');
     type('ten');

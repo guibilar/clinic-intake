@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   linkedSignal,
   OnInit,
@@ -10,6 +11,7 @@ import {
 import { Answer, FormItem } from '@clinic-intake/form-engine';
 import { errorText } from './error-text';
 import { FormState } from './form-state';
+import { MousePress } from './mouse-press';
 
 /** A question that the patient answers in a text field: text, numbers, and dates. */
 @Component({
@@ -36,7 +38,7 @@ import { FormState } from './form-state';
         [attr.aria-invalid]="!!error()"
         [attr.aria-describedby]="error() ? id() + '-error' : null"
         (input)="read(field)"
-        (blur)="state().visited(item().linkId)"
+        (blur)="leave(field)"
       ></textarea>
     } @else {
       <input
@@ -63,6 +65,7 @@ import { FormState } from './form-state';
 export class TextQuestion implements OnInit {
   readonly item = input.required<FormItem>();
   readonly state = input.required<FormState>();
+  private readonly mouse = inject(MousePress);
   protected readonly id = computed(() => `question-${this.item().linkId}`);
   protected readonly isNumber = computed(() => ['integer', 'decimal'].includes(this.item().type));
   protected readonly error = computed(() => {
@@ -82,10 +85,14 @@ export class TextQuestion implements OnInit {
     if (this.state().unreadableText(linkId) === '') this.state().setAnswers(linkId, []);
   }
 
-  protected leave(field: HTMLInputElement): void {
+  protected leave(field: HTMLInputElement | HTMLTextAreaElement): void {
     // Browsers send no input event for a part of a date, so this is the first chance to see it.
     if (this.item().type === 'date') this.read(field);
-    this.state().visited(this.item().linkId);
+    const state = this.state();
+    const { linkId } = this.item();
+    this.mouse.afterClick(() => {
+      state.visited(linkId);
+    });
   }
 
   protected read(field: HTMLInputElement | HTMLTextAreaElement): void {

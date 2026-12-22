@@ -141,7 +141,21 @@ test('a double click on Continue moves one step', async ({ page }) => {
   await expect(page.getByText('Choose an answer.')).toHaveCount(0);
 });
 
-test('an incomplete date is an error, even when the question is optional', async ({ page }) => {
+test('a slow press on Continue works when the last field has an error', async ({ page }) => {
+  await start(page, 'Cardiology intake');
+  await page.getByLabel(/date of birth/i).fill('1970-05-04');
+  const height = page.getByLabel(/tall/);
+  await height.fill('ten');
+  await page.getByRole('button', { name: 'Continue' }).click({ delay: 200 });
+  await expect(height).toBeFocused();
+  await expect(height).toHaveAccessibleDescription(/Enter a whole number/);
+});
+
+test('an incomplete date is an error, even when the question is optional', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Its date field on Linux ignores the keyboard.');
   await start(page, 'Dermatology intake');
   await page.getByLabel(/date of birth/i).fill('1988-11-30');
   await next(page);
