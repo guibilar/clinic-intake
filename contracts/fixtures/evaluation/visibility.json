@@ -1,0 +1,306 @@
+{
+  "description": "How conditions combine, and what a hidden question means for later ones.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "first",
+        "type": "group",
+        "text": "First",
+        "item": [
+          {
+            "linkId": "x",
+            "type": "boolean",
+            "text": "X"
+          },
+          {
+            "linkId": "y",
+            "type": "boolean",
+            "text": "Y"
+          }
+        ]
+      },
+      {
+        "linkId": "both",
+        "type": "group",
+        "text": "Both",
+        "enableWhen": [
+          {
+            "question": "x",
+            "operator": "=",
+            "answerBoolean": true
+          },
+          {
+            "question": "y",
+            "operator": "=",
+            "answerBoolean": true
+          }
+        ],
+        "enableBehavior": "all",
+        "item": [
+          {
+            "linkId": "both-q",
+            "type": "boolean",
+            "text": "Both q"
+          }
+        ]
+      },
+      {
+        "linkId": "either",
+        "type": "group",
+        "text": "Either",
+        "enableWhen": [
+          {
+            "question": "x",
+            "operator": "=",
+            "answerBoolean": true
+          },
+          {
+            "question": "y",
+            "operator": "=",
+            "answerBoolean": true
+          }
+        ],
+        "enableBehavior": "any",
+        "item": [
+          {
+            "linkId": "inner",
+            "type": "group",
+            "text": "Inner",
+            "item": [
+              {
+                "linkId": "inner-q",
+                "type": "string",
+                "text": "Inner q",
+                "required": true
+              }
+            ]
+          },
+          {
+            "linkId": "note",
+            "type": "display",
+            "text": "Note"
+          }
+        ]
+      },
+      {
+        "linkId": "last",
+        "type": "group",
+        "text": "Last",
+        "item": [
+          {
+            "linkId": "after-inner",
+            "type": "boolean",
+            "text": "After inner",
+            "enableWhen": [
+              {
+                "question": "inner-q",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "own-rule",
+            "type": "boolean",
+            "text": "Own rule",
+            "enableWhen": [
+              {
+                "question": "x",
+                "operator": "exists",
+                "answerBoolean": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "nothing is answered",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["first", "x", "y", "last", "own-rule"],
+        "errors": []
+      }
+    },
+    {
+      "name": "one condition is true: only \"any\" is on",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "first",
+          "item": [
+            {
+              "linkId": "x",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["first", "x", "y", "either", "inner", "inner-q", "note", "last"],
+        "errors": [
+          {
+            "code": "answer.required",
+            "linkId": "inner-q"
+          }
+        ]
+      }
+    },
+    {
+      "name": "both conditions are true",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "first",
+          "item": [
+            {
+              "linkId": "x",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "y",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "either",
+          "item": [
+            {
+              "linkId": "inner",
+              "item": [
+                {
+                  "linkId": "inner-q",
+                  "answer": [
+                    {
+                      "valueString": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "first",
+          "x",
+          "y",
+          "both",
+          "both-q",
+          "either",
+          "inner",
+          "inner-q",
+          "note",
+          "last",
+          "after-inner"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "a hidden answer is an error, and later questions do not see it",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "first",
+          "item": [
+            {
+              "linkId": "x",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "either",
+          "item": [
+            {
+              "linkId": "inner",
+              "item": [
+                {
+                  "linkId": "inner-q",
+                  "answer": [
+                    {
+                      "valueString": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["first", "x", "y", "last"],
+        "errors": [
+          {
+            "code": "answer.disabled",
+            "linkId": "inner-q"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a required question in a hidden section is not required",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "first",
+          "item": [
+            {
+              "linkId": "x",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            },
+            {
+              "linkId": "y",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["first", "x", "y", "last"],
+        "errors": []
+      }
+    }
+  ]
+}

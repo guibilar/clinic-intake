@@ -2,7 +2,7 @@
 
 This is the contract between the backend and every client. It is a restricted subset of the HL7 FHIR **R4** `Questionnaire`. Answers use the matching subset of `QuestionnaireResponse`.
 
-The machine-readable JSON Schema is a phase 2 deliverable. Until then, this document is the source.
+[`contracts/form-definition.schema.json`](../contracts/form-definition.schema.json) defines the exact shape. This document defines the rules between items. [FHIR conformance notes](13-fhir-conformance.md) lists the differences from the standard.
 
 ## Supported fields
 
@@ -11,7 +11,7 @@ The machine-readable JSON Schema is a phase 2 deliverable. Until then, this docu
 | Questionnaire | `resourceType`, `url`, `version`, `title`, `status`, `item`, `extension` |
 | Item | `linkId`, `type`, `text`, `required`, `repeats`, `maxLength`, `answerOption`, `enableWhen`, `enableBehavior`, `item`, `extension` |
 
-Any other field is rejected on publish, so authors never think an ignored rule is active.
+Any other field is rejected on publish, so authors never think an ignored rule is active. Only sections contain items. `repeats` is only for choice questions, and `required` is only for questions.
 
 ## Question types
 
@@ -36,6 +36,12 @@ Any other field is rejected on publish, so authors never think an ignored rule i
   "version": "2",
   "title": "Cardiology intake",
   "status": "active",
+  "extension": [
+    {
+      "url": "https://example.org/clinic-intake/fhir/format-version",
+      "valueInteger": 1
+    }
+  ],
   "item": [
     {
       "linkId": "lifestyle",
@@ -73,13 +79,13 @@ Both engines must follow these rules exactly.
 4. `required` applies only to enabled items.
 5. Several conditions need `enableBehavior`: `all` or `any`.
 6. Supported operators are `exists`, `=`, `!=`, `>`, `<`, `>=`, and `<=`. Ordering operators apply only to numbers and dates.
-7. For an unanswered question, every operator except `exists` is false.
+7. For an unanswered question, `=` and the ordering operators are false. `!=` is **true**, as in FHIR.
 8. A search question can be used in a condition only with `exists`.
-9. For multiple choice, `=` is true when at least one answer matches. `!=` is supported only for questions with a single answer.
-10. Text is trimmed before validation. Text with only spaces is no answer.
-11. A decimal has at most 6 decimal places and is compared as a decimal, not as binary floating point.
-
-**To verify in phase 2:** compare rules 7 and 9 with the R4 operator definitions. Document any difference in the FHIR conformance notes.
+9. For multiple choice, `=` is true when at least one answer matches, and `!=` is true when none does.
+10. Text is trimmed before validation, and compared with letter case. Text with only spaces is no answer. Length counts UTF-16 units, as in JavaScript.
+11. A number is from -999,999,999 to 999,999,999, and a decimal has at most 6 decimal places. Within these limits, JavaScript and C# compare numbers identically.
+12. An answer counts in conditions when it has a readable value of the right type, even if it breaks a limit. For example, a number above the maximum counts, and a date that does not exist does not.
+13. Each question gives at most one error: the first one found.
 
 ## Disabled answers
 
@@ -105,9 +111,10 @@ These limits bound evaluation cost and storage. Requests above them are rejected
 | Minimum and maximum | The standard FHIR `minValue` and `maxValue` extensions |
 | Shared section reference | A project extension, in drafts only; publishing removes it |
 | Lookup source | A project extension with a name from a fixed server list, such as `medications`; never a URL |
-| Flag rule | A project extension with a condition, severity (`info` or `important`), and message |
+| Format version | A project extension on the form, now `1` |
+| Flag rule | A project extension on a question, with a condition, severity (`info` or `important`), and message |
 
-A flag rule reuses the `enableWhen` condition format. It evaluates its own question's answer after submission. Flag messages describe the answer, such as "Patient reports a penicillin allergy", and never suggest a diagnosis. The API does not send flag rules to patients.
+A flag rule reuses the `enableWhen` condition format. It evaluates its own question's answer after a submission without errors. Flag messages describe the answer, such as "Patient reports a penicillin allergy", and never suggest a diagnosis. The API does not send flag rules to patients.
 
 ## Validation on publish
 
@@ -117,9 +124,10 @@ Beyond the JSON Schema, publishing checks that:
 - every condition refers to an earlier question and uses a matching answer type and valid option;
 - limits are consistent, such as minimum not above maximum;
 - choice questions have options with unique codes;
+- the top level contains only sections, and every section has items;
 - the form contains at least one question.
 
-Every error contains a stable code, a message, and the `linkId`.
+Every error contains a stable code and the `linkId`. The client turns the code into a message.
 
 ## Changing the format
 

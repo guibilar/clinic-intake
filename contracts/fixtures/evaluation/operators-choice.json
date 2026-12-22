@@ -1,0 +1,163 @@
+{
+  "description": "Every operator on a choice question.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "source",
+            "type": "choice",
+            "text": "Source",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "exists",
+            "type": "boolean",
+            "text": "Exists",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "missing",
+            "type": "boolean",
+            "text": "Missing",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": false
+              }
+            ]
+          },
+          {
+            "linkId": "eq",
+            "type": "boolean",
+            "text": "Eq",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "=",
+                "answerCoding": {
+                  "code": "a"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "ne",
+            "type": "boolean",
+            "text": "Ne",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "!=",
+                "answerCoding": {
+                  "code": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "no answer",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "source", "missing", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "equal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq"],
+        "errors": []
+      }
+    },
+    {
+      "name": "different",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne"],
+        "errors": []
+      }
+    }
+  ]
+}

@@ -23,6 +23,8 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D17 | Simulated health record system | Failures can be shown on demand, with no data sent to a third party | It does not prove compatibility with a real product |
 | D18 | Name `clinic-intake`, MIT licence, public repository (closes O1 to O3) | Clear name, simple reuse, and a visible process | The history must stay presentable |
 | D19 | One all-in-one telemetry container for local use | One service instead of five | Not a production setup; phase 9 decides that |
+| D20 | `!=` is true for an unanswered question | Same meaning as FHIR R4, so other FHIR tools agree with us | It can surprise authors; the studio must explain it |
+| D21 | Definition rules and flags only on the server (narrows D4) | Browsers receive only published forms, and never see flags | The studio asks the API to validate |
 
 ## Open decisions
 

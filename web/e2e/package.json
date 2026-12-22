@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "e2e": "playwright test",
+    "typecheck": "tsc -p ."
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -1,0 +1,252 @@
+{
+  "description": "Which wrong answers still count for conditions: those with a readable value of the right type.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "number",
+            "type": "integer",
+            "text": "Number",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                "valueInteger": 10
+              }
+            ]
+          },
+          {
+            "linkId": "day",
+            "type": "date",
+            "text": "Day"
+          },
+          {
+            "linkId": "many",
+            "type": "choice",
+            "text": "Many",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ],
+            "repeats": true
+          },
+          {
+            "linkId": "number-any",
+            "type": "boolean",
+            "text": "Number any",
+            "enableWhen": [
+              {
+                "question": "number",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "day-any",
+            "type": "boolean",
+            "text": "Day any",
+            "enableWhen": [
+              {
+                "question": "day",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "many-a",
+            "type": "boolean",
+            "text": "Many a",
+            "enableWhen": [
+              {
+                "question": "many",
+                "operator": "=",
+                "answerCoding": {
+                  "code": "a"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "above the limit counts",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueInteger": 11
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "number", "day", "many", "number-any"],
+        "errors": [
+          {
+            "code": "answer.above_maximum",
+            "linkId": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type does not count",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueString": "11"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "number", "day", "many"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "too large does not count",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "number",
+              "answer": [
+                {
+                  "valueInteger": 2000000000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "number", "day", "many"],
+        "errors": [
+          {
+            "code": "answer.number_too_large",
+            "linkId": "number"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid date does not count",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "day",
+              "answer": [
+                {
+                  "valueDate": "2010-02-30"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "number", "day", "many"],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "day"
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid values beside a wrong one count",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueInteger": 1
+                },
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "number", "day", "many", "many-a"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "many"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "description": "When a required question blocks a submission.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "must-text",
+            "type": "string",
+            "text": "Must text",
+            "required": true
+          },
+          {
+            "linkId": "must-boolean",
+            "type": "boolean",
+            "text": "Must boolean",
+            "required": true
+          },
+          {
+            "linkId": "must-many",
+            "type": "choice",
+            "text": "Must many",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ],
+            "repeats": true,
+            "required": true
+          },
+          {
+            "linkId": "optional",
+            "type": "string",
+            "text": "Optional"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "all missing",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": [
+          {
+            "code": "answer.required",
+            "linkId": "must-text"
+          },
+          {
+            "code": "answer.required",
+            "linkId": "must-boolean"
+          },
+          {
+            "code": "answer.required",
+            "linkId": "must-many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a draft can be incomplete",
+      "mode": "draft",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": []
+      }
+    },
+    {
+      "name": "a draft still rejects a wrong answer",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "must-boolean",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "must-boolean"
+          }
+        ]
+      }
+    },
+    {
+      "name": "\"no\" is an answer, only spaces is not",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "must-text",
+              "answer": [
+                {
+                  "valueString": "   "
+                }
+              ]
+            },
+            {
+              "linkId": "must-boolean",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            },
+            {
+              "linkId": "must-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": [
+          {
+            "code": "answer.required",
+            "linkId": "must-text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty answer list is no answer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "must-text",
+              "answer": []
+            },
+            {
+              "linkId": "must-boolean",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "must-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": [
+          {
+            "code": "answer.required",
+            "linkId": "must-text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a wrong answer gives one error, not two",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "must-text",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            },
+            {
+              "linkId": "must-boolean",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "must-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "must-text", "must-boolean", "must-many", "optional"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "must-text"
+          }
+        ]
+      }
+    }
+  ]
+}

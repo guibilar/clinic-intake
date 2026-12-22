@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/clinic-intake/form-definition.schema.json",
+  "title": "Published form definition",
+  "description": "The shape of a published form: a subset of the HL7 FHIR R4 Questionnaire. The rules that connect items are in docs/04-form-definition.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resourceType", "url", "version", "title", "status", "extension", "item"],
+  "properties": {
+    "resourceType": {
+      "const": "Questionnaire"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^\\s|#]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,8}$"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "status": {
+      "const": "active"
+    },
+    "extension": {
+      "description": "The format version. A breaking change to this schema needs a new number.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "valueInteger"],
+        "properties": {
+          "url": {
+            "const": "https://example.org/clinic-intake/fhir/format-version"
+          },
+          "valueInteger": {
+            "const": 1
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "linkId": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "boolean": {
+      "type": "boolean"
+    },
+    "integer": {
+      "type": "integer"
+    },
+    "decimal": {
+      "type": "number"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "coding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "system": {
+          "type": "string",
+          "pattern": "^[^\\s|]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "display": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["linkId", "type", "text"],
+      "properties": {
+        "linkId": {
+          "$ref": "#/$defs/linkId"
+        },
+        "type": {
+          "enum": [
+            "group",
+            "display",
+            "boolean",
+            "integer",
+            "decimal",
+            "date",
+            "string",
+            "text",
+            "choice"
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "repeats": {
+          "type": "boolean"
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "answerOption": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["valueCoding"],
+            "properties": {
+              "valueCoding": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/coding"
+                  },
+                  {
+                    "type": "object",
+                    "required": ["display"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "enableWhen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "enableBehavior": {
+          "enum": ["all", "any"]
+        },
+        "item": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "extension": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/limit"
+              },
+              {
+                "$ref": "#/$defs/flagRule"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operator": {
+      "enum": ["exists", "=", "!=", ">", "<", ">=", "<="]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "operator"],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/linkId"
+        },
+        "operator": {
+          "$ref": "#/$defs/operator"
+        },
+        "answerBoolean": {
+          "$ref": "#/$defs/boolean"
+        },
+        "answerInteger": {
+          "$ref": "#/$defs/integer"
+        },
+        "answerDecimal": {
+          "$ref": "#/$defs/decimal"
+        },
+        "answerDate": {
+          "$ref": "#/$defs/date"
+        },
+        "answerString": {
+          "$ref": "#/$defs/string"
+        },
+        "answerCoding": {
+          "$ref": "#/$defs/coding"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["answerBoolean"]
+        },
+        {
+          "required": ["answerInteger"]
+        },
+        {
+          "required": ["answerDecimal"]
+        },
+        {
+          "required": ["answerDate"]
+        },
+        {
+          "required": ["answerString"]
+        },
+        {
+          "required": ["answerCoding"]
+        }
+      ]
+    },
+    "limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": {
+          "enum": [
+            "http://hl7.org/fhir/StructureDefinition/minValue",
+            "http://hl7.org/fhir/StructureDefinition/maxValue"
+          ]
+        },
+        "valueInteger": {
+          "$ref": "#/$defs/integer"
+        },
+        "valueDecimal": {
+          "$ref": "#/$defs/decimal"
+        },
+        "valueDate": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["valueInteger"]
+        },
+        {
+          "required": ["valueDecimal"]
+        },
+        {
+          "required": ["valueDate"]
+        }
+      ]
+    },
+    "flagRule": {
+      "description": "A condition on the answer to the question that carries it. The parts are in this order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "extension"],
+      "properties": {
+        "url": {
+          "const": "https://example.org/clinic-intake/fhir/flag-rule"
+        },
+        "extension": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url", "valueCode"],
+              "properties": {
+                "url": {
+                  "const": "operator"
+                },
+                "valueCode": {
+                  "$ref": "#/$defs/operator"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url"],
+              "properties": {
+                "url": {
+                  "const": "answer"
+                },
+                "valueBoolean": {
+                  "$ref": "#/$defs/boolean"
+                },
+                "valueInteger": {
+                  "$ref": "#/$defs/integer"
+                },
+                "valueDecimal": {
+                  "$ref": "#/$defs/decimal"
+                },
+                "valueDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "valueString": {
+                  "$ref": "#/$defs/string"
+                },
+                "valueCoding": {
+                  "$ref": "#/$defs/coding"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": ["valueBoolean"]
+                },
+                {
+                  "required": ["valueInteger"]
+                },
+                {
+                  "required": ["valueDecimal"]
+                },
+                {
+                  "required": ["valueDate"]
+                },
+                {
+                  "required": ["valueString"]
+                },
+                {
+                  "required": ["valueCoding"]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url", "valueCode"],
+              "properties": {
+                "url": {
+                  "const": "severity"
+                },
+                "valueCode": {
+                  "enum": ["info", "important"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["url", "valueString"],
+              "properties": {
+                "url": {
+                  "const": "message"
+                },
+                "valueString": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

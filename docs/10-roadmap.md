@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phase 0 is complete. Phase 1 is in review.
+**Now:** phases 0 and 1 are complete. Phase 2 is in review.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Requirements: NFR-10, NFR-11
 **Build:** JSON Schema, shared fixtures, C# engine, TypeScript engine, FHIR conformance notes, and the two seeded forms.
 
 **Exit criteria**
-- Both engines pass every fixture.
+- Both engines pass every evaluation fixture.
 - Fixtures cover every operator, question type, and validation rule.
 - The open FHIR operator question is resolved.
 - Both seeded forms are valid.

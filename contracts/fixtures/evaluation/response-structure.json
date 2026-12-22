@@ -1,0 +1,395 @@
+{
+  "description": "The answers must have the same structure as the form.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "one",
+        "type": "group",
+        "text": "One",
+        "item": [
+          {
+            "linkId": "p",
+            "type": "string",
+            "text": "P"
+          },
+          {
+            "linkId": "sub",
+            "type": "group",
+            "text": "Sub",
+            "item": [
+              {
+                "linkId": "deep",
+                "type": "string",
+                "text": "Deep"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "linkId": "two",
+        "type": "group",
+        "text": "Two",
+        "item": [
+          {
+            "linkId": "info",
+            "type": "display",
+            "text": "Info"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "empty sections are fine",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "sub",
+              "item": []
+            }
+          ]
+        },
+        {
+          "linkId": "two",
+          "item": []
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": []
+      }
+    },
+    {
+      "name": "unknown question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "nothing",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.unknown_item",
+            "linkId": "nothing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "question in the wrong section",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "two",
+          "item": [
+            {
+              "linkId": "p",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.unknown_item",
+            "linkId": "p"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested question without its section",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "deep",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.unknown_item",
+            "linkId": "deep"
+          }
+        ]
+      }
+    },
+    {
+      "name": "question at the top level",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "p",
+          "answer": [
+            {
+              "valueString": "x"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.unknown_item",
+            "linkId": "p"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same question twice: the first one counts",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "p",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            },
+            {
+              "linkId": "p",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.duplicate_item",
+            "linkId": "p"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same section twice",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": []
+        },
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "p",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.duplicate_item",
+            "linkId": "one"
+          }
+        ]
+      }
+    },
+    {
+      "name": "answer on a section",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "answer": [
+            {
+              "valueString": "x"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.not_allowed",
+            "linkId": "one"
+          }
+        ]
+      }
+    },
+    {
+      "name": "answer on information text",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "two",
+          "item": [
+            {
+              "linkId": "info",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.not_allowed",
+            "linkId": "info"
+          }
+        ]
+      }
+    },
+    {
+      "name": "items inside a question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "p",
+              "item": [
+                {
+                  "linkId": "deep",
+                  "answer": [
+                    {
+                      "valueString": "x"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.not_allowed",
+            "linkId": "p"
+          }
+        ]
+      }
+    },
+    {
+      "name": "structure errors come first, then the form order",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "one",
+          "item": [
+            {
+              "linkId": "sub",
+              "item": [
+                {
+                  "linkId": "deep",
+                  "answer": [
+                    {
+                      "valueInteger": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "linkId": "p",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            },
+            {
+              "linkId": "nothing",
+              "answer": [
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": [
+          {
+            "code": "answer.unknown_item",
+            "linkId": "nothing"
+          },
+          {
+            "code": "answer.wrong_type",
+            "linkId": "p"
+          },
+          {
+            "code": "answer.wrong_type",
+            "linkId": "deep"
+          }
+        ]
+      }
+    }
+  ]
+}

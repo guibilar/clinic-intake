@@ -1,0 +1,1904 @@
+{
+  "description": "The type and the limits of each question type.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "t-string",
+            "type": "string",
+            "text": "T string",
+            "maxLength": 5
+          },
+          {
+            "linkId": "t-text",
+            "type": "text",
+            "text": "T text",
+            "maxLength": 8
+          },
+          {
+            "linkId": "t-integer",
+            "type": "integer",
+            "text": "T integer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                "valueInteger": 1
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                "valueInteger": 10
+              }
+            ]
+          },
+          {
+            "linkId": "t-decimal",
+            "type": "decimal",
+            "text": "T decimal",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                "valueDecimal": 0.5
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                "valueDecimal": 99.5
+              }
+            ]
+          },
+          {
+            "linkId": "t-date",
+            "type": "date",
+            "text": "T date",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                "valueDate": "2000-01-01"
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/maxValue",
+                "valueDate": "2020-12-31"
+              }
+            ]
+          },
+          {
+            "linkId": "t-boolean",
+            "type": "boolean",
+            "text": "T boolean"
+          },
+          {
+            "linkId": "t-choice",
+            "type": "choice",
+            "text": "T choice",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "t-many",
+            "type": "choice",
+            "text": "T many",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "code": "a",
+                  "display": "A"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "b",
+                  "display": "B"
+                }
+              },
+              {
+                "valueCoding": {
+                  "code": "c",
+                  "display": "C"
+                }
+              }
+            ],
+            "repeats": true
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "every type, valid",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-string",
+              "answer": [
+                {
+                  "valueString": "abcde"
+                }
+              ]
+            },
+            {
+              "linkId": "t-text",
+              "answer": [
+                {
+                  "valueString": "ab\ncd"
+                }
+              ]
+            },
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 10
+                }
+              ]
+            },
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 0.5
+                }
+              ]
+            },
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2020-02-29"
+                }
+              ]
+            },
+            {
+              "linkId": "t-boolean",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            },
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            },
+            {
+              "linkId": "t-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "text of the maximum length after trimming",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-string",
+              "answer": [
+                {
+                  "valueString": "  abcde  "
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "text too long",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-string",
+              "answer": [
+                {
+                  "valueString": "abcdef"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.too_long",
+            "linkId": "t-string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "long text too long",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-text",
+              "answer": [
+                {
+                  "valueString": "abcdefghi"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.too_long",
+            "linkId": "t-text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer at the minimum",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "integer below",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.below_minimum",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer above",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 11
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.above_maximum",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer with a fraction",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 1.5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer written as 5.0",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 5.0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "integer too large to compare safely",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": 1000000000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.number_too_large",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer too small to compare safely",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueInteger": -1000000000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.number_too_large",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decimal below",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 0.499999
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.below_minimum",
+            "linkId": "t-decimal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decimal above",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 99.500001
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.above_maximum",
+            "linkId": "t-decimal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decimal with 6 places",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 12.345678
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "decimal with 7 places",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 1.2345678
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.too_many_decimals",
+            "linkId": "t-decimal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "decimal too large",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 1000000000.5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.number_too_large",
+            "linkId": "t-decimal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "whole number in a decimal question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueDecimal": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "date below",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "1999-12-31"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.below_minimum",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date above",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2021-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.above_maximum",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "day that does not exist",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2019-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "century that is not a leap year",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "1900-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "century that is a leap year",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2000-02-29"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "month 13",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2010-13-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "day 0",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2010-01-00"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "partial date",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2010-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "date with a time",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "2010-01-01T00:00:00Z"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "year 0",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "0000-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "digits of another script",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueDate": "２０１０-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown option",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.unknown_option",
+            "linkId": "t-choice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two answers to a single choice",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "b"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.too_many",
+            "linkId": "t-choice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "two answers to a text question",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-string",
+              "answer": [
+                {
+                  "valueString": "a"
+                },
+                {
+                  "valueString": "b"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.too_many",
+            "linkId": "t-string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the same option twice",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.duplicate_option",
+            "linkId": "t-many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one of the options is unknown",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "code": "z"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.unknown_option",
+            "linkId": "t-many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "option of another code system",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "https://example.org/codes",
+                    "code": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.unknown_option",
+            "linkId": "t-choice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the display text of an answer does not matter",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "Something else"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "wrong type: t-string",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-string",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-text",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-text",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-integer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-integer",
+              "answer": [
+                {
+                  "valueDecimal": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-decimal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-decimal",
+              "answer": [
+                {
+                  "valueInteger": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-decimal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-date",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-date",
+              "answer": [
+                {
+                  "valueString": "2010-01-01"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-boolean",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-boolean",
+              "answer": [
+                {
+                  "valueString": "true"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-boolean"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-choice",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-choice",
+              "answer": [
+                {
+                  "valueString": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-choice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong type: t-many",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-many",
+              "answer": [
+                {
+                  "valueBoolean": false
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-many"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer without a value",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-boolean",
+              "answer": [{}]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-boolean"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an answer with two values",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "t-boolean",
+              "answer": [
+                {
+                  "valueBoolean": true,
+                  "valueString": "yes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "t-string",
+          "t-text",
+          "t-integer",
+          "t-decimal",
+          "t-date",
+          "t-boolean",
+          "t-choice",
+          "t-many"
+        ],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "t-boolean"
+          }
+        ]
+      }
+    }
+  ]
+}

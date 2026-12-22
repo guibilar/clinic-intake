@@ -4,6 +4,7 @@
   "type": "module",
   "workspaces": [
     "apps/*",
+    "packages/*",
     "e2e"
   ],
   "engines": {
@@ -12,11 +13,12 @@
   "scripts": {
     "start": "npm start -w clinic",
     "build": "npm run build -w clinic",
-    "test": "npm test -w clinic",
+    "test": "npm test -w @clinic-intake/form-engine -w clinic",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "e2e": "npm test -w e2e"
+    "format": "prettier --write . \"../contracts/**/*.json\" --config .prettierrc",
+    "format:check": "prettier --check . \"../contracts/**/*.json\" --config .prettierrc",
+    "e2e": "npm run e2e -w e2e",
+    "typecheck": "npm run typecheck -w @clinic-intake/form-engine -w e2e"
   },
   "devDependencies": {
     "angular-eslint": "^22.8.0",

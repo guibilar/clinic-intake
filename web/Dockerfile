@@ -2,6 +2,7 @@ FROM node:24-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY apps/clinic/package.json apps/clinic/
+COPY packages/form-engine/package.json packages/form-engine/
 COPY e2e/package.json e2e/
 RUN npm ci --no-audit --no-fund
 COPY apps/ apps/

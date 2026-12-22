@@ -2,14 +2,14 @@
 
 ## Shared fixtures
 
-`contracts/fixtures/` is the core of the test strategy. Each case holds a definition, answers, and the expected enabled items, errors, and flags. The C# and TypeScript engines run every case, and CI fails if either differs. Every rule bug gets a fixture before its fix.
+`contracts/fixtures/` is the core of the test strategy. Each case holds a definition, answers, and the expected enabled items, errors, and flags. The C# and TypeScript engines run every evaluation case, and CI fails if either differs. Definition rules and flags run only on the server, so only the C# engine runs those cases. A coverage test fails when an error code, question type, or operator has no fixture. Every rule bug gets a fixture before its fix.
 
 ## Test layers
 
 | Layer | Covers | Tools |
 | --- | --- | --- |
 | Engine | Rules, validation, limits | xUnit, Vitest, shared fixtures |
-| Property | Random valid forms give the same result in both engines | Generated cases with a recorded seed |
+| Property | Random valid forms give the same result in both engines | `fixtures/generated.json`: TypeScript results from a recorded seed, checked by C# |
 | API integration | Endpoints, transactions, permissions | xUnit, Testcontainers with real PostgreSQL |
 | Integration adapters | Each failure mode, timeout, and circuit state | xUnit with the simulator |
 | Contract | OpenAPI and generated types are current | CI comparison |

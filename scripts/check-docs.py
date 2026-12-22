@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ID = r"[A-Z]+-\d+"
 problems = []
 
-for page in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+for page in [ROOT / "README.md", ROOT / "contracts/README.md", *sorted((ROOT / "docs").glob("*.md"))]:
     text = page.read_text()
     for link in re.findall(r"\]\(([^)#\s]+)", text):
         if "://" not in link and not (page.parent / link).exists():

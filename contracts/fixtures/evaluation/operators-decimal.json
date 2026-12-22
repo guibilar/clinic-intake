@@ -1,0 +1,206 @@
+{
+  "description": "Every operator on a decimal question.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "source",
+            "type": "decimal",
+            "text": "Source"
+          },
+          {
+            "linkId": "exists",
+            "type": "boolean",
+            "text": "Exists",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          },
+          {
+            "linkId": "missing",
+            "type": "boolean",
+            "text": "Missing",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "exists",
+                "answerBoolean": false
+              }
+            ]
+          },
+          {
+            "linkId": "eq",
+            "type": "boolean",
+            "text": "Eq",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "=",
+                "answerDecimal": 0.3
+              }
+            ]
+          },
+          {
+            "linkId": "ne",
+            "type": "boolean",
+            "text": "Ne",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "!=",
+                "answerDecimal": 0.3
+              }
+            ]
+          },
+          {
+            "linkId": "gt",
+            "type": "boolean",
+            "text": "Gt",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": ">",
+                "answerDecimal": 0.3
+              }
+            ]
+          },
+          {
+            "linkId": "lt",
+            "type": "boolean",
+            "text": "Lt",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "<",
+                "answerDecimal": 0.3
+              }
+            ]
+          },
+          {
+            "linkId": "ge",
+            "type": "boolean",
+            "text": "Ge",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": ">=",
+                "answerDecimal": 0.3
+              }
+            ]
+          },
+          {
+            "linkId": "le",
+            "type": "boolean",
+            "text": "Le",
+            "enableWhen": [
+              {
+                "question": "source",
+                "operator": "<=",
+                "answerDecimal": 0.3
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "no answer: only != and \"does not exist\" are true",
+      "mode": "submit",
+      "answers": [],
+      "expected": {
+        "enabled": ["s", "source", "missing", "ne"],
+        "errors": []
+      }
+    },
+    {
+      "name": "equal",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueDecimal": 0.3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "eq", "ge", "le"],
+        "errors": []
+      }
+    },
+    {
+      "name": "below",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueDecimal": 0.29
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne", "lt", "le"],
+        "errors": []
+      }
+    },
+    {
+      "name": "above",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "source",
+              "answer": [
+                {
+                  "valueDecimal": 0.300001
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "source", "exists", "ne", "gt", "ge"],
+        "errors": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1717 @@
+{
+  "description": "Documents that the JSON Schema and the server reader must both reject.",
+  "base": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/shape",
+    "version": "1",
+    "title": "Shape",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "x",
+            "type": "integer",
+            "text": "X"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "not an object",
+      "definition": []
+    },
+    {
+      "name": "another resource type",
+      "definition": {
+        "resourceType": "Patient",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without resourceType",
+      "definition": {
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without url",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without version",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without title",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without status",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without extension",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "without item",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "status draft",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "draft",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "version with letters",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "v1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "version 0",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "0",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "url without https",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "http://example.org/x",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "newer format version",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 2
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no items",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": []
+      }
+    },
+    {
+      "name": "blank title",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "  ",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "null title",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": null,
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "null optional field",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "required": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "null maximum length",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "maxLength": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "null list of conditions",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown field on the form",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ],
+        "publisher": "x"
+      }
+    },
+    {
+      "name": "unknown field on an item",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "readOnly": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unsupported type",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "attachment",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "type in capitals",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "Integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "item without linkId",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "item without type",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "item without text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "linkId with capitals",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "Smokes",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "linkId of 65 characters",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "type": "integer",
+                "text": "X"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "blank text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": " "
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "text of 1001 characters",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "required as text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "required": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "maxLength 0",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "maxLength": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "maxLength with a fraction",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "maxLength": 1.5
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty options",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "answerOption": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "option without display",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "code": "a"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "option without a code",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "display": "A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "option code with a space",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "code": "a b",
+                      "display": "A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "text option",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "answerOption": [
+                  {
+                    "valueString": "a"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty conditions",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown operator",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": [
+                  {
+                    "question": "x",
+                    "operator": "~",
+                    "answerInteger": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "condition without an answer",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": [
+                  {
+                    "question": "x",
+                    "operator": "="
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "condition with two answers",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": [
+                  {
+                    "question": "x",
+                    "operator": "=",
+                    "answerInteger": 1,
+                    "answerBoolean": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "integer condition with a fraction",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": [
+                  {
+                    "question": "x",
+                    "operator": "=",
+                    "answerInteger": 1.5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "partial date in a condition",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableWhen": [
+                  {
+                    "question": "x",
+                    "operator": "=",
+                    "answerDate": "2020"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown behavior",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "enableBehavior": "some"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown extension",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/x",
+                    "valueInteger": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "limit without a value",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/minValue"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "limit with two values",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                    "valueInteger": 1,
+                    "valueDecimal": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "text limit",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/minValue",
+                    "valueString": "1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "flag with an unknown severity",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                    "extension": [
+                      {
+                        "url": "operator",
+                        "valueCode": "="
+                      },
+                      {
+                        "url": "answer",
+                        "valueInteger": 1
+                      },
+                      {
+                        "url": "severity",
+                        "valueCode": "urgent"
+                      },
+                      {
+                        "url": "message",
+                        "valueString": "M"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "flag without a message",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                    "extension": [
+                      {
+                        "url": "operator",
+                        "valueCode": "="
+                      },
+                      {
+                        "url": "answer",
+                        "valueInteger": 1
+                      },
+                      {
+                        "url": "severity",
+                        "valueCode": "info"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "flag with a blank message",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "integer",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                    "extension": [
+                      {
+                        "url": "operator",
+                        "valueCode": "="
+                      },
+                      {
+                        "url": "answer",
+                        "valueInteger": 1
+                      },
+                      {
+                        "url": "severity",
+                        "valueCode": "info"
+                      },
+                      {
+                        "url": "message",
+                        "valueString": " "
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
