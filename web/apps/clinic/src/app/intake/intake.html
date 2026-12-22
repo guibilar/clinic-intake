@@ -28,13 +28,15 @@
     {{ form.definition.title }}<br />
     @if (isReview()) { Last step } @else { Step {{ position() + 1 }} of {{ steps().length }} }
   </p>
-  <p class="save" [class.failed]="saveFailed()" data-testid="save-state">{{ saveText() }}</p>
+  <p class="save" [class.failed]="session.saveFailed()" data-testid="save-state">
+    {{ saveText() }}
+  </p>
 </div>
 <progress [value]="position()" [max]="steps().length" aria-label="Progress"></progress>
 
 <!-- Always present, because screen readers announce only a change in an element that they know. -->
 <div role="alert">
-  @if (saveFailed()) {
+  @if (session.saveFailed()) {
   <div class="message">
     <p>Your last answers are not saved. Please keep this page open.</p>
     <button type="button" class="secondary" (click)="session.flush()">Save now</button>

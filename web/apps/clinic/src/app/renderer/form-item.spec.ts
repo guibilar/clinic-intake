@@ -100,6 +100,24 @@ describe('FormItemView', () => {
     expect(options().some((option) => option.checked)).toBe(false);
   });
 
+  it('replaces a single choice, and keeps the system of its code', () => {
+    show('choice', {
+      answerOption: ['one', 'two'].map((system) => ({
+        valueCoding: { system, code: 'a', display: system },
+      })),
+    });
+    click(0);
+    click(1);
+    expect(state.answersOf('q')).toEqual([{ valueCoding: { system: 'two', code: 'a' } }]);
+    expect(options().map((option) => option.checked)).toEqual([false, true]);
+  });
+
+  it('removes a character that the API refuses', () => {
+    show('string');
+    type('a\0b');
+    expect(state.answersOf('q')).toEqual([{ valueString: 'ab' }]);
+  });
+
   it('gives several options in the order of the form', () => {
     show('choice', {
       repeats: true,

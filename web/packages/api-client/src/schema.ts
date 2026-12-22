@@ -144,6 +144,7 @@ export interface components {
       readonly title: string;
     };
     readonly ProblemDetails: {
+      readonly type?: string;
       readonly title?: string;
       readonly status?: number;
       readonly code?: string;
@@ -160,6 +161,8 @@ export interface components {
       readonly answer?: readonly components['schemas']['Answer'][];
     };
     readonly ResponseView: {
+      /** Format: uuid */
+      readonly id: string;
       /** Format: uuid */
       readonly formVersionId: string;
       readonly formTitle: string;
@@ -212,6 +215,15 @@ export interface operations {
           readonly 'application/problem+json': components['schemas']['ProblemDetails'];
         };
       };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
     };
   };
   readonly listForms: {
@@ -230,6 +242,15 @@ export interface operations {
         };
         content: {
           readonly 'application/json': readonly components['schemas']['FormSummary'][];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
         };
       };
     };
@@ -256,6 +277,15 @@ export interface operations {
       };
       /** @description Not Found */
       readonly 404: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
         headers: {
           readonly [name: string]: unknown;
         };
@@ -296,6 +326,15 @@ export interface operations {
           readonly 'application/problem+json': components['schemas']['ProblemDetails'];
         };
       };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
     };
   };
   readonly getCurrentResponse: {
@@ -322,6 +361,15 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
       };
     };
   };
@@ -399,6 +447,15 @@ export interface operations {
           readonly 'application/problem+json': components['schemas']['ProblemDetails'];
         };
       };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
     };
   };
   readonly submitResponse: {
@@ -448,6 +505,15 @@ export interface operations {
       };
       /** @description Precondition Required */
       readonly 428: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
         headers: {
           readonly [name: string]: unknown;
         };

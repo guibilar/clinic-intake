@@ -101,6 +101,15 @@ export class FormState {
     });
   });
 
+  /** True when a field shows something that `response` leaves out because of its error. */
+  readonly hasUnsent = computed(() =>
+    [...this.errors()].some(
+      ([linkId, error]) =>
+        error === 'unreadable' ||
+        (!ALLOWED_IN_DRAFT.has(error) && this.answersOf(linkId).length > 0),
+    ),
+  );
+
   /** Each section is one step. A step whose section is disabled does not exist for the patient. */
   readonly steps = computed(() =>
     this.definition.item

@@ -71,12 +71,25 @@ internal static class ApiDescription
             Type = JsonSchemaType.Object,
             Description = "A FHIR R4 Questionnaire as in form-definition.schema.json, without the flag rules.",
         };
+        // Each endpoint can also fail in a general way, such as 400, 403, or 503.
+        foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations!.Values))
+        {
+            operation.Responses!["default"] = new OpenApiResponse
+            {
+                Description = "Any other problem",
+                Content = new Dictionary<string, OpenApiMediaType>
+                {
+                    ["application/problem+json"] = new OpenApiMediaType { Schema = Reference("ProblemDetails") },
+                },
+            };
+        }
         foreach (var name in new[] { "AnswersRequest", "ResponseView" })
         {
             ((OpenApiSchema)schemas[name]).Properties!["answers"] = ListOf("ResponseItem");
         }
         ((OpenApiSchema)schemas["ProblemDetails"]).Properties = new Dictionary<string, IOpenApiSchema>
         {
+            ["type"] = Text(),
             ["title"] = Text(),
             ["status"] = new OpenApiSchema { Type = JsonSchemaType.Integer },
             ["code"] = Text(),

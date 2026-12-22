@@ -404,6 +404,50 @@ public sealed class IntakeTests(DatabaseFixture database)
         }
     }
 
+    [Fact]
+    public async Task A_draft_can_break_every_limit()
+    {
+        await using var api = Api();
+        var patient = await StartedAsync(api);
+
+        var result = await patient.SaveAsync($$$"""
+            [
+              {"linkId":"about-you","item":[{"linkId":"birth-date","answer":[{"valueDate":"1800-01-01"}]}]},
+              {"linkId":"skin-problem","item":[
+                {"linkId":"problem-type","answer":[{"valueCoding":{"code":"mole"}}]},
+                {"linkId":"mole-details","item":[{"linkId":"mole-size","answer":[{"valueDecimal":0.12345678901}]}]},
+                {"linkId":"itch-level","answer":[{"valueInteger":11}]}]},
+              {"linkId":"history","item":[
+                {"linkId":"history-notes","answer":[{"valueString":"{{{new string('x', 2001)}}}"}]}]}
+            ]
+            """);
+
+        Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_problem_lists_at_most_100_errors()
+    {
+        await using var api = Api();
+        var patient = await StartedAsync(api);
+
+        var result = await patient.SaveAsync($"[{string.Join(',', Enumerable.Repeat("""{"linkId":"x"}""", 150))}]");
+
+        Assert.Equal(100, (await JsonAsync(result))["errors"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public async Task A_changed_seed_is_refused()
+    {
+        const string flip = "UPDATE forms.form_version SET content_hash = set_byte(content_hash, 0, 255 - get_byte(content_hash, 0)) WHERE number = 1";
+        await database.SqlAsync(flip);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(database.MigrateAsync);
+
+        await database.SqlAsync(flip);
+        await database.MigrateAsync();
+    }
+
     private ApiFactory Api() => new(database.AppConnectionString);
 
     private static async Task<PatientClient> StartedAsync(ApiFactory api)

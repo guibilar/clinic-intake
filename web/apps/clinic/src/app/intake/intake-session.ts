@@ -26,11 +26,14 @@ export class IntakeSession {
   readonly form = signal<FormState | null>(null);
   readonly submittedAt = signal<string | null>(null);
   readonly saveState = signal<SaveState>('saved');
+  /** From the first failure to the next success, so that the warning does not blink with each try. */
+  readonly saveFailed = signal(false);
   /** True after another tab changed the answers and this page loaded them again. */
   readonly replaced = signal(false);
   readonly submitting = signal(false);
   readonly unsaved = computed(() => this.saveState() !== 'saved');
 
+  private responseId = '';
   private revision = '';
   private savedText = '';
   /** The bodies of saves without a reply. Each one can be stored or not. */
@@ -105,7 +108,10 @@ export class IntakeSession {
   private changed(response: readonly ResponseItem[]): void {
     if (!this.needsSave(response)) {
       clearTimeout(this.timer);
-      if (this.running === null) this.saveState.set('saved');
+      if (this.running === null) {
+        this.saveState.set('saved');
+        this.saveFailed.set(false);
+      }
       return;
     }
     this.replaced.set(false);
@@ -130,16 +136,19 @@ export class IntakeSession {
       if (await this.handleOutdatedPage(error)) return;
       if (error instanceof HttpErrorResponse && isFinal(error.status)) {
         this.saveState.set('refused');
+        this.saveFailed.set(true);
         return;
       }
       this.uncertain.add(text);
       this.saveState.set('failed');
+      this.saveFailed.set(true);
       this.schedule(RETRY_DELAYS[Math.min(this.failures++, RETRY_DELAYS.length - 1)] ?? 0);
     }
   }
 
   private confirmed(text: string): void {
     this.savedText = text;
+    this.saveFailed.set(false);
     this.uncertain.clear();
     this.failures = 0;
     const form = this.form();
@@ -165,7 +174,11 @@ export class IntakeSession {
       const stored = current && textOf(current.response.answers);
       if (current === null || stored === null) {
         this.status.set('expired');
-      } else if (!current.response.submittedAt && this.uncertain.has(stored)) {
+      } else if (
+        current.response.id === this.responseId &&
+        !current.response.submittedAt &&
+        this.uncertain.has(stored)
+      ) {
         // Our own save was stored, and only its reply was lost.
         this.revision = current.revision;
         this.confirmed(stored);
@@ -187,11 +200,13 @@ export class IntakeSession {
       };
     }
     const form = new FormState(this.definition.value, response.answers);
+    this.responseId = response.id;
     this.revision = revision;
     this.savedText = textOf(form.response());
     this.uncertain.clear();
     this.failures = 0;
     this.saveState.set('saved');
+    this.saveFailed.set(false);
     this.form.set(form);
     this.submittedAt.set(response.submittedAt ?? null);
     this.status.set(response.submittedAt ? 'submitted' : 'draft');

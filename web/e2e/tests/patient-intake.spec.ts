@@ -51,6 +51,7 @@ test('a patient completes the Cardiology form', async ({ page }) => {
   await expect(page.getByLabel(/cigarettes/)).toBeHidden();
   await choose(page, 'Do you smoke?', 'Yes');
   await page.getByLabel(/cigarettes/).fill('ten');
+  await expect(page.getByTestId('save-state')).toHaveText('Not saved: answers with an error');
   await next(page);
   await expect(page.getByText('Enter a whole number, such as 12.')).toBeVisible();
   await expect(page.getByLabel(/cigarettes/)).toBeFocused();

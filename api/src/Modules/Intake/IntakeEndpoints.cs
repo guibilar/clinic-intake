@@ -198,7 +198,7 @@ internal static class IntakeEndpoints
         JsonSerializer.Deserialize<IReadOnlyList<ResponseItem>>(response.Answers, FormJson.Options)!;
 
     private static ResponseView View(Response response, PublishedForm form, DateTimeOffset expiresAt) => new(
-        form.VersionId, form.Definition.Title, ReadAnswers(response), response.SubmittedAt, expiresAt);
+        response.Id, form.VersionId, form.Definition.Title, ReadAnswers(response), response.SubmittedAt, expiresAt);
 
     /// <summary>False when another request changed the response first.</summary>
     private static async Task<bool> TrySaveAsync(IntakeDbContext database, CancellationToken cancellationToken)
@@ -264,9 +264,11 @@ public sealed record StartRequest(Guid FormId);
 
 public sealed record AnswersRequest(IReadOnlyList<ResponseItem> Answers);
 
+/// <param name="Id">Tells a client whether two replies are about the same response. It gives no access.</param>
 /// <param name="SubmittedAt">Missing while the response is a draft.</param>
 /// <param name="ExpiresAt">After this time, the browser has no access to the response.</param>
 public sealed record ResponseView(
+    Guid Id,
     Guid FormVersionId,
     string FormTitle,
     IReadOnlyList<ResponseItem> Answers,

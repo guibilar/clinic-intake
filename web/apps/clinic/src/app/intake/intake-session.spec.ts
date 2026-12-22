@@ -35,12 +35,17 @@ describe('IntakeSession', () => {
     await settle();
   };
   const reply = (revision: string, answers: readonly ResponseItem[], submittedAt?: string) => {
-    api
-      .expectOne(CURRENT)
-      .flush(
-        { formVersionId: 'v1', formTitle: 'Test', answers, submittedAt, expiresAt: '2030-01-01' },
-        { headers: { ETag: revision } },
-      );
+    api.expectOne(CURRENT).flush(
+      {
+        id: 'r1',
+        formVersionId: 'v1',
+        formTitle: 'Test',
+        answers,
+        submittedAt,
+        expiresAt: '2030-01-01',
+      },
+      { headers: { ETag: revision } },
+    );
   };
 
   beforeEach(async () => {
@@ -119,6 +124,29 @@ describe('IntakeSession', () => {
     save.flush(null, { headers: { ETag: '"2"' } });
     await settle();
     expect(session.saveState()).toBe('saved');
+    // Nothing is left to save.
+    void session.flush();
+    await settle();
+  });
+
+  it('shows one warning from the first failure to the next success', async () => {
+    await type('Ana');
+    await settle(2_000);
+    api.expectOne(ANSWERS).error(new ProgressEvent('error'));
+    await settle(2_000);
+    expect(session.saveState()).toBe('saving');
+    expect(session.saveFailed()).toBe(true);
+    api.expectOne(ANSWERS).flush(null, { headers: { ETag: '"2"' } });
+    await settle();
+    expect(session.saveFailed()).toBe(false);
+  });
+
+  it('gives up on a request without a reply', async () => {
+    await type('Ana');
+    await settle(2_000);
+    const save = api.expectOne(ANSWERS);
+    expect(save.request.timeout).toBeGreaterThan(5_000);
+    save.flush(null, { headers: { ETag: '"2"' } });
   });
 
   it('keeps newer answers when only the replies to earlier saves were lost', async () => {
@@ -153,6 +181,36 @@ describe('IntakeSession', () => {
     expect(session.replaced()).toBe(true);
     expect(session.saveState()).toBe('saved');
     expect(session.form()?.answersOf('name')).toEqual([{ valueString: 'Bea' }]);
+  });
+
+  it('does not submit answers from another window that the patient has not seen', async () => {
+    await type('Ana');
+    const submitted = session.submit();
+    await settle();
+    api.expectOne(ANSWERS).flush(null, { status: 412, statusText: 'Precondition Failed' });
+    await settle();
+    reply('"5"', named('Bea'));
+    await settle();
+    expect(await submitted).toBe(false);
+    expect(session.replaced()).toBe(true);
+  });
+
+  it('submits what the patient typed during the save before it', async () => {
+    await type('A');
+    const submitted = session.submit();
+    await settle();
+    const first = api.expectOne(ANSWERS);
+    await type('Ana');
+    first.flush(null, { headers: { ETag: '"2"' } });
+    await settle();
+    const second = api.expectOne(ANSWERS);
+    expect(second.request.body).toEqual({ answers: named('Ana') });
+    second.flush(null, { headers: { ETag: '"3"' } });
+    await settle();
+    const submit = api.expectOne(`${CURRENT}/submit`);
+    expect(submit.request.headers.get('If-Match')).toBe('"3"');
+    submit.flush({ id: 'r1', formVersionId: 'v1', answers: named('Ana'), submittedAt: 'x' });
+    expect(await submitted).toBe(true);
   });
 
   it('shows the submitted form after a submission in another tab', async () => {

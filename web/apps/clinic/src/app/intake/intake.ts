@@ -62,15 +62,25 @@ export class Intake {
   protected readonly previous = computed(() => this.steps()[this.position() - 1] ?? null);
   protected readonly next = computed(() => this.steps()[this.position() + 1] ?? null);
   protected readonly errorCount = computed(() => this.session.form()?.errors().size ?? 0);
-  protected readonly saveText = computed(() => SAVE_TEXT[this.session.saveState()]);
-  protected readonly saveFailed = computed(() =>
-    ['failed', 'refused'].includes(this.session.saveState()),
-  );
-  /** Names the page that is visible, so that the focus moves when it changes. */
-  private readonly view = computed(() => {
-    const status = this.session.status();
-    return status === 'loading' ? null : status === 'draft' ? `step ${this.step()}` : status;
+  protected readonly saveText = computed(() => {
+    const state = this.session.saveState();
+    if (state === 'saved' && this.session.form()?.hasUnsent())
+      return 'Not saved: answers with an error';
+    return SAVE_TEXT[this.session.saveFailed() && state !== 'refused' ? 'failed' : state];
   });
+  /** The page that is visible. When it changes, the focus and the title follow. */
+  private readonly view = computed(
+    () => ({
+      status: this.session.status(),
+      step: this.step(),
+      definition: this.session.form()?.definition,
+    }),
+    {
+      equal: (a, b) =>
+        a.status === b.status &&
+        (a.status !== 'draft' || (a.step === b.step && a.definition === b.definition)),
+    },
+  );
 
   constructor() {
     void this.session.load();
@@ -81,7 +91,7 @@ export class Intake {
       }
     });
     afterRenderEffect(() => {
-      if (this.view() === null) return;
+      if (this.view().status === 'loading') return;
       const heading = document.querySelector<HTMLElement>('h1');
       heading?.focus();
       this.title.setPage(heading?.textContent.trim() ?? '');

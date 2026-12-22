@@ -131,7 +131,7 @@ The browser evaluates rules for quick feedback. **The server decides.**
 ### The patient client
 
 - The **renderer** (`renderer/`) draws any definition. It knows nothing about the API, so the studio preview can use it too.
-- The **session** (`intake/`) loads, saves, and submits. It waits 2 seconds after the last change, runs one save at a time, and saves at once when the patient hides or leaves the page.
+- The **session** (`intake/`) loads, saves, and submits. It waits 2 seconds after the last change, runs one save at a time, and saves at once when the patient hides or leaves the page. A request without a reply counts as failed after 15 seconds.
 - Answers to questions that no longer apply stay in memory, so they return when the patient changes back. They are never sent.
 
 ## Failure behaviour
