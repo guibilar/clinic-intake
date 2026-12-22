@@ -43,6 +43,8 @@ public static class FormsModule
         admin.MapPost("/forms", AdminEndpoints.CreateFormAsync).WithName("createForm").ProducesCreateProblems();
         admin.MapPost("/forms/{id:guid}/draft/validate", AdminEndpoints.CheckFormAsync).WithName("checkFormDraft");
         admin.MapGet("/forms/{id:guid}/versions", PublishingEndpoints.ListFormVersionsAsync).WithName("listFormVersions");
+        admin.MapGet("/forms/{id:guid}/versions/{number:int}", PublishingEndpoints.GetFormVersionAsync)
+            .WithName("getFormVersionContent");
         admin.MapPost("/forms/{id:guid}/versions", PublishingEndpoints.PublishFormAsync)
             .WithName("publishForm").ProducesPublishProblems();
         admin.MapPut("/forms/{id:guid}/active-version", PublishingEndpoints.ActivateAsync)
@@ -56,6 +58,8 @@ public static class FormsModule
         admin.MapPost("/sections/{id:guid}/draft/validate", AdminEndpoints.CheckSectionAsync).WithName("checkSectionDraft");
         admin.MapGet("/sections/{id:guid}/versions", PublishingEndpoints.ListSectionVersionsAsync)
             .WithName("listSectionVersions");
+        admin.MapGet("/sections/{id:guid}/versions/{number:int}", PublishingEndpoints.GetSectionVersionAsync)
+            .WithName("getSectionVersionContent");
         admin.MapPost("/sections/{id:guid}/versions", PublishingEndpoints.PublishSectionAsync)
             .WithName("publishSection").ProducesPublishProblems();
         admin.MapGet("/sections/{id:guid}/dependents", PublishingEndpoints.ListDependentsAsync).WithName("listDependents");

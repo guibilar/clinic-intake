@@ -117,7 +117,8 @@ public sealed class StaffTests(DatabaseFixture database)
         foreach (var endpoint in endpoints)
         {
             var method = new HttpMethod(endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods[0]);
-            var path = PathOf(endpoint).Replace("{id:guid}", Guid.NewGuid().ToString(), StringComparison.Ordinal);
+            var path = PathOf(endpoint).Replace("{id:guid}", Guid.NewGuid().ToString(), StringComparison.Ordinal)
+                .Replace("{number:int}", "1", StringComparison.Ordinal);
             var body = new JsonObject();
 
             var unknown = await nobody.SendAsync(method, path, body);

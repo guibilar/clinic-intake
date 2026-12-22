@@ -34,6 +34,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `POST /api/admin/forms/{id}/draft/validate` | Check without publishing |
 | `POST /api/admin/forms/{id}/versions` | Publish the draft |
 | `GET /api/admin/forms/{id}/versions` | Version history |
+| `GET /api/admin/forms/{id}/versions/{number}` | The content of one version, as a draft has it |
 | `PUT /api/admin/forms/{id}/active-version` | Activate a version (rollback) |
 | `/api/admin/sections/...` | The same draft and version operations for shared sections, which have no active version |
 | `GET /api/admin/sections/{id}/dependents` | Active forms with an older version of the section |

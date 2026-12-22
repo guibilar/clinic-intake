@@ -150,7 +150,7 @@ Beyond the JSON Schema, publishing checks that:
 - the top level contains only sections, and every section has items;
 - the form contains at least one question.
 
-Every error contains a stable code and the `linkId`. The client turns the code into a message.
+Every error contains a stable code and, when one item causes it, the `linkId`. An unknown field or a wrong JSON type stops the reading of the whole form, so that error names no item. While an item has a wrong shape, the rules between items are not checked. The client turns the code into a message.
 
 ## Changing the format
 

@@ -1,0 +1,81 @@
+.top.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+.top .actions {
+  align-items: center;
+  margin: 0;
+}
+.top p {
+  margin: 0;
+}
+.top p:not(:empty) {
+  margin-top: 0.5rem;
+}
+.alerts {
+  scroll-margin-top: 8rem;
+}
+.link {
+  min-height: 1.5rem;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 1.5rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.view {
+  padding: 0 1rem;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+.view[aria-pressed='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+aside {
+  display: none;
+}
+/* The preview needs room beside the editor, so this page is wider than the others. */
+@media (min-width: 75rem) {
+  :host {
+    --width: min(100vw - 4rem, 84rem);
+    width: var(--width);
+    margin-inline: calc((100% - var(--width)) / 2);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  aside {
+    display: block;
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 7rem);
+    padding: 1rem 1.25rem;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+}
+/* A message can contain a long text of the form, and must not cover the page. */
+.sticky [role='status'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}

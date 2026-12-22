@@ -65,6 +65,34 @@ internal sealed class PublishingEndpoints(
             .ToListAsync(cancellationToken));
     }
 
+    /// <summary>What the admin published, with references to shared sections, so it compares with a draft.</summary>
+    public static async Task<Results<Ok<DraftContent>, ProblemHttpResult>> GetFormVersionAsync(
+        Guid id, int number, FormsDbContext database, ICurrentWorkspace workspace, CancellationToken cancellationToken)
+    {
+        var version = await (
+            from form in database.Forms
+            join published in database.Versions on form.Id equals published.FormId
+            where form.Id == id && form.WorkspaceId == workspace.Id && published.Number == number
+            select new { published.Definition, published.SourceItem }).SingleOrDefaultAsync(cancellationToken);
+        return version is null
+            ? Problems.NotFound()
+            : TypedResults.Ok(new DraftContent(
+                (string)JsonNode.Parse(version.Definition)!["title"]!, JsonNode.Parse(version.SourceItem)!.AsArray()));
+    }
+
+    public static async Task<Results<Ok<DraftContent>, ProblemHttpResult>> GetSectionVersionAsync(
+        Guid id, int number, FormsDbContext database, ICurrentWorkspace workspace, CancellationToken cancellationToken)
+    {
+        var version = await (
+            from section in database.Sections
+            join published in database.SectionVersions on section.Id equals published.SectionId
+            where section.Id == id && section.WorkspaceId == workspace.Id && published.Number == number
+            select new { published.Title, published.Item }).SingleOrDefaultAsync(cancellationToken);
+        return version is null
+            ? Problems.NotFound()
+            : TypedResults.Ok(new DraftContent(version.Title, JsonNode.Parse(version.Item)!.AsArray()));
+    }
+
     /// <summary>The forms whose patients still see an older version of the section.</summary>
     public static async Task<Results<Ok<List<DependentForm>>, ProblemHttpResult>> ListDependentsAsync(
         Guid id, FormsDbContext database, ICurrentWorkspace workspace, CancellationToken cancellationToken)

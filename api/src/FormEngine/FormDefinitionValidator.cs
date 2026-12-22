@@ -38,7 +38,8 @@ internal sealed class FormDefinitionValidator
         return validator._errors;
     }
 
-    private static IEnumerable<FormItem> Flatten(IEnumerable<FormItem> items) =>
+    /// <summary>All items in document order.</summary>
+    public static IEnumerable<FormItem> Flatten(IEnumerable<FormItem> items) =>
         items.SelectMany(item => Flatten(item.Item ?? []).Prepend(item));
 
     private void Visit(FormItem item, int depth)

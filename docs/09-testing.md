@@ -21,6 +21,8 @@
 
 ## Tests that must exist
 
+- A person can add a conditional question and publish it without JSON.
+- The studio shows a draft completely, or says that it cannot, also for a randomly damaged one.
 - A response on version 1 can be completed after version 2 is published.
 - A rollback affects new responses only.
 - Every endpoint rejects data from another workspace.

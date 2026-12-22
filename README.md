@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 4 of 9.** A patient can answer a form and submit it. An admin can change a form, publish it, and take a version back. The visual editor arrives in phase 5. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 5 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. The page for clinicians arrives in phase 6. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -21,6 +21,16 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 | <img src="docs/images/intake-step.png" width="320" alt="The Symptoms step on a phone, with a follow-up question that appeared after the answer Chest pain"> | <img src="docs/images/intake-review.png" width="320" alt="The review page on a phone, with all answers and the questions that still need one"> |
 
 Everything between the progress bar and the buttons comes from a [JSON definition](contracts/forms/cardiology/3.json).
+
+## The studio
+
+<img src="docs/images/studio.png" width="720" alt="The studio on a wide screen: on the left the questions of the cardiology form with one open question and its condition, on the right a live preview">
+
+An admin edits questions, conditions, and limits beside a live preview. The preview uses the same renderer and rules as the patient form.
+
+| Changes before a publication | A problem beside its question |
+| --- | --- |
+| <img src="docs/images/studio-changes.png" width="320" alt="The changes since the active version, in words: one question added, with its condition, and one changed text"> | <img src="docs/images/studio-problem.png" width="320" alt="A question with the problem: A condition is not complete"> |
 
 ## Publishing
 

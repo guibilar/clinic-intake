@@ -111,6 +111,13 @@ export class AdminApi {
     return firstValueFrom(versions);
   }
 
+  /** What an admin published, with references to shared sections. */
+  version(kind: Kind, id: string, number: number): Promise<DraftContent> {
+    return firstValueFrom(
+      this.http.get<DraftContent>(`${pathOf(kind, id)}/versions/${String(number)}`, { timeout }),
+    );
+  }
+
   async activate(formId: string, versionId: string): Promise<void> {
     await firstValueFrom(
       this.http.put(`${pathOf('forms', formId)}/active-version`, { versionId }, { timeout }),

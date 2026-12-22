@@ -32,6 +32,9 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D26 | A draft is only a title and items | An author cannot set a wrong version or address | The server has to complete the form |
 | D27 | A bulk publish starts from the active version, not from the draft | Unfinished work never reaches patients | Each version also stores its source |
 | D28 | The server accepts a date up to today in UTC+14 | It never refuses the correct date of a patient, whose time zone it does not know | A changed client can send a date that is one day too late |
+| D29 | The JSON text of a draft is the only state of the studio | Four views cannot disagree, and unknown content is never lost | The page reads the text again after each change |
+| D30 | The ID and the type of an item are fixed in the studio | A `linkId` keeps its meaning forever, and conditions depend on the type | To change the type, an admin adds a new question or uses the JSON view |
+| D31 | The studio shows flags, but edits them only as JSON | No requirement asks for it, and the studio must not grow without end | An admin needs the JSON view for a flag |
 
 ## Open decisions
 

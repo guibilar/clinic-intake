@@ -41,6 +41,9 @@ import { TextQuestion } from './text-question';
     }
   `,
   styles: `
+    :host {
+      overflow-wrap: anywhere;
+    }
     section {
       margin: 1.5rem 0;
       padding-left: 1rem;

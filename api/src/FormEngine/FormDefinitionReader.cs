@@ -44,6 +44,12 @@ public static partial class FormDefinitionReader
         {
             return Failed(DefinitionErrors.Shape);
         }
+        var broken = FormDefinitionValidator.Flatten(definition.Item).Where(item => !HasShape(item)).ToList();
+        if (broken.Count > 0)
+        {
+            return new FormDefinitionResult(
+                null, [.. broken.Select(item => new DefinitionError(DefinitionErrors.Shape, item.LinkId))]);
+        }
 
         var errors = FormDefinitionValidator.Validate(definition);
         return new FormDefinitionResult(errors.Count == 0 ? definition : null, errors);
@@ -69,9 +75,9 @@ public static partial class FormDefinitionReader
         && form.Extension is [var format]
         && format == new Extension { Url = ItemRules.FormatVersionUrl, ValueInteger = format.ValueInteger }
         && format.ValueInteger == FormatVersion
-        && form.Item.Count > 0
-        && form.Item.All(HasShape);
+        && form.Item.Count > 0;
 
+    /// <summary>Looks at the item alone, not at the items in it.</summary>
     private static bool HasShape(FormItem item) =>
         IsLinkId(item.LinkId)
         && IsText(item.Text)
@@ -79,7 +85,7 @@ public static partial class FormDefinitionReader
         && AllOrMissing(item.AnswerOption, option => option.ValueCoding.Display is not null && HasShape(option.ValueCoding))
         && AllOrMissing(item.EnableWhen, HasShape)
         && AllOrMissing(item.Extension, HasShape)
-        && AllOrMissing(item.Item, HasShape);
+        && item.Item is not { Count: 0 };
 
     private static bool AllOrMissing<T>(IReadOnlyList<T>? list, Func<T, bool> hasShape) =>
         list is null || (list.Count > 0 && list.All(hasShape));
