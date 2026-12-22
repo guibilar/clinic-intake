@@ -33,6 +33,7 @@ test('a clinician reviews a submitted form, and an admin finds that in the audit
   page,
   browser,
 }) => {
+  test.slow();
   await signIn(page);
   await create(page, 'form', title, `chest-${run}`);
   await page.getByRole('button', { name: 'JSON', exact: true }).click();
@@ -40,13 +41,30 @@ test('a clinician reviews a submitted form, and an admin finds that in the audit
   await page.getByRole('button', { name: 'Publish' }).click();
   await expect(page.getByRole('status')).toContainText('Version 1 is active');
 
+  // The other system is dead, and the patient notices nothing.
+  await page.goto('/admin/integrations');
+  const behaviour = page.getByLabel('Behaviour of Health record system');
+  await behaviour.selectOption('Fails');
+  await expect(page.getByRole('status')).toHaveText('Changed.');
+
   const patient = await startAsPatient(browser, title, 'Your chest');
   await patient.getByRole('radio', { name: 'Yes' }).check();
   await patient.getByRole('button', { name: 'Continue' }).click();
   await patient.getByRole('button', { name: 'Send' }).click();
   await expect(patient.getByRole('heading', { name: 'Thank you' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  const delivery = page.getByRole('listitem').filter({ hasText: `chest-${run}` });
+  await expect(delivery).toContainText('Waiting after attempt 1', { timeout: 15_000 });
+  await expect(delivery).toContainText('The system answered with the code 503.');
+  await checkAxe(page);
+  await behaviour.selectOption('Works normally');
+  // Without a reload, and without help.
+  await expect(delivery).toContainText('Delivered', { timeout: 30_000 });
+  await page.goBack();
+
   // The clinician sees the question as the patient saw it, and not as it is now.
+  await page.getByRole('button', { name: 'JSON', exact: true }).click();
   await page
     .getByLabel('Questions, as JSON')
     .fill(JSON.stringify(items).replace('Do you have chest pain?', 'Does your chest hurt?'));

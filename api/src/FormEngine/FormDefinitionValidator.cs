@@ -53,9 +53,11 @@ internal sealed class FormDefinitionValidator
         var isDisplay = item.Type == ItemType.Display;
         Check((item.Required == true && kind is null) || (item.Required is not null && isDisplay),
             DefinitionErrors.RequiredNotAllowed, item);
-        Check((item.Repeats == true && item.Type != ItemType.Choice) || (item.Repeats is not null && isDisplay),
+        Check((item.Repeats == true && item.Type is not (ItemType.Choice or ItemType.OpenChoice))
+            || (item.Repeats is not null && isDisplay),
             DefinitionErrors.RepeatsNotAllowed, item);
         CheckOptions(item);
+        CheckLookup(item);
         CheckLimits(item, kind);
         CheckConditions(item);
         CheckFlags(item, kind);
@@ -80,6 +82,14 @@ internal sealed class FormDefinitionValidator
             DefinitionErrors.OptionDuplicate, item);
     }
 
+    private void CheckLookup(FormItem item)
+    {
+        var sources = item.Extension?.Count(extension => extension.Url == ItemRules.LookupSourceUrl) ?? 0;
+        var isSearch = item.Type == ItemType.OpenChoice;
+        Check(isSearch && sources != 1, DefinitionErrors.LookupRequired, item);
+        Check(!isSearch && sources > 0, DefinitionErrors.LookupNotAllowed, item);
+    }
+
     private void CheckLimits(FormItem item, ValueKind? kind)
     {
         var limits = item.Limits().ToList();
@@ -87,7 +97,7 @@ internal sealed class FormDefinitionValidator
             .Select(limit => (limit.Url, Value: Value.Only(limit)!.Value)).ToList();
         var hasRange = kind is ValueKind.Integer or ValueKind.Decimal or ValueKind.Date;
         if ((limits.Count > 0 && !hasRange) || (limits.Count > values.Count && kind != ValueKind.Date)
-            || (item.MaxLength is not null && kind != ValueKind.Text))
+            || (item.MaxLength is not null && !Value.Accepts(item.Type, ValueKind.Text)))
         {
             Add(DefinitionErrors.LimitNotAllowed, item);
         }
@@ -151,6 +161,11 @@ internal sealed class FormDefinitionValidator
         if (expected.Kind != kind || !IsUsable(expected))
         {
             Add(DefinitionErrors.ConditionWrongType, item);
+        }
+        else if (question.Type == ItemType.OpenChoice && @operator != Operator.Exists)
+        {
+            // The same medication can be a code or any spelling, so a comparison would miss answers.
+            Add(DefinitionErrors.ConditionOperatorNotAllowed, item);
         }
         else if (isOrder && kind is not (ValueKind.Integer or ValueKind.Decimal or ValueKind.Date))
         {

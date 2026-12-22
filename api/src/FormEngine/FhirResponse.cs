@@ -6,6 +6,9 @@ namespace ClinicIntake.FormEngine;
 /// <summary>Writes a submitted response as a FHIR R4 QuestionnaireResponse, for another system.</summary>
 public static class FhirResponse
 {
+    /// <summary>Another system gives the resource its own ID. This one stays, so that it can find a duplicate.</summary>
+    public const string IdentifierSystem = "https://example.org/clinic-intake/responses";
+
     /// <summary>
     /// Each question has the text, and each option the label, that the patient saw. The order is that of the form, as
     /// FHIR requires. Questions without an answer are left out.
@@ -23,6 +26,7 @@ public static class FhirResponse
         {
             ["resourceType"] = "QuestionnaireResponse",
             ["id"] = id.ToString(),
+            ["identifier"] = new JsonObject { ["system"] = IdentifierSystem, ["value"] = id.ToString() },
             ["questionnaire"] = $"{definition.Url}|{definition.Version}",
             ["status"] = "completed",
             ["authored"] = submittedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.ffffff'Z'", CultureInfo.InvariantCulture),
@@ -91,7 +95,7 @@ public static class FhirResponse
             coding["system"] = system;
         }
         coding["code"] = given.Code;
-        AddText(coding, "display", option?.ValueCoding.Display);
+        AddText(coding, "display", item.Type == ItemType.OpenChoice ? given.Display : option?.ValueCoding.Display);
         return coding;
     }
 

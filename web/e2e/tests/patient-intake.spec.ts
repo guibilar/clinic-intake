@@ -218,6 +218,34 @@ async function completeMedications(page: Page): Promise<void> {
   await next(page);
 }
 
+test('a patient finds a medication, and types a name when the search fails', async ({ page }) => {
+  await start(page, 'Dermatology intake');
+  await page.goto('/intake/4');
+  await expect(page.getByRole('heading', { level: 1, name: 'Medications' })).toBeVisible();
+  await choose(page, 'Do you take any medication?', 'Yes');
+  const field = page.getByRole('textbox', { name: 'Which medication do you take?' });
+  await field.fill('metf');
+  await expect(page.getByText('4 results')).toBeVisible();
+  await checkAxe(page);
+  await page.getByRole('button', { name: 'metformin 20 MG Oral Tablet' }).click();
+  await expect(page.getByText('Added metformin 20 MG Oral Tablet.')).toBeVisible();
+  await expect(field).toBeFocused();
+
+  await page.route('**/api/lookups/**', (route) => route.abort());
+  await field.fill('My blue pill');
+  await expect(page.getByText('The search is unavailable.')).toBeVisible();
+  await saved(page);
+
+  // The typed name counts, although nobody pressed the button to add it.
+  await page.reload();
+  const answers = page.getByRole('list', { name: /Your answers to/ }).getByRole('listitem');
+  await expect(answers).toContainText(['metformin 20 MG Oral Tablet', 'My blue pill']);
+  await checkPage(page, 'Medications');
+  await page.getByRole('button', { name: 'Remove My blue pill' }).click();
+  await expect(answers).toHaveCount(1);
+  await saved(page);
+});
+
 async function checkAxe(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([]);

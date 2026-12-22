@@ -99,12 +99,12 @@ public sealed class FormEvaluator
         {
             _enabled.Add(item.LinkId);
         }
-        if (Value.KindOf(item.Type) is { } kind)
+        if (Value.KindOf(item.Type) is not null)
         {
             var given = _given.GetValueOrDefault(item.LinkId) ?? [];
             if (isEnabled)
             {
-                ReadAnswers(item, kind, given);
+                ReadAnswers(item, given);
             }
             else if (given.Count > 0)
             {
@@ -143,13 +143,13 @@ public sealed class FormEvaluator
         _ => throw new ArgumentOutOfRangeException(nameof(@operator)),
     };
 
-    private void ReadAnswers(FormItem item, ValueKind kind, IReadOnlyList<Answer> given)
+    private void ReadAnswers(FormItem item, IReadOnlyList<Answer> given)
     {
         var readable = new List<Value>();
         var error = given.Count > 1 && item.Repeats != true ? AnswerErrors.TooMany : null;
         foreach (var answer in given)
         {
-            if (Value.Only(answer) is not { } value || value.Kind != kind)
+            if (Value.Only(answer) is not { } value || !Value.Accepts(item.Type, value.Kind))
             {
                 error ??= AnswerErrors.WrongType;
             }
@@ -160,7 +160,7 @@ public sealed class FormEvaluator
             else if (!value.IsBlank)
             {
                 readable.Add(value);
-                error ??= BrokenLimit(item, value);
+                error ??= BrokenLimit(item, answer, value);
             }
         }
         if (readable.Distinct().Count() < readable.Count)
@@ -182,12 +182,14 @@ public sealed class FormEvaluator
             .Select(rule => new Flag(item.LinkId, rule.Severity, rule.Message)));
     }
 
-    private string? BrokenLimit(FormItem item, Value value)
+    private string? BrokenLimit(FormItem item, Answer answer, Value value)
     {
         switch (value.Kind)
         {
             case ValueKind.Text:
                 return value.Text.Length > item.MaxLength ? AnswerErrors.TooLong : null;
+            case ValueKind.Coding when item.Type == ItemType.OpenChoice:
+                return LookupSource.IsResult(answer.ValueCoding!) ? null : AnswerErrors.InvalidCode;
             case ValueKind.Coding:
                 return item.AnswerOption?.Any(option => Value.Of(option.ValueCoding) == value) == true
                     ? null

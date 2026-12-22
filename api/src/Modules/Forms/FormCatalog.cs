@@ -18,6 +18,9 @@ public interface IFormCatalog
 
     Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken);
 
+    /// <summary>For background work, which has no current workspace.</summary>
+    Task<PublishedForm?> FindVersionAsync(Guid workspaceId, Guid versionId, CancellationToken cancellationToken);
+
     /// <summary>All versions of a form. None when the form does not exist.</summary>
     Task<List<Guid>> FindVersionIdsAsync(Guid formId, CancellationToken cancellationToken);
 }
@@ -49,16 +52,20 @@ internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace wor
         where form.Id == formId && form.WorkspaceId == workspace.Id
         select version.Id).ToListAsync(cancellationToken);
 
-    public async Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken)
+    public Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken) =>
+        FindVersionAsync(workspace.Id, versionId, cancellationToken);
+
+    public async Task<PublishedForm?> FindVersionAsync(
+        Guid workspaceId, Guid versionId, CancellationToken cancellationToken)
     {
-        if (cache.Find(workspace.Id, versionId) is { } cached)
+        if (cache.Find(workspaceId, versionId) is { } cached)
         {
             return cached;
         }
         var row = await (
             from version in database.Versions
             join form in database.Forms on version.FormId equals form.Id
-            where version.Id == versionId && form.WorkspaceId == workspace.Id
+            where version.Id == versionId && form.WorkspaceId == workspaceId
             select new { version.FormId, form.Slug, version.Definition }).SingleOrDefaultAsync(cancellationToken);
         if (row is null)
         {
@@ -73,7 +80,7 @@ internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace wor
             row.Slug,
             definition,
             JsonSerializer.SerializeToUtf8Bytes(definition.WithoutFlagRules(), FormJson.Options));
-        cache.Add(workspace.Id, found);
+        cache.Add(workspaceId, found);
         return found;
     }
 }

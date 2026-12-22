@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, forwardRef, input } from 
 import { FormItem } from '@clinic-intake/form-engine';
 import { ChoiceQuestion } from './choice-question';
 import { FormState, isQuestion } from './form-state';
+import { LookupQuestion } from './lookup-question';
 import { TextQuestion } from './text-question';
 
 /** Draws one item of a form, and the items in it. The definition decides everything that appears. */
 @Component({
   selector: 'app-form-item',
-  imports: [ChoiceQuestion, TextQuestion, forwardRef(() => FormItemView)],
+  imports: [ChoiceQuestion, LookupQuestion, TextQuestion, forwardRef(() => FormItemView)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (state().enabled().has(item().linkId)) {
@@ -25,6 +26,9 @@ import { TextQuestion } from './text-question';
         }
         @case ('choice') {
           <app-choice-question [item]="item()" [state]="state()" />
+        }
+        @case ('lookup') {
+          <app-lookup-question [item]="item()" [state]="state()" />
         }
         @case ('text') {
           <app-text-question [item]="item()" [state]="state()" />
@@ -71,6 +75,7 @@ export class FormItemView {
   protected readonly kind = computed(() => {
     const { type } = this.item();
     if (type === 'choice' || type === 'boolean') return 'choice';
+    if (type === 'open-choice') return 'lookup';
     return isQuestion(this.item()) ? 'text' : type;
   });
 }

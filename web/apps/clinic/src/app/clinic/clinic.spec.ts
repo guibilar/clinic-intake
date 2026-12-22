@@ -23,6 +23,7 @@ const definition = formOf([
       { linkId: 'a', type: 'boolean', text: 'Any pain?' },
       { linkId: 'b', type: 'integer', text: 'How many moles?' },
       { linkId: 'c', type: 'string', text: 'Notes' },
+      { linkId: 'd', type: 'open-choice', repeats: true, text: 'Medication' },
     ],
   },
 ]);
@@ -46,6 +47,13 @@ const response = {
       item: [
         { linkId: 'a', answer: [{ valueBoolean: true }] },
         { linkId: 'b', answer: [{ valueInteger: 40 }] },
+        {
+          linkId: 'd',
+          answer: [
+            { valueCoding: { system: 'x', code: '1191', display: 'aspirin' } },
+            { valueString: 'A cream' },
+          ],
+        },
       ],
     },
   ],
@@ -194,6 +202,8 @@ describe('The pages of a clinician', () => {
     const all = textOf(pages.element.querySelector('app-answer-list'));
     expect(all).toContain('Any pain? Yes How many moles? 40 Notes No answer');
     expect(pages.text).toContain('Version 2 of the form, reference ABCD1234');
+    // A name without a code can be anything, so the clinician must see the difference.
+    expect(all).toContain('Medication aspirin A cream (as typed, no code)');
   });
 
   it('marks a response as reviewed without reading it again', async () => {

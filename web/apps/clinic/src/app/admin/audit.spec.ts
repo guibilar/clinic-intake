@@ -15,7 +15,11 @@ describe('Audit', () => {
     await pages.open('/admin/audit');
     await pages.answer('/api/staff/session', { name: 'Kim', role: 'admin' });
     await pages.answer('/api/admin/audit', {
-      items: [entry('form.published', 'Kim'), entry('response.submitted')],
+      items: [
+        entry('form.published', 'Kim'),
+        entry('response.submitted'),
+        entry('delivery.retried', 'Kim'),
+      ],
       next: 'c1',
     });
     await pages.click('Show more');
@@ -24,7 +28,8 @@ describe('Audit', () => {
     const rows = [...pages.element.querySelectorAll('li')].map(textOf);
     expect(rows[0]).toContain('Kim published a form skin version 3');
     expect(rows[1]).toContain('A patient submitted a form skin version 3, reference ABCD1234');
-    expect(rows[2]).toContain('Robin form.sold');
+    expect(rows[2]).toContain('to the health record again skin version 3, reference ABCD1234');
+    expect(rows[3]).toContain('Robin form.sold');
     expect(pages.element.querySelectorAll('li a')).toHaveLength(2);
     pages.finish();
   });

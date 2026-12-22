@@ -12,7 +12,8 @@ namespace ClinicIntake.Host.Tests;
 
 /// <summary>The real host, with its telemetry kept in memory.</summary>
 internal sealed class ApiFactory(
-    string connectionString, bool diagnostics = true, Guid? workspaceId = null, TimeProvider? time = null)
+    string connectionString, bool diagnostics = true, Guid? workspaceId = null, TimeProvider? time = null,
+    Action<IWebHostBuilder>? configure = null)
     : WebApplicationFactory<Program>
 {
     public List<LogRecord> Logs { get; } = [];
@@ -26,6 +27,7 @@ internal sealed class ApiFactory(
         builder.UseSetting("Diagnostics:Enabled", diagnostics.ToString());
         // The test client speaks HTTP and would drop a secure cookie.
         builder.UseSetting("SecureCookies", "false");
+        configure?.Invoke(builder);
         builder.ConfigureTestServices(services =>
         {
             services.ConfigureOpenTelemetryLoggerProvider(logging => logging.AddInMemoryExporter(Logs));

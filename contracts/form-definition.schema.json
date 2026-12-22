@@ -119,7 +119,8 @@
             "date",
             "string",
             "text",
-            "choice"
+            "choice",
+            "open-choice"
           ]
         },
         "text": {
@@ -185,6 +186,9 @@
               },
               {
                 "$ref": "#/$defs/notInFuture"
+              },
+              {
+                "$ref": "#/$defs/lookupSource"
               },
               {
                 "$ref": "#/$defs/flagRule"
@@ -292,6 +296,20 @@
         },
         "valueBoolean": {
           "const": true
+        }
+      }
+    },
+    "lookupSource": {
+      "description": "What an open-choice question searches. A name from a fixed list, never an address.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "valueCode"],
+      "properties": {
+        "url": {
+          "const": "https://example.org/clinic-intake/fhir/lookup-source"
+        },
+        "valueCode": {
+          "enum": ["medications"]
         }
       }
     },

@@ -23,3 +23,7 @@ export type AuditEntry = Schemas['AuditEntryView'];
 export type ResponseSummary = Schemas['ResponseSummary'];
 export type ClinicResponse = Schemas['ClinicResponse'];
 export type Review = Schemas['Review'];
+export type Delivery = Schemas['DeliveryView'];
+export type IntegrationsState = Schemas['IntegrationsState'];
+export type LookupResult = Schemas['LookupResult'];
+export type LookupResults = Schemas['LookupResults'];

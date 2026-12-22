@@ -72,6 +72,7 @@ const REFUSALS: Partial<Record<string, string>> = {
     } @else if (all.isLoading()) {
       <p role="status">Loading…</p>
     }
+    <p><a routerLink="/admin/integrations">Integrations</a></p>
     <p><a routerLink="/admin/audit">Audit log</a></p>
     @if (problem(); as problem) {
       <app-problem-message [problem]="problem" />

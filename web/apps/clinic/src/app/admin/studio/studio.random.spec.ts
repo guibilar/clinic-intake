@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import cardiology from '../../../../../../../contracts/forms/cardiology/3.json';
+import cardiology from '../../../../../../../contracts/forms/cardiology/4.json';
 import { toText } from '../definition-text';
 import { compare } from './compare';
 import { DraftItem, walk } from './draft-items';

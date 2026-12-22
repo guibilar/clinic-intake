@@ -47,9 +47,13 @@ internal readonly record struct Value(ValueKind Kind, bool Flag = false, decimal
         ItemType.Decimal => ValueKind.Decimal,
         ItemType.Date => ValueKind.Date,
         ItemType.String or ItemType.Text => ValueKind.Text,
-        ItemType.Choice => ValueKind.Coding,
+        ItemType.Choice or ItemType.OpenChoice => ValueKind.Coding,
         _ => null,
     };
+
+    /// <summary>A search also accepts text, so that the patient can answer without a result.</summary>
+    public static bool Accepts(ItemType type, ValueKind kind) =>
+        KindOf(type) == kind || (type == ItemType.OpenChoice && kind == ValueKind.Text);
 
     public static Value Of(Coding coding) => new(ValueKind.Coding, Text: $"{coding.System}|{coding.Code}");
 

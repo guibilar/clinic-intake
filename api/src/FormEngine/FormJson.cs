@@ -44,6 +44,7 @@ public static class FormJson
             ["string"] = ItemType.String,
             ["text"] = ItemType.Text,
             ["choice"] = ItemType.Choice,
+            ["open-choice"] = ItemType.OpenChoice,
         }));
         options.Converters.Add(
             new CodeConverter<EnableBehavior>(new() { ["all"] = EnableBehavior.All, ["any"] = EnableBehavior.Any }));

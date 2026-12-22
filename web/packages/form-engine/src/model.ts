@@ -10,7 +10,16 @@ export interface FormDefinition {
 }
 
 export type ItemType =
-  'group' | 'display' | 'boolean' | 'integer' | 'decimal' | 'date' | 'string' | 'text' | 'choice';
+  | 'group'
+  | 'display'
+  | 'boolean'
+  | 'integer'
+  | 'decimal'
+  | 'date'
+  | 'string'
+  | 'text'
+  | 'choice'
+  | 'open-choice';
 
 export interface FormItem {
   readonly linkId: string;

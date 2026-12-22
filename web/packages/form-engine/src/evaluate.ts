@@ -1,8 +1,10 @@
 import { AnswerError, AnswerErrorCode } from './errors';
 import { Answer, Condition, FormDefinition, FormItem, ResponseItem } from './model';
 import {
+  accepts,
   codingKey,
   hasTooManyDecimals,
+  isLookupResult,
   kindOf,
   unreadableReason,
   Value,
@@ -143,28 +145,38 @@ function readAnswers(
   let error: AnswerErrorCode | null = given.length > 1 && !item.repeats ? 'answer.too_many' : null;
   for (const answer of given) {
     const value = valueOfAnswer(answer);
-    const unreadable = unreadableReason(value, kind);
+    const unreadable = accepts(item.type, value?.kind)
+      ? unreadableReason(value, value?.kind ?? kind)
+      : 'answer.wrong_type';
     if (value === null || unreadable) {
       error ??= unreadable;
     } else if (value.key !== '') {
       readable.push(value);
-      error ??= brokenLimit(item, value, today);
+      error ??= brokenLimit(item, answer, value, today);
     }
   }
-  if (new Set(readable.map((value) => value.key)).size < readable.length) {
+  // A search can have a code and a text.
+  if (new Set(readable.map(({ kind, key }) => `${kind} ${String(key)}`)).size < readable.length) {
     error ??= 'answer.duplicate_option';
   }
   if (mode === 'submit' && item.required && readable.length === 0) error ??= 'answer.required';
   return { readable, error };
 }
 
-function brokenLimit(item: FormItem, value: Value, today: string): AnswerErrorCode | null {
+function brokenLimit(
+  item: FormItem,
+  answer: Answer,
+  value: Value,
+  today: string,
+): AnswerErrorCode | null {
   switch (value.kind) {
     case 'text':
       return item.maxLength !== undefined && (value.key as string).length > item.maxLength
         ? 'answer.too_long'
         : null;
     case 'coding':
+      if (item.type === 'open-choice')
+        return isLookupResult(answer.valueCoding) ? null : 'answer.invalid_code';
       return item.answerOption?.some((option) => codingKey(option.valueCoding) === value.key)
         ? null
         : 'answer.unknown_option';

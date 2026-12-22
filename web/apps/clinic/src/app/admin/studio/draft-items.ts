@@ -33,6 +33,7 @@ export const MIN_VALUE = 'http://hl7.org/fhir/StructureDefinition/minValue';
 export const MAX_VALUE = 'http://hl7.org/fhir/StructureDefinition/maxValue';
 export const NOT_IN_FUTURE = 'https://example.org/clinic-intake/fhir/not-in-future';
 export const FLAG_RULE = 'https://example.org/clinic-intake/fhir/flag-rule';
+export const LOOKUP_SOURCE = 'https://example.org/clinic-intake/fhir/lookup-source';
 const SHARED_SECTION = 'https://example.org/clinic-intake/fhir/shared-section';
 const SECTION_URL = 'https://example.org/clinic-intake/sections/';
 
@@ -73,6 +74,7 @@ const TYPES: readonly ItemType[] = [
   'string',
   'text',
   'choice',
+  'open-choice',
 ];
 const OPERATORS: readonly Operator[] = ['exists', '=', '!=', '>', '<', '>=', '<='];
 const isCoding = record({ code: isText }, { system: isText, display: isText });
@@ -87,6 +89,8 @@ const isExtension: Check = (value) => {
       )(value);
     case NOT_IN_FUTURE:
       return value['valueBoolean'] === true && Object.keys(value).length === 2;
+    case LOOKUP_SOURCE:
+      return value['valueCode'] === 'medications' && Object.keys(value).length === 2;
     // The studio shows a flag, and only the JSON view changes it.
     case FLAG_RULE:
       return listOf(isObject)(value['extension']) && Object.keys(value).length === 2;

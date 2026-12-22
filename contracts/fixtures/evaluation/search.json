@@ -1,0 +1,680 @@
+{
+  "description": "A search question: a coded result or free text.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "one",
+            "type": "open-choice",
+            "text": "one",
+            "maxLength": 10,
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                "valueCode": "medications"
+              }
+            ]
+          },
+          {
+            "linkId": "many",
+            "type": "open-choice",
+            "text": "many",
+            "required": true,
+            "repeats": true,
+            "extension": [
+              {
+                "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                "valueCode": "medications"
+              }
+            ]
+          },
+          {
+            "linkId": "after",
+            "type": "boolean",
+            "text": "After",
+            "enableWhen": [
+              {
+                "question": "one",
+                "operator": "exists",
+                "answerBoolean": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "a result is an answer",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a text is an answer too",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueString": "blue pill"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result and a text together",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                },
+                {
+                  "valueString": "blue pill"
+                },
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "5640",
+                    "display": "Ibuprofen"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a blank text is no answer",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueString": "  "
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a required search without an answer",
+      "mode": "submit",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": []
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [
+          {
+            "code": "answer.required",
+            "linkId": "many"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "one search takes one answer",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                },
+                {
+                  "valueString": "x"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.too_many",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "the same result twice, with another name",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                },
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "ASA"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [
+          {
+            "code": "answer.duplicate_option",
+            "linkId": "many"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "the same text twice",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueString": "pill"
+                },
+                {
+                  "valueString": " pill "
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [
+          {
+            "code": "answer.duplicate_option",
+            "linkId": "many"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a text that looks like a result is not the same",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "many",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                },
+                {
+                  "valueString": "http://www.nlm.nih.gov/research/umls/rxnorm|1191"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "the length counts for a text",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueString": "12345678901"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.too_long",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "the length does not count for a result",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "A name with many characters"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result needs the system",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result of another system",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://loinc.org",
+                    "code": "1191",
+                    "display": "Aspirin"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result needs a name",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result with a blank name",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": " \t"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result with a name of 300 characters",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [],
+        "flags": []
+      }
+    },
+    {
+      "name": "a result with a longer name",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191",
+                    "display": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a code is a number",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "A12",
+                    "display": "Aspirin"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "a code has no zero at the start",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "01",
+                    "display": "Aspirin"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many", "after"],
+        "errors": [
+          {
+            "code": "answer.invalid_code",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    },
+    {
+      "name": "another kind of value",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "one",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["s", "one", "many"],
+        "errors": [
+          {
+            "code": "answer.wrong_type",
+            "linkId": "one"
+          }
+        ],
+        "flags": []
+      }
+    }
+  ]
+}

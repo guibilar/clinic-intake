@@ -22,10 +22,32 @@ export function kindOf(type: ItemType): ValueKind | null {
     case 'text':
       return 'text';
     case 'choice':
+    case 'open-choice':
       return 'coding';
     default:
       return type;
   }
+}
+
+/** A search also accepts text, so that the patient can answer without a result. */
+export function accepts(type: ItemType, kind: ValueKind | undefined): boolean {
+  return (
+    kind !== undefined && (kindOf(type) === kind || (type === 'open-choice' && kind === 'text'))
+  );
+}
+
+const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
+const MAX_DISPLAY_LENGTH = 300;
+
+/** Checks the shape of a coded result of a search. */
+export function isLookupResult(coding: Coding | undefined): boolean {
+  const display = coding?.display ?? '';
+  return (
+    coding?.system === RXNORM &&
+    /^[1-9][0-9]{0,8}$/.test(coding.code) &&
+    display.length <= MAX_DISPLAY_LENGTH &&
+    display.trim() !== ''
+  );
 }
 
 export function codingKey(coding: Coding): string {

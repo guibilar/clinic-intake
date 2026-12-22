@@ -31,6 +31,11 @@ export const routes: Routes = [
       editorOf('forms'),
       editorOf('sections'),
       {
+        path: 'integrations',
+        title: 'Integrations',
+        loadComponent: () => import('./admin/integrations').then((m) => m.Integrations),
+      },
+      {
         path: 'audit',
         title: 'Audit log',
         loadComponent: () => import('./admin/audit').then((m) => m.Audit),

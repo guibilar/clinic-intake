@@ -14,6 +14,7 @@ const ACTIONS: Partial<Record<string, string>> = {
   'response.read': 'read the answers of a patient',
   'response.exported': 'exported the answers of a patient',
   'response.reviewed': 'marked a submitted form as reviewed',
+  'delivery.retried': 'started a delivery to the health record again',
   'form.published': 'published a form',
   'form.rolled_back': 'went back to an earlier version of a form',
   'form.activated': 'made a newer version of a form active',
@@ -82,7 +83,7 @@ export class Audit {
   }
 
   protected reference({ action, targetId }: AuditEntry): string {
-    return action.startsWith('response.') ? `, reference ${referenceOf(targetId)}` : '';
+    return /^(response|delivery)\./.test(action) ? `, reference ${referenceOf(targetId)}` : '';
   }
 
   protected linkOf({ action, targetId }: AuditEntry): string[] | null {

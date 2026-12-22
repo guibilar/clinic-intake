@@ -5,6 +5,7 @@ using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake.Persistence;
+using ClinicIntake.Modules.Integrations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -125,6 +126,7 @@ internal static class IntakeEndpoints
         IntakeDbContext database,
         TimeProvider time,
         IAuditLog audit,
+        IDeliveryOutbox deliveries,
         HttpContext http,
         ILogger<IntakeEvents> logger,
         CancellationToken cancellationToken)
@@ -183,6 +185,7 @@ internal static class IntakeEndpoints
             }
             var entry = new AuditEvent(AuditActions.ResponseSubmitted, response.Id, form.Slug, form.Number);
             await audit.AddAsync(database, staff: null, entry, cancellationToken);
+            await deliveries.AddAsync(database, response.Id, form.Slug, form.Number, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return true;
         }

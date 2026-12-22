@@ -29,6 +29,7 @@ const QUESTION_TYPES: ReadonlySet<string> = new Set([
   'string',
   'text',
   'choice',
+  'open-choice',
 ]);
 
 export function isQuestion(item: FormItem): boolean {

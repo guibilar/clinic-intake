@@ -23,11 +23,14 @@ const TYPE_NAMES: Record<ItemType, string> = {
   string: 'One line of text',
   text: 'Several lines of text',
   choice: 'One choice',
+  'open-choice': 'Medication search',
 };
 
 export function typeName(item: DraftItem): string {
   if (pinOf(item)) return 'Shared section';
-  return item.type === 'choice' && item.repeats ? 'Several choices' : TYPE_NAMES[item.type];
+  if (item.type === 'choice' && item.repeats) return 'Several choices';
+  if (item.type === 'open-choice' && item.repeats) return 'Medication search, several answers';
+  return TYPE_NAMES[item.type];
 }
 
 export function operatorName(operator: Operator, type: ItemType | undefined): string {

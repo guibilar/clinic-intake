@@ -1832,6 +1832,325 @@
         }
       ],
       "errors": []
+    },
+    {
+      "name": "a search with a condition and a flag on its existence",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "repeats": true,
+              "maxLength": 5,
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "exists"
+                    },
+                    {
+                      "url": "answer",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "info"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "M"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "linkId": "x",
+              "type": "boolean",
+              "text": "X",
+              "enableWhen": [
+                {
+                  "question": "q",
+                  "operator": "exists",
+                  "answerBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "a search needs a source",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q"
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "lookup.required",
+          "linkId": "q"
+        }
+      ]
+    },
+    {
+      "name": "a search has only one source",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "lookup.required",
+          "linkId": "q"
+        }
+      ]
+    },
+    {
+      "name": "only a search has a source",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "string",
+              "text": "q",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "lookup.not_allowed",
+          "linkId": "q"
+        }
+      ]
+    },
+    {
+      "name": "a search has no options",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "answerOption": [
+                {
+                  "valueCoding": {
+                    "code": "a",
+                    "display": "A"
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "option.not_allowed",
+          "linkId": "q"
+        }
+      ]
+    },
+    {
+      "name": "a condition cannot compare a search with a text",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                }
+              ]
+            },
+            {
+              "linkId": "x",
+              "type": "boolean",
+              "text": "X",
+              "enableWhen": [
+                {
+                  "question": "q",
+                  "operator": "=",
+                  "answerString": "a"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.wrong_type",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "a condition cannot compare a search with a code",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                }
+              ]
+            },
+            {
+              "linkId": "x",
+              "type": "boolean",
+              "text": "X",
+              "enableWhen": [
+                {
+                  "question": "q",
+                  "operator": "!=",
+                  "answerCoding": {
+                    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    "code": "1191"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.operator_not_allowed",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "a flag cannot compare a search with a code",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "open-choice",
+              "text": "q",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/lookup-source",
+                  "valueCode": "medications"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                  "extension": [
+                    {
+                      "url": "operator",
+                      "valueCode": "="
+                    },
+                    {
+                      "url": "answer",
+                      "valueCoding": {
+                        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                        "code": "1191"
+                      }
+                    },
+                    {
+                      "url": "severity",
+                      "valueCode": "info"
+                    },
+                    {
+                      "url": "message",
+                      "valueString": "M"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "condition.operator_not_allowed",
+          "linkId": "q"
+        }
+      ]
     }
   ]
 }

@@ -76,6 +76,8 @@ import { answerText } from '../renderer/options';
 export class AnswerList {
   readonly state = input.required<FormState>();
   readonly editable = input.required<boolean>();
+  /** For a clinician: the text after an answer that has no code. */
+  readonly uncoded = input('');
 
   protected readonly sections = computed(() => {
     const state = this.state();
@@ -90,7 +92,7 @@ export class AnswerList {
           return {
             linkId: item.linkId,
             text: item.text,
-            answer: answerText(item, state.answersOf(item.linkId)),
+            answer: answerText(item, state.answersOf(item.linkId), this.uncoded()),
             error: error ? errorText(error, item) : null,
           };
         }),

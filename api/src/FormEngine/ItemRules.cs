@@ -11,6 +11,9 @@ internal static class ItemRules
     /// <summary>A date question accepts no day after today.</summary>
     public const string NotInFutureUrl = "https://example.org/clinic-intake/fhir/not-in-future";
 
+    /// <summary>What a search question searches. See <see cref="LookupSource"/>.</summary>
+    public const string LookupSourceUrl = "https://example.org/clinic-intake/fhir/lookup-source";
+
     private static readonly Dictionary<string, Operator> Operators = FormJson.Operators;
 
     public static IEnumerable<Extension> Limits(this FormItem item) =>

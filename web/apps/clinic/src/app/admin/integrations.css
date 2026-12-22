@@ -1,0 +1,16 @@
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.row > div:first-child {
+  flex: 1 1 16rem;
+}
+.actions {
+  align-items: end;
+}

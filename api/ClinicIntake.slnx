@@ -5,7 +5,9 @@
     <Project Path="src/Modules/Access/ClinicIntake.Modules.Access.csproj" />
     <Project Path="src/Modules/Audit/ClinicIntake.Modules.Audit.csproj" />
     <Project Path="src/Modules/Forms/ClinicIntake.Modules.Forms.csproj" />
+    <Project Path="src/Modules/Integrations/ClinicIntake.Modules.Integrations.csproj" />
     <Project Path="src/Modules/Intake/ClinicIntake.Modules.Intake.csproj" />
+    <Project Path="src/Simulator/ClinicIntake.Simulator.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FormEngine.Tests/ClinicIntake.FormEngine.Tests.csproj" />

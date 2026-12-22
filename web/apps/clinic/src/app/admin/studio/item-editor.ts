@@ -53,7 +53,9 @@ export class ItemEditor {
   protected readonly isQuestion = computed(() => isQuestionType(this.item().type));
   protected readonly isNumber = computed(() => ['integer', 'decimal'].includes(this.item().type));
   protected readonly isDate = computed(() => this.item().type === 'date');
-  protected readonly isText = computed(() => ['string', 'text'].includes(this.item().type));
+  protected readonly isText = computed(() =>
+    ['string', 'text', 'open-choice'].includes(this.item().type),
+  );
   protected readonly notInFuture = computed(
     () => this.item().extension?.some(({ url }) => url === NOT_IN_FUTURE) ?? false,
   );
