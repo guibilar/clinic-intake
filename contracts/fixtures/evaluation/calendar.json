@@ -1,0 +1,685 @@
+{
+  "description": "The length of each month.",
+  "definition": {
+    "resourceType": "Questionnaire",
+    "url": "https://example.org/clinic-intake/forms/fixture",
+    "version": "1",
+    "title": "Fixture",
+    "status": "active",
+    "extension": [
+      {
+        "url": "https://example.org/clinic-intake/fhir/format-version",
+        "valueInteger": 1
+      }
+    ],
+    "item": [
+      {
+        "linkId": "s",
+        "type": "group",
+        "text": "S",
+        "item": [
+          {
+            "linkId": "january",
+            "type": "date",
+            "text": "January"
+          },
+          {
+            "linkId": "february",
+            "type": "date",
+            "text": "February"
+          },
+          {
+            "linkId": "march",
+            "type": "date",
+            "text": "March"
+          },
+          {
+            "linkId": "april",
+            "type": "date",
+            "text": "April"
+          },
+          {
+            "linkId": "may",
+            "type": "date",
+            "text": "May"
+          },
+          {
+            "linkId": "june",
+            "type": "date",
+            "text": "June"
+          },
+          {
+            "linkId": "july",
+            "type": "date",
+            "text": "July"
+          },
+          {
+            "linkId": "august",
+            "type": "date",
+            "text": "August"
+          },
+          {
+            "linkId": "september",
+            "type": "date",
+            "text": "September"
+          },
+          {
+            "linkId": "october",
+            "type": "date",
+            "text": "October"
+          },
+          {
+            "linkId": "november",
+            "type": "date",
+            "text": "November"
+          },
+          {
+            "linkId": "december",
+            "type": "date",
+            "text": "December"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "the last day of each month",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "january",
+              "answer": [
+                {
+                  "valueDate": "2023-01-31"
+                }
+              ]
+            },
+            {
+              "linkId": "february",
+              "answer": [
+                {
+                  "valueDate": "2023-02-28"
+                }
+              ]
+            },
+            {
+              "linkId": "march",
+              "answer": [
+                {
+                  "valueDate": "2023-03-31"
+                }
+              ]
+            },
+            {
+              "linkId": "april",
+              "answer": [
+                {
+                  "valueDate": "2023-04-30"
+                }
+              ]
+            },
+            {
+              "linkId": "may",
+              "answer": [
+                {
+                  "valueDate": "2023-05-31"
+                }
+              ]
+            },
+            {
+              "linkId": "june",
+              "answer": [
+                {
+                  "valueDate": "2023-06-30"
+                }
+              ]
+            },
+            {
+              "linkId": "july",
+              "answer": [
+                {
+                  "valueDate": "2023-07-31"
+                }
+              ]
+            },
+            {
+              "linkId": "august",
+              "answer": [
+                {
+                  "valueDate": "2023-08-31"
+                }
+              ]
+            },
+            {
+              "linkId": "september",
+              "answer": [
+                {
+                  "valueDate": "2023-09-30"
+                }
+              ]
+            },
+            {
+              "linkId": "october",
+              "answer": [
+                {
+                  "valueDate": "2023-10-31"
+                }
+              ]
+            },
+            {
+              "linkId": "november",
+              "answer": [
+                {
+                  "valueDate": "2023-11-30"
+                }
+              ]
+            },
+            {
+              "linkId": "december",
+              "answer": [
+                {
+                  "valueDate": "2023-12-31"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "one day after the last day of each month",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "january",
+              "answer": [
+                {
+                  "valueDate": "2023-01-32"
+                }
+              ]
+            },
+            {
+              "linkId": "february",
+              "answer": [
+                {
+                  "valueDate": "2023-02-29"
+                }
+              ]
+            },
+            {
+              "linkId": "march",
+              "answer": [
+                {
+                  "valueDate": "2023-03-32"
+                }
+              ]
+            },
+            {
+              "linkId": "april",
+              "answer": [
+                {
+                  "valueDate": "2023-04-31"
+                }
+              ]
+            },
+            {
+              "linkId": "may",
+              "answer": [
+                {
+                  "valueDate": "2023-05-32"
+                }
+              ]
+            },
+            {
+              "linkId": "june",
+              "answer": [
+                {
+                  "valueDate": "2023-06-31"
+                }
+              ]
+            },
+            {
+              "linkId": "july",
+              "answer": [
+                {
+                  "valueDate": "2023-07-32"
+                }
+              ]
+            },
+            {
+              "linkId": "august",
+              "answer": [
+                {
+                  "valueDate": "2023-08-32"
+                }
+              ]
+            },
+            {
+              "linkId": "september",
+              "answer": [
+                {
+                  "valueDate": "2023-09-31"
+                }
+              ]
+            },
+            {
+              "linkId": "october",
+              "answer": [
+                {
+                  "valueDate": "2023-10-32"
+                }
+              ]
+            },
+            {
+              "linkId": "november",
+              "answer": [
+                {
+                  "valueDate": "2023-11-31"
+                }
+              ]
+            },
+            {
+              "linkId": "december",
+              "answer": [
+                {
+                  "valueDate": "2023-12-32"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "january"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "february"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "march"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "april"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "may"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "june"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "july"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "august"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "september"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "october"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "november"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "december"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the last day of each month in a leap year",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "january",
+              "answer": [
+                {
+                  "valueDate": "2024-01-31"
+                }
+              ]
+            },
+            {
+              "linkId": "february",
+              "answer": [
+                {
+                  "valueDate": "2024-02-29"
+                }
+              ]
+            },
+            {
+              "linkId": "march",
+              "answer": [
+                {
+                  "valueDate": "2024-03-31"
+                }
+              ]
+            },
+            {
+              "linkId": "april",
+              "answer": [
+                {
+                  "valueDate": "2024-04-30"
+                }
+              ]
+            },
+            {
+              "linkId": "may",
+              "answer": [
+                {
+                  "valueDate": "2024-05-31"
+                }
+              ]
+            },
+            {
+              "linkId": "june",
+              "answer": [
+                {
+                  "valueDate": "2024-06-30"
+                }
+              ]
+            },
+            {
+              "linkId": "july",
+              "answer": [
+                {
+                  "valueDate": "2024-07-31"
+                }
+              ]
+            },
+            {
+              "linkId": "august",
+              "answer": [
+                {
+                  "valueDate": "2024-08-31"
+                }
+              ]
+            },
+            {
+              "linkId": "september",
+              "answer": [
+                {
+                  "valueDate": "2024-09-30"
+                }
+              ]
+            },
+            {
+              "linkId": "october",
+              "answer": [
+                {
+                  "valueDate": "2024-10-31"
+                }
+              ]
+            },
+            {
+              "linkId": "november",
+              "answer": [
+                {
+                  "valueDate": "2024-11-30"
+                }
+              ]
+            },
+            {
+              "linkId": "december",
+              "answer": [
+                {
+                  "valueDate": "2024-12-31"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "name": "one day after the last day of each month in a leap year",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "s",
+          "item": [
+            {
+              "linkId": "january",
+              "answer": [
+                {
+                  "valueDate": "2024-01-32"
+                }
+              ]
+            },
+            {
+              "linkId": "february",
+              "answer": [
+                {
+                  "valueDate": "2024-02-30"
+                }
+              ]
+            },
+            {
+              "linkId": "march",
+              "answer": [
+                {
+                  "valueDate": "2024-03-32"
+                }
+              ]
+            },
+            {
+              "linkId": "april",
+              "answer": [
+                {
+                  "valueDate": "2024-04-31"
+                }
+              ]
+            },
+            {
+              "linkId": "may",
+              "answer": [
+                {
+                  "valueDate": "2024-05-32"
+                }
+              ]
+            },
+            {
+              "linkId": "june",
+              "answer": [
+                {
+                  "valueDate": "2024-06-31"
+                }
+              ]
+            },
+            {
+              "linkId": "july",
+              "answer": [
+                {
+                  "valueDate": "2024-07-32"
+                }
+              ]
+            },
+            {
+              "linkId": "august",
+              "answer": [
+                {
+                  "valueDate": "2024-08-32"
+                }
+              ]
+            },
+            {
+              "linkId": "september",
+              "answer": [
+                {
+                  "valueDate": "2024-09-31"
+                }
+              ]
+            },
+            {
+              "linkId": "october",
+              "answer": [
+                {
+                  "valueDate": "2024-10-32"
+                }
+              ]
+            },
+            {
+              "linkId": "november",
+              "answer": [
+                {
+                  "valueDate": "2024-11-31"
+                }
+              ]
+            },
+            {
+              "linkId": "december",
+              "answer": [
+                {
+                  "valueDate": "2024-12-32"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": [
+          "s",
+          "january",
+          "february",
+          "march",
+          "april",
+          "may",
+          "june",
+          "july",
+          "august",
+          "september",
+          "october",
+          "november",
+          "december"
+        ],
+        "errors": [
+          {
+            "code": "answer.invalid_date",
+            "linkId": "january"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "february"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "march"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "april"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "may"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "june"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "july"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "august"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "september"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "october"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "november"
+          },
+          {
+            "code": "answer.invalid_date",
+            "linkId": "december"
+          }
+        ]
+      }
+    }
+  ]
+}

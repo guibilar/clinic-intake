@@ -2,6 +2,7 @@ import {
   Answer,
   Condition,
   evaluate,
+  FormDefinition,
   FormItem,
   ItemType,
   Operator,
@@ -157,15 +158,7 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
 
   return times(forms, () => {
     const item = makeForm();
-    const definition = {
-      resourceType: 'Questionnaire',
-      url: 'https://example.org/generated',
-      version: '1',
-      title: 'Generated',
-      status: 'active',
-      extension: [],
-      item,
-    } as const;
+    const definition = formOf(item);
     const cases = times(casesPerForm, () => {
       const mode = pick(['draft', 'submit'] as const);
       const all = answersFor(item, pick([0.5, 0.9]));
@@ -175,6 +168,18 @@ export function generate(seed: number, forms: number, casesPerForm: number): Gen
     });
     return { item, cases };
   });
+}
+
+export function formOf(item: readonly FormItem[]): FormDefinition {
+  return {
+    resourceType: 'Questionnaire',
+    url: 'https://example.org/generated',
+    version: '1',
+    title: 'Generated',
+    status: 'active',
+    extension: [],
+    item,
+  };
 }
 
 /** mulberry32: small, and the same on every machine. */

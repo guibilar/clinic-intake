@@ -29,6 +29,22 @@ public sealed class DefinitionTests
         AssertError(DefinitionErrors.Shape, null, FormDefinitionReader.Read(json.Bytes()));
     }
 
+    [Fact]
+    public void Accepts_the_same_limits_as_the_schema() =>
+        Assert.All(
+            Contracts.Read("fixtures/definitions/shape.json")["accepted"]!.AsArray(),
+            item => Assert.Empty(FormDefinitionReader.Read(item!["definition"].Bytes()).Errors));
+
+    [Fact]
+    public void Rejects_a_field_that_appears_twice()
+    {
+        var json = System.Text.Encoding.UTF8.GetString(Contracts.FormWith(Section([Question("q")])).Bytes());
+        var twice = json.Replace("\"title\":", "\"title\":\"First\",\"title\":", StringComparison.Ordinal);
+        Assert.NotEqual(json, twice);
+
+        AssertError(DefinitionErrors.Shape, null, FormDefinitionReader.Read(System.Text.Encoding.UTF8.GetBytes(twice)));
+    }
+
     [Theory]
     [MemberData(nameof(Forms))]
     public void Seeded_forms_are_valid(string path) =>
@@ -89,8 +105,17 @@ public sealed class DefinitionTests
     }
 
     [Fact]
-    public void Limits_the_size() =>
-        AssertError(DefinitionErrors.TooLarge, null, FormDefinitionReader.Read(new byte[FormDefinitionReader.MaxBytes + 1]));
+    public void Limits_the_size()
+    {
+        const int maxBytes = 256 * 1024;
+        var form = Contracts.FormWith(Section([Question("q")])).Bytes();
+        var largest = new byte[maxBytes];
+        Array.Fill(largest, (byte)' ');
+        form.CopyTo(largest, 0);
+
+        Assert.Empty(FormDefinitionReader.Read(largest).Errors);
+        AssertError(DefinitionErrors.TooLarge, null, FormDefinitionReader.Read(new byte[maxBytes + 1]));
+    }
 
     private static JsonObject Question(string linkId) =>
         new() { ["linkId"] = linkId, ["type"] = "string", ["text"] = "Question" };

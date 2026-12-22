@@ -18,6 +18,7 @@ Definitions and answers are a restricted subset of HL7 FHIR **R4** (4.0.1). Ever
 | Dates | Year or month alone is valid | Full dates only |
 | Numbers | No limit on decimals | From -999,999,999 to 999,999,999, at most 6 decimal places |
 | Unknown fields | Depends on the receiver | Rejected |
+| Text | Any | Broken Unicode (half of a surrogate pair) is rejected by the server; JSON Schema cannot express this |
 
 ## Operators
 
@@ -43,6 +44,11 @@ An author who wants "answered, but not X" uses two conditions, `exists` and `!=`
 | `https://example.org/clinic-intake/fhir/flag-rule` | This project |
 
 The project extensions have no published `StructureDefinition`. A general FHIR tool can keep them, but does not understand them.
+
+## Not possible yet
+
+- A limit cannot depend on today, so a birth date in the future is accepted.
+- An option such as "None of these" does not exclude the others. FHIR has an extension for this, `questionnaire-optionExclusive`.
 
 ## How it was checked
 

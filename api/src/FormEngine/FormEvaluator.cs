@@ -136,7 +136,7 @@ public sealed class FormEvaluator
     private void ReadAnswers(FormItem item, ValueKind kind, IReadOnlyList<Answer> given)
     {
         var readable = new List<Value>();
-        var error = given.Count > 1 && !item.Repeats ? AnswerErrors.TooMany : null;
+        var error = given.Count > 1 && item.Repeats != true ? AnswerErrors.TooMany : null;
         foreach (var answer in given)
         {
             if (Value.Only(answer) is not { } value || value.Kind != kind)
@@ -157,7 +157,7 @@ public sealed class FormEvaluator
         {
             error ??= AnswerErrors.DuplicateOption;
         }
-        if (_mode == EvaluationMode.Submit && item.Required && readable.Count == 0)
+        if (_mode == EvaluationMode.Submit && item.Required == true && readable.Count == 0)
         {
             error ??= AnswerErrors.Required;
         }

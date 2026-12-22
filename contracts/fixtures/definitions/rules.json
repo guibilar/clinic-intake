@@ -1686,6 +1686,62 @@
           "linkId": "r"
         }
       ]
+    },
+    {
+      "name": "required and repeats on information, even when false",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "q",
+              "type": "boolean",
+              "text": "Q"
+            },
+            {
+              "linkId": "info",
+              "type": "display",
+              "text": "Info",
+              "required": false,
+              "repeats": false
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "item.required_not_allowed",
+          "linkId": "info"
+        },
+        {
+          "code": "item.repeats_not_allowed",
+          "linkId": "info"
+        }
+      ]
+    },
+    {
+      "name": "required and repeats can be false on a section and a question",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "required": false,
+          "repeats": false,
+          "item": [
+            {
+              "linkId": "q",
+              "type": "boolean",
+              "text": "Q",
+              "required": false,
+              "repeats": false
+            }
+          ]
+        }
+      ],
+      "errors": []
     }
   ]
 }

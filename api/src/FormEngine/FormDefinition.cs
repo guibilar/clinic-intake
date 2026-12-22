@@ -35,8 +35,8 @@ public sealed record FormItem
     public required string LinkId { get; init; }
     public required ItemType Type { get; init; }
     public required string Text { get; init; }
-    public bool Required { get; init; }
-    public bool Repeats { get; init; }
+    public bool? Required { get; init; }
+    public bool? Repeats { get; init; }
     public int? MaxLength { get; init; }
     public IReadOnlyList<AnswerOption>? AnswerOption { get; init; }
     public IReadOnlyList<Condition>? EnableWhen { get; init; }

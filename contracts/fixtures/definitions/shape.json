@@ -1772,6 +1772,464 @@
           }
         ]
       }
+    },
+    {
+      "name": "a linkId that is too long",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "type": "text",
+                "text": "Q2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a code that is too long",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "choice",
+                "text": "Q2",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "code": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "display": "Option"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a maximum length that is too large",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2",
+                "maxLength": 10001
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a fault in the second section only",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              }
+            ]
+          },
+          {
+            "linkId": "Bad Id",
+            "type": "group",
+            "text": "X",
+            "item": [
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a fault in the second option only",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "choice",
+                "text": "Q2",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "code": "a",
+                      "display": "Option"
+                    }
+                  },
+                  {
+                    "valueCoding": {
+                      "code": "b b",
+                      "display": "Option"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "null in the second section only",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              }
+            ]
+          },
+          {
+            "linkId": "s3",
+            "type": "group",
+            "text": "X",
+            "item": [
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2",
+                "maxLength": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a flag that compares with a blank text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/flag-rule",
+                    "extension": [
+                      {
+                        "url": "operator",
+                        "valueCode": "="
+                      },
+                      {
+                        "url": "answer",
+                        "valueString": "  "
+                      },
+                      {
+                        "url": "severity",
+                        "valueCode": "info"
+                      },
+                      {
+                        "url": "message",
+                        "valueString": "M"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "accepted": [
+    {
+      "name": "the longest linkId",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "type": "text",
+                "text": "Q2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the longest code",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "choice",
+                "text": "Q2",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "code": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "display": "Option"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the largest maximum length",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2",
+                "maxLength": 10000
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "the smallest maximum length",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s2",
+            "type": "group",
+            "text": "S2",
+            "item": [
+              {
+                "linkId": "first",
+                "type": "boolean",
+                "text": "First"
+              },
+              {
+                "linkId": "q2",
+                "type": "text",
+                "text": "Q2",
+                "maxLength": 1
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

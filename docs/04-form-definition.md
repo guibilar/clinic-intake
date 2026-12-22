@@ -11,7 +11,7 @@ This is the contract between the backend and every client. It is a restricted su
 | Questionnaire | `resourceType`, `url`, `version`, `title`, `status`, `item`, `extension` |
 | Item | `linkId`, `type`, `text`, `required`, `repeats`, `maxLength`, `answerOption`, `enableWhen`, `enableBehavior`, `item`, `extension` |
 
-Any other field is rejected on publish, so authors never think an ignored rule is active. Only sections contain items. `repeats` is only for choice questions, and `required` is only for questions.
+Any other field is rejected on publish, so authors never think an ignored rule is active. Only sections contain items. `repeats` is only for choice questions, and `required` is only for questions. Information has neither field, not even with the value `false`.
 
 ## Question types
 

@@ -80,6 +80,8 @@ function onlyValue(
 /** Why a value cannot be read as an answer of this kind, or null when it can. */
 export function unreadableReason(value: Value | null, kind: ValueKind): AnswerErrorCode | null {
   if (value?.kind !== kind) return 'answer.wrong_type';
+  // An empty number field in a browser gives NaN.
+  if (Number.isNaN(value.key)) return 'answer.wrong_type';
   if (kind === 'integer' && !Number.isInteger(value.key)) return 'answer.wrong_type';
   if (kind === 'integer' || kind === 'decimal') {
     return Math.abs(value.key as number) > MAX_NUMBER ? 'answer.number_too_large' : null;

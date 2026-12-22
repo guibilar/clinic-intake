@@ -4,6 +4,7 @@ import { EvaluationFixture, listContracts, readContract } from './contracts';
 
 interface ShapeFixture {
   readonly base: object;
+  readonly accepted: readonly { readonly name: string; readonly definition: unknown }[];
   readonly cases: readonly { readonly name: string; readonly definition: unknown }[];
 }
 
@@ -25,6 +26,10 @@ describe('the JSON Schema', () => {
 
   it('accepts the base of the shape cases', () => {
     expectValid(shape.base);
+  });
+
+  it.each(shape.accepted)('accepts: $name', ({ definition }) => {
+    expectValid(definition);
   });
 
   it.each(shape.cases)('rejects: $name', ({ definition }) => {

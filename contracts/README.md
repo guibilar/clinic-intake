@@ -7,7 +7,7 @@ What the backend and every client agree on. The API tests, the web tests, and bo
 | `form-definition.schema.json` | The shape of a published form |
 | `forms/<slug>/<version>.json` | The seeded forms. A published version never changes; add a new file instead. |
 | `fixtures/evaluation/` | Answers with the expected enabled items, errors, and flags. Written by hand. |
-| `fixtures/definitions/shape.json` | Documents that the schema and the server must reject |
+| `fixtures/definitions/shape.json` | Documents that the schema and the server must accept or reject |
 | `fixtures/definitions/rules.json` | Forms with a valid shape, and the rules they break |
 | `fixtures/generated.json` | Random forms with the results of the TypeScript engine. Do not edit. |
 

@@ -76,6 +76,37 @@
       }
     },
     {
+      "name": "empty lists are allowed everywhere",
+      "mode": "draft",
+      "answers": [
+        {
+          "linkId": "one",
+          "answer": [],
+          "item": [
+            {
+              "linkId": "p",
+              "answer": [],
+              "item": []
+            }
+          ]
+        },
+        {
+          "linkId": "two",
+          "item": [
+            {
+              "linkId": "info",
+              "answer": [],
+              "item": []
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "enabled": ["one", "p", "sub", "deep", "two", "info"],
+        "errors": []
+      }
+    },
+    {
       "name": "unknown question",
       "mode": "submit",
       "answers": [

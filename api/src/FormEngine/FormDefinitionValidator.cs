@@ -48,8 +48,12 @@ internal sealed class FormDefinitionValidator
         Check(depth > MaxDepth, DefinitionErrors.TooDeep, item);
         Check(item is { Type: ItemType.Group, Item: null }, DefinitionErrors.EmptySection, item);
         Check(item is { Type: not ItemType.Group, Item: not null }, DefinitionErrors.ChildrenNotAllowed, item);
-        Check(item.Required && kind is null, DefinitionErrors.RequiredNotAllowed, item);
-        Check(item.Repeats && item.Type != ItemType.Choice, DefinitionErrors.RepeatsNotAllowed, item);
+        // FHIR rule que-6: a display item cannot have these fields, not even with the value false.
+        var isDisplay = item.Type == ItemType.Display;
+        Check((item.Required == true && kind is null) || (item.Required is not null && isDisplay),
+            DefinitionErrors.RequiredNotAllowed, item);
+        Check((item.Repeats == true && item.Type != ItemType.Choice) || (item.Repeats is not null && isDisplay),
+            DefinitionErrors.RepeatsNotAllowed, item);
         CheckOptions(item);
         CheckLimits(item, kind);
         CheckConditions(item);
