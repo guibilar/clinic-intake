@@ -46,7 +46,8 @@ cd web && npm ci && npm start         # http://localhost:4200
 | --- | --- |
 | API tests (needs Docker) | `cd api && dotnet test` |
 | Web tests, types, and lint | `cd web && npm test && npm run typecheck && npm run lint` |
-| End to end, against the running system | `cd web && npm run e2e` |
+| Formatting | `cd api && dotnet format`, `cd web && npm run format` |
+| End to end, against the running system | `cd web/e2e && npx playwright install chromium && npm run e2e` |
 | Documentation | `python3 scripts/check-docs.py` |
 
 To add a migration: `cd api && dotnet tool restore && dotnet ef migrations add <Name> --project src/Modules/Access -o Persistence/Migrations`.
