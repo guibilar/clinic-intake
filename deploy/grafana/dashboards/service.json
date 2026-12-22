@@ -643,49 +643,37 @@
         "w": 12,
         "h": 8
       },
-      "type": "timeseries",
+      "type": "bargauge",
       "title": "Slowest routes, p95",
-      "description": "The five slowest routes at each moment.",
+      "description": "The eight slowest routes in the selected time.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "interval": "15s",
       "fieldConfig": {
         "defaults": {
           "unit": "s",
           "min": 0,
           "noValue": "No data yet",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "transparent",
-                "value": null
-              }
-            ]
-          },
-          "custom": {
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "showPoints": "never",
-            "spanNulls": 60000,
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+        "displayMode": "basic",
+        "orientation": "horizontal",
+        "showUnfilled": false,
+        "valueMode": "text",
+        "namePlacement": "left",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         }
       },
       "targets": [
@@ -695,8 +683,9 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(5, histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket{http_route!=\"\"}[1m]))) > 0)",
-          "legendFormat": "{{http_route}}"
+          "instant": true,
+          "legendFormat": "{{http_request_method}} {{http_route}}",
+          "expr": "sort_desc(topk(8, histogram_quantile(0.95, sum by (le, http_route, http_request_method) (rate(http_server_request_duration_seconds_bucket{http_route!=\"\"}[$__range]))) > 0))"
         }
       ]
     },

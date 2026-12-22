@@ -341,7 +341,7 @@
       "gridPos": {
         "x": 0,
         "y": 10,
-        "w": 8,
+        "w": 12,
         "h": 8
       },
       "type": "timeseries",
@@ -424,9 +424,9 @@
     {
       "id": 7,
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 10,
-        "w": 8,
+        "w": 12,
         "h": 8
       },
       "type": "timeseries",
@@ -529,9 +529,9 @@
     {
       "id": 8,
       "gridPos": {
-        "x": 16,
-        "y": 10,
-        "w": 8,
+        "x": 0,
+        "y": 18,
+        "w": 12,
         "h": 8
       },
       "type": "timeseries",
@@ -634,9 +634,9 @@
     {
       "id": 9,
       "gridPos": {
-        "x": 0,
+        "x": 12,
         "y": 18,
-        "w": 8,
+        "w": 12,
         "h": 8
       },
       "type": "timeseries",
@@ -888,8 +888,8 @@
         "h": 4
       },
       "type": "stat",
-      "title": "Largest paint (LCP), p75",
-      "description": "In the selected time. Good is at most 2.5 s.",
+      "title": "LCP, p75",
+      "description": "Time until the largest part of the page is visible. In the selected time. Good is at most 2.5 s.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -950,8 +950,8 @@
         "h": 4
       },
       "type": "stat",
-      "title": "Reaction (INP), p75",
-      "description": "In the selected time. Good is at most 0.2 s.",
+      "title": "INP, p75",
+      "description": "Time until the page reacts to a tap or a key. In the selected time. Good is at most 0.2 s.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1012,8 +1012,8 @@
         "h": 4
       },
       "type": "stat",
-      "title": "Layout shift (CLS), p75",
-      "description": "In the selected time. Good is at most 0.1.",
+      "title": "CLS, p75",
+      "description": "How much the page moves while it loads. In the selected time. Good is at most 0.1.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

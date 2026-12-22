@@ -28,6 +28,10 @@ test('a link still works after a new release removed its script', async ({ page 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Harbor Clinic' })).toBeVisible();
 
+  const reports: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/client-errors')) reports.push(request.postData() ?? '');
+  });
   await page.route('**/chunk-*.js', (route) => route.fulfill({ status: 404 }), { times: 1 });
   await page.evaluate(() => {
     history.pushState({}, '', '/diagnostics');
@@ -35,4 +39,6 @@ test('a link still works after a new release removed its script', async ({ page 
   });
 
   await expect(page.getByRole('heading', { name: 'Diagnostics' })).toBeVisible();
+  // The page solved it, so it is no error to report.
+  expect(reports.filter((report) => !report.includes('"errors":[]'))).toEqual([]);
 });
