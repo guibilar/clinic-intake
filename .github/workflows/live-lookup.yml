@@ -1,0 +1,27 @@
+name: Real medication search
+
+# Tells us when the format of the real service changes. It is not part of a pull request, because its result does not
+# depend on our code alone.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: api } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: api/global.json }
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build --project tests/Host.Tests --filter-class "*LiveLookupTests"
+        env:
+          LIVE_LOOKUP: "1"

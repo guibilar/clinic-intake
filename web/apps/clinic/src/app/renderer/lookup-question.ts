@@ -60,8 +60,8 @@ const UNAVAILABLE = 'The search is unavailable. Type the name instead.';
     }
     @if (hasField()) {
       <p class="hint" [id]="id() + '-hint'">
-        {{ item().repeats ? 'Add one after the other. ' : '' }}Type at least {{ minLength }} letters
-        to search. A public service gets this text, but not who you are.
+        {{ item().repeats ? 'Add one after the other. ' : '' }}Type the whole name to search. A
+        public service gets this text, but not who you are.
       </p>
       <input
         #field
@@ -107,7 +107,6 @@ export class LookupQuestion {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
-  protected readonly minLength = MIN_LENGTH;
   protected readonly id = computed(() => `question-${this.item().linkId}`);
   protected readonly error = computed(() => {
     const error = this.state().visibleError(this.item().linkId);
@@ -174,7 +173,7 @@ export class LookupQuestion {
             !available
               ? UNAVAILABLE
               : count === 0
-                ? 'Nothing found. You can use the name as you typed it.'
+                ? 'No result yet. Type the whole name, or use it as you typed it.'
                 : count === 1
                   ? '1 result'
                   : `${String(count)} results`,

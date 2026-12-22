@@ -181,7 +181,7 @@ describe('LookupQuestion', () => {
   it('says that nothing was found', () => {
     show();
     answer(search('qqq'));
-    expect(status()).toBe('Nothing found. You can use the name as you typed it.');
+    expect(status()).toBe('No result yet. Type the whole name, or use it as you typed it.');
   });
 
   it('sends at most 80 characters and never a half one', () => {

@@ -41,4 +41,4 @@
 
 ## CI
 
-Every pull request runs formatting, static analysis, builds, tests, security scans, bundle-size checks, and documentation link checks. A small scheduled check calls the real RxNorm API to detect format changes; it never blocks a pull request. Load tests run manually or on a schedule, because shared CI machines give unreliable timings.
+Every pull request runs formatting, static analysis, builds, tests, security scans, bundle-size checks, and documentation link checks. A small check calls the real RxNorm API each week to detect format changes; it never blocks a pull request. To run it: `LIVE_LOOKUP=1 dotnet test`. Load tests run manually or on a schedule, because shared CI machines give unreliable timings.

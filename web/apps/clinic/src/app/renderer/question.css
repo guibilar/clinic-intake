@@ -91,7 +91,7 @@ fieldset {
   text-align: left;
 }
 p.hint {
-  margin: 0 0 0.375rem;
+  margin: 0.375rem 0 0.5rem;
 }
 .clear {
   min-height: 2rem;

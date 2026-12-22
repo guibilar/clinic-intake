@@ -50,13 +50,13 @@ public static class SimulatorApp
         await next(context);
     }
 
-    /// <summary>The format of RxNorm: each candidate can appear more than once, and not each one has a name.</summary>
+    /// <summary>Like RxNorm: it finds whole words only, a candidate can come twice, and not each one has a name.</summary>
     private static JsonObject Search(string term, int maxEntries = 20)
     {
         var words = term.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var candidates = Medications.All
             .Where(medication => words.All(word =>
-                medication.Name.Split(' ').Any(part => part.StartsWith(word, StringComparison.OrdinalIgnoreCase))))
+                medication.Name.Split(' ').Any(part => part.Equals(word, StringComparison.OrdinalIgnoreCase))))
             .SelectMany((medication, index) => new[]
             {
                 CandidateOf(medication.Code, medication.Name, index + 1, "RXNORM"),

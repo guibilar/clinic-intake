@@ -40,7 +40,7 @@ public sealed class LookupTests(DatabaseFixture database)
         await using var services = await ServiceStub.StartAsync();
         await using var api = await ApiAsync(services);
         services.Answer = (_, _) => Task.FromResult(ServiceStub.Reply(HttpStatusCode.OK, Candidates(
-            """{"rxcui":"1"}""", """{"rxcui":"2","name":"Two","source":"RXNORM"}""", """{"rxcui":"2","name":"Zwei"}""",
+            """{"rxcui":"1"}""", """{"rxcui":"2","name":"ZWEI","source":"GS"}""", """{"rxcui":"2","name":"Two","source":"RXNORM"}""",
             """{"rxcui":"","name":"No code"}""", """{"name":"No code"}""", """{"rxcui":"3x","name":"Bad code"}""",
             $$"""{"rxcui":"4","name":"{{new string('n', 301)}}"}""", """{"rxcui":"5","name":"  "}""",
             """{"rxcui":"6","name":"Six"}""")));

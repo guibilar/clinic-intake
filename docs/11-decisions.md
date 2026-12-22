@@ -39,6 +39,11 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D33 | A module writes its audit entry into its own open transaction | An action and its entry exist together or not at all | The audit module gets a database connection from its caller |
 | D34 | Tests validate exports with the FHIR implementation of Firely | It is independent of our code and has the official R4 definitions | A larger test dependency; it does not run in production |
 | D35 | The browser turns the days of a filter into points in time | Only the browser knows the time zone of the clinician | Two clinicians in different time zones can see different lists for one day |
+| D36 | The delivery worker runs in the API process | One process to deploy; the lease already allows several workers | Deliveries share the CPU of the API until it becomes a separate process |
+| D37 | A circuit counts only failures, not refusals | A service that answers 422 works, and a pause does not help | A wrong payload is not slowed down |
+| D38 | The medication search asks for whole words | The real search has no prefix search; its name list has no codes and would need its own index | No results while the patient is still in the middle of a word |
+| D39 | The search text counts as an answer while the patient types | Nobody loses an answer because they did not press a button | A half-typed name can be saved, and the clinician sees that it has no code |
+| D40 | A search without a result is not stored in PostgreSQL | The text can be something private and not a medication | Such a text is searched again after a restart or on another instance |
 
 ## Open decisions
 

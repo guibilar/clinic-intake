@@ -98,7 +98,7 @@ Phase 5 is independent of phases 6 and 7, so it can be done before or after them
 
 Requirements: EXT-1 to EXT-6
 
-**Build:** simulator, medication search with fallback and cache, search question type in both engines, delivery outbox and worker, delivery page, and integration metrics and alerts.
+**Build:** simulator, medication search with fallback and cache, search question type in both engines, delivery outbox and worker, delivery page, and integration metrics. The alert rules come with the others in phase 8.
 
 **Exit criteria**
 - A patient completes a form with both external services down.

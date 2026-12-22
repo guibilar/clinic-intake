@@ -18,9 +18,9 @@ Two consequences for developers: a log entry holds the message **template**, not
 
 | Level | Use | Example |
 | --- | --- | --- |
-| Error | A request or job failed unexpectedly | `response.save_failed` |
-| Warning | Unusual, but handled | `definition.unknown_type` |
-| Information | A business event | `staff.signed_in`, `form.published`, `response.submitted`, `response.reviewed` |
+| Error | A request or job failed unexpectedly, or a person must act | `response.save_failed`, `delivery.needs_attention` |
+| Warning | Unusual, but handled | `delivery.attempt_failed` |
+| Information | A business event | `staff.signed_in`, `form.published`, `response.submitted`, `response.reviewed`, `delivery.delivered` |
 | Debug | Local diagnosis, off in production | `rules.evaluated` |
 
 Expected validation failures are metrics, not errors. Autosaves are metrics and sampled traces, not Information logs, because their volume hides useful events.
@@ -30,8 +30,8 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 - W3C trace context flows from the API to the database. Each trace starts at the API: the proxy removes trace headers from outside, so that a client cannot choose an ID or switch off the trace of its own error. A browser error report carries the trace ID of the failed response.
 - Custom spans cover definition loading, rule evaluation, publishing, and submission.
 - SQL parameters are not recorded.
-- External URLs are recorded without the query string, because it contains the search text. This also applies to automatic HTTP instrumentation and proxy logs.
-- A delivery stores the trace ID of its submission, so its later attempts link back to it.
+- A call to an external service has its own span with the service and the outcome. The address is not recorded, because it contains the search text. The automatic HTTP client instrumentation and its logs are off, and the proxy logs the path only.
+- A delivery stores the trace ID of its submission. Each attempt is a new trace, `delivery.send`, with a link to the submission.
 - The collector keeps all error and slow traces, and 10% of the rest.
 
 ## Metrics
@@ -48,11 +48,15 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 | `staff.sign_in.failures` | reason |
 | `rules.evaluation.duration` | operation |
 | `definitions.cache.requests` | hit or miss |
-| `integration.requests`, `integration.duration` | service, outcome |
+| `integration.requests`, `integration.duration` | service, outcome, simulated |
 | `integration.circuit.state` | service |
-| `lookup.fallbacks` | reason |
-| `delivery.pending`, `delivery.oldest_age`, `delivery.attempts` | outcome, for attempts |
+| `lookup.requests` | simulated |
+| `lookup.fallbacks` | reason, simulated |
+| `delivery.attempts` | outcome, simulated |
+| `delivery.pending`, `delivery.needs_attention`, `delivery.oldest_age` | none. Each instance reads the same table, so use the maximum and not the sum. |
 | Database pool use and command duration | operation |
+
+`simulated` is true while an admin plays a failure. The backlog metrics leave out a workspace that plays one.
 
 IDs are never metric labels, because each value creates a new time series.
 
@@ -82,7 +86,7 @@ From phase 8, the client reports uncaught errors, failed saves, unknown types, a
 | Search is degraded | More than 20% fallbacks for 10 minutes |
 | Demo cleanup | No successful run for 2 hours |
 
-Each alert links to a short runbook. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
+The alert rules and the dashboards arrive in phase 8. The metrics for them exist now. Each alert links to a short runbook. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
 
 ## Audit log
 
@@ -95,6 +99,7 @@ The audit log is product data in PostgreSQL, not a log stream. An entry holds ac
 | `response.reviewed` | The first review of a response |
 | `form.published`, `section.published` | One entry for each new version, also for each form of a bulk publish |
 | `form.rolled_back`, `form.activated` | An admin activates an older or a newer version |
+| `delivery.retried` | An admin starts a delivery again |
 
 A refused request, or one that changes nothing, adds no entry. An entry also holds the name of the staff member at that time, and the short name and version of the form or section.
 

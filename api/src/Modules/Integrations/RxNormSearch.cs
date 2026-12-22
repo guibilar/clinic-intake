@@ -110,16 +110,21 @@ internal sealed class RxNormSearch : IMedicationSearch, IDisposable
         try
         {
             var candidates = JsonSerializer.Deserialize<ApproximateMatch>(body)?.Group?.Candidates ?? [];
-            // The best match comes first. A candidate of another vocabulary can have no name.
+            // The best match comes first. The same code comes once for each vocabulary that has it, sometimes without
+            // a name. The name of RxNorm itself is the one that people know.
             var results = candidates
-                .Select(candidate => new Coding
-                {
-                    System = LookupSource.RxNormSystem,
-                    Code = candidate.Code ?? "",
-                    Display = candidate.Name,
-                })
-                .Where(LookupSource.IsResult)
-                .DistinctBy(coding => coding.Code)
+                .Where(candidate => candidate.Code is not null)
+                .GroupBy(candidate => candidate.Code!)
+                .Select(group => group
+                    .OrderByDescending(candidate => candidate.Source == "RXNORM")
+                    .Select(candidate => new Coding
+                    {
+                        System = LookupSource.RxNormSystem,
+                        Code = group.Key,
+                        Display = candidate.Name,
+                    })
+                    .FirstOrDefault(LookupSource.IsResult))
+                .OfType<Coding>()
                 .Take(MaxResults)
                 .Select(coding => new LookupResult(coding.System!, coding.Code, coding.Display!));
             return new MedicationMatches([.. results]);
@@ -143,5 +148,6 @@ internal sealed class RxNormSearch : IMedicationSearch, IDisposable
         [property: JsonPropertyName("candidate")] IReadOnlyList<Candidate>? Candidates);
 
     private sealed record Candidate(
-        [property: JsonPropertyName("rxcui")] string? Code, [property: JsonPropertyName("name")] string? Name);
+        [property: JsonPropertyName("rxcui")] string? Code, [property: JsonPropertyName("name")] string? Name,
+        [property: JsonPropertyName("source")] string? Source);
 }

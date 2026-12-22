@@ -11,7 +11,7 @@ This is the contract between the backend and every client. It is a restricted su
 | Questionnaire | `resourceType`, `url`, `version`, `title`, `status`, `item`, `extension` |
 | Item | `linkId`, `type`, `text`, `required`, `repeats`, `maxLength`, `answerOption`, `enableWhen`, `enableBehavior`, `item`, `extension` |
 
-Any other field is rejected on publish, so authors never think an ignored rule is active. Only sections contain items. `repeats` is only for choice questions, and `required` is only for questions. Information has neither field, not even with the value `false`.
+Any other field is rejected on publish, so authors never think an ignored rule is active. Only sections contain items. `repeats` is only for choice and search questions, and `required` is only for questions. Information has neither field, not even with the value `false`.
 
 ## Question types
 
@@ -24,7 +24,7 @@ Any other field is rejected on publish, so authors never think an ignored rule i
 | Date | `date` | Full date only. Limits through extensions |
 | Yes/no | `boolean` | No answer is different from "no" |
 | Single choice | `choice` | `answerOption.valueCoding` |
-| Search | `open-choice` | From phase 7. A coded result or free text; `repeats` allows several. |
+| Search | `open-choice` | A coded result or free text; `repeats` allows several, and `maxLength` limits the text. It needs exactly one lookup source. |
 | Multiple choice | `choice` with `repeats: true` | Several answers on one item |
 
 ## Example
@@ -80,7 +80,7 @@ Both engines must follow these rules exactly.
 5. Several conditions need `enableBehavior`: `all` or `any`.
 6. Supported operators are `exists`, `=`, `!=`, `>`, `<`, `>=`, and `<=`. Ordering operators apply only to numbers and dates.
 7. For an unanswered question, `=` and the ordering operators are false. `!=` is **true**, as in FHIR.
-8. A search question can be used in a condition only with `exists`.
+8. A search question can be used in a condition or a flag only with `exists`. A coded answer must have the system of the lookup source, a code in its format, and a display text of at most 300 characters. The engine does not check that the code exists.
 9. For multiple choice, `=` is true when at least one answer matches, and `!=` is true when none does.
 10. Text is trimmed before validation, and compared with letter case. Text with only spaces is no answer. Length counts UTF-16 units, as in JavaScript.
 11. A number is from -999,999,999 to 999,999,999, and a decimal has at most 6 decimal places. Within these limits, JavaScript and C# compare numbers identically.
@@ -114,7 +114,7 @@ A new version cannot contain hidden control characters in its texts, because FHI
 | Minimum and maximum | The standard FHIR `minValue` and `maxValue` extensions |
 | No future date | A project extension on a date question, `not-in-future` with the value `true` |
 | Shared section reference | A project extension, in drafts only; publishing removes it |
-| Lookup source | A project extension with a name from a fixed server list, such as `medications`; never a URL |
+| Lookup source | A project extension, `lookup-source`, with a name from a fixed server list, such as `medications`; never a URL |
 | Format version | A project extension on the form, now `1` |
 | Flag rule | A project extension on a question, with a condition, severity (`info` or `important`), and message |
 
@@ -133,7 +133,7 @@ A shared section is a list of questions with a title. A draft uses one exact ver
   "extension": [
     {
       "url": "https://example.org/clinic-intake/fhir/shared-section",
-      "valueCanonical": "https://example.org/clinic-intake/sections/medications|1"
+      "valueCanonical": "https://example.org/clinic-intake/sections/medications|2"
     }
   ]
 }
@@ -148,7 +148,7 @@ Beyond the JSON Schema, publishing checks that:
 - every `linkId` is unique after sections are inserted;
 - every condition refers to an earlier question and uses a matching answer type and valid option;
 - limits are consistent, such as minimum not above maximum;
-- choice questions have options with unique codes;
+- choice questions have options with unique codes, and search questions have one known lookup source;
 - the top level contains only sections, and every section has items;
 - the form contains at least one question.
 

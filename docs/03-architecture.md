@@ -100,8 +100,9 @@ erDiagram
 | `response` | `id`, `workspace_id`, `form_version_id`, `answers` (jsonb), `revision`, `started_at`, `submitted_at`, `reviewed_at`, `reviewed_by` |
 | `patient_session` | `token_hash`, `workspace_id`, `response_id`, `expires_at` |
 | `flag` | `response_id`, `position`, `link_id`, `severity`, `message` |
-| `delivery` | `id`, `workspace_id`, `response_id`, `status`, `attempts`, `next_attempt_at`, `lease_until`, `last_error_code`, `external_id` |
+| `delivery` | `id`, `workspace_id`, `response_id`, `status`, `attempts`, `next_attempt_at` (also the end of a lease), `lease_id`, `last_error_code`, `external_id`, `trace_parent` |
 | `lookup_cache` | `source`, `query`, `results` (jsonb), `expires_at` |
+| `simulator_mode` | `workspace_id`, `service`, `mode`. Only for the demo |
 | `audit_entry` | `id`, `workspace_id`, `staff_id`, `staff_name`, `action`, `target_id`, `slug`, `version`, `occurred_at`, `trace_id` |
 
 `definition` is what clients get. `source_item` is the same content before the shared sections were inserted, so a bulk publish can replace one section. Every workspace-owned table carries `workspace_id`. The lookup cache is shared, because it holds public medication names and no link to a patient.

@@ -224,7 +224,7 @@ test('a patient finds a medication, and types a name when the search fails', asy
   await expect(page.getByRole('heading', { level: 1, name: 'Medications' })).toBeVisible();
   await choose(page, 'Do you take any medication?', 'Yes');
   const field = page.getByRole('textbox', { name: 'Which medication do you take?' });
-  await field.fill('metf');
+  await field.fill('metformin');
   await expect(page.getByText('4 results')).toBeVisible();
   await checkAxe(page);
   await page.getByRole('button', { name: 'metformin 20 MG Oral Tablet' }).click();
