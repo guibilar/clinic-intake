@@ -70,6 +70,17 @@ public sealed class ApiTests(DatabaseFixture database)
     }
 
     [Fact]
+    public async Task A_database_failure_is_logged_once()
+    {
+        await using var api = new ApiFactory(UnreachableDatabase);
+
+        var response = await api.CreateClient().GetAsync("/api/workspace", Cancel);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("request.failed", Assert.Single(api.Logs, entry => entry.LogLevel == LogLevel.Error).EventId.Name);
+    }
+
+    [Fact]
     public async Task Responses_are_not_stored()
     {
         await using var api = new ApiFactory(database.AppConnectionString);

@@ -21,6 +21,7 @@ Target: **500 patients filling forms at the same time**.
 - **Fewer writes.** The client waits 2 seconds after the last change, sends at most one save at a time, and skips a save when nothing changed.
 - **Short transactions.** No network call runs inside a database transaction.
 - **Isolated external calls.** Each service has its own concurrency limit and circuit breaker. Deliveries run in the background and queue in PostgreSQL.
+- **Fewer connections than PostgreSQL accepts.** Each instance opens at most 40 of the 100, so two instances fit. A request waits for a free connection instead of failing.
 - **Bounded work.** Definitions, answers, pages, and request rates all have limits.
 - **Retries with random delay,** so clients do not all return at the same moment after an outage.
 
