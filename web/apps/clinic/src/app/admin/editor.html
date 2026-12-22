@@ -23,7 +23,7 @@
   <!-- Always present, because screen readers announce only a change in an element that they know. -->
   <p role="status">{{ result() }}</p>
 </div>
-<div role="alert" #alerts>
+<div role="alert" class="alerts" #alerts>
   @if (refusal(); as refusal) {
   <p class="message">{{ refusal }}</p>
   } @if (errors().length > 0) {
@@ -50,9 +50,19 @@
   </div>
   }
 </div>
-@if (draft.hasValue()) {
+@if (problem(); as problem) {
+<app-problem-message [problem]="problem" />
+@if (!draft.hasValue()) {
+<button type="button" (click)="loadAgain()">Try again</button>
+} } @if (draft.hasValue()) {
 <label for="title">Title</label>
-<input #name id="title" autocomplete="off" [value]="title()" (input)="title.set(name.value)" />
+<input
+  #name
+  id="title"
+  autocomplete="off"
+  [value]="title()"
+  (input)="studio.edit({ title: name.value })"
+/>
 <div class="views" role="group" aria-label="View">
   @for (choice of views; track choice.view) {
   <button
@@ -72,7 +82,7 @@
   id="items"
   spellcheck="false"
   [value]="text()"
-  (input)="text.set(items.value)"
+  (input)="studio.edit({ text: items.value })"
 ></textarea>
 } @else if (studio.obstacle(); as obstacle) {
 <div class="message">
@@ -94,11 +104,7 @@
 <app-preview />
 } @case ('compare') {
 <app-comparison [version]="publishedNumber()" />
-} } } } @if (problem(); as problem) {
-<app-problem-message [problem]="problem" />
-@if (!draft.hasValue()) {
-<button type="button" (click)="loadAgain()">Try again</button>
-} } @if (dependents().length > 0) {
+} } } } @if (dependents().length > 0) {
 <h2 id="affected">Forms with an older version of this section</h2>
 <p>Patients still see the older version in these forms.</p>
 <ul aria-labelledby="affected">

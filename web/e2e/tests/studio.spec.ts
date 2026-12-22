@@ -80,3 +80,39 @@ test('the studio shows and previews a seeded form with a shared section', async 
   await view(page, 'Changes');
   await expect(page.getByText('This draft is the same as version')).toBeVisible();
 });
+
+test('the studio stays usable with long words, half numbers, and problems far down', async ({
+  page,
+}) => {
+  await signIn(page);
+  await create(page, 'form', `Limits ${run}`, `limits-${run}`);
+  await add(page.locator('main'), 'Section', 'W'.repeat(200));
+  const items = page.getByRole('list', { name: /^Items of W/ });
+  const inSection = page
+    .getByRole('list', { name: 'Sections', exact: true })
+    .getByRole('listitem')
+    .filter({ has: items });
+  await add(inSection, 'Whole number', 'X'.repeat(200));
+
+  // A browser shows "12e" but gives no value for it, so the draft would silently not have it.
+  const maximum = page.getByLabel('Maximum');
+  await maximum.pressSequentially('12e');
+  await maximum.blur();
+  await expect(page.getByRole('status')).toContainText('That was not complete');
+  await expect(maximum).toHaveValue('');
+
+  // A question without a text, so that the check fails while the page is far from its top.
+  await page.getByLabel('Text', { exact: true }).first().fill('');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(page.getByText('Correct these problems')).toBeInViewport();
+
+  for (const name of ['Edit', 'Preview', 'Changes']) {
+    await view(page, name);
+    await checkAxe(page);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+  }
+});

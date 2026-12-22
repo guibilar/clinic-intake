@@ -53,7 +53,9 @@
     The questions come from the shared section “{{ name() }}”. Edit them there, and every form can
     use the new version.
   </p>
-  @if (newerVersion(); as newer) {
+  @if (studio.isMissing(pin)) {
+  <p class="error">Version {{ pin.number }} does not exist.</p>
+  } @if (newerVersion(); as newer) {
   <button type="button" class="secondary" (click)="useVersion(newer)">
     Use version {{ newer }}
   </button>
@@ -106,6 +108,7 @@
         <button
           type="button"
           class="tool"
+          [id]="id('option-up-' + $index)"
           [attr.aria-label]="'Move up: option ' + labelOf(option)"
           [attr.aria-disabled]="$first"
           (click)="$first || moveOption($index)"
@@ -147,6 +150,7 @@
         [id]="id('min')"
         [value]="minimum()"
         (change)="setLimit(minValue, min)"
+        (blur)="studio.restore(min, minimum())"
       />
     </div>
     <div>
@@ -158,6 +162,7 @@
         [id]="id('max')"
         [value]="maximum()"
         (change)="setLimit(maxValue, max)"
+        (blur)="studio.restore(max, maximum())"
       />
     </div>
   </div>
@@ -182,6 +187,7 @@
     [id]="id('length')"
     [value]="item().maxLength ?? ''"
     (change)="setMaxLength(length)"
+    (blur)="studio.restore(length, item().maxLength ?? '')"
   />
   }
   <app-condition-editor [item]="item()" [path]="path()" />

@@ -283,6 +283,70 @@ describe('Studio', () => {
     });
   });
 
+  it('shows the other sections when a draft names a version that does not exist', async () => {
+    const at = (linkId: string, number: number) => ({
+      linkId,
+      type: 'group',
+      extension: [pinExtension({ slug: 'medications', number })],
+    });
+    await show([at('a', 1), at('b', 99)]);
+    api.expectOne('/api/admin/sections/s1/versions/1').flush({ title: 'M', item: MEDICATIONS });
+    api
+      .expectOne('/api/admin/sections/s1/versions/99')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await settle();
+    expect(preview().textContent).toContain('Any medication?');
+    expect(element().textContent).not.toContain('did not load');
+    await open('Medications Shared section, version 99');
+    expect(editor().textContent).toContain('Version 99 does not exist.');
+  });
+
+  it('explains a condition on a question that is missing, later, or of another type', async () => {
+    const when = (question: string, value: object) => [{ question, operator: '=', ...value }];
+    const [smokes = smoking, many] = smoking.item ?? [];
+    const odd = { linkId: 'odd', type: 'date', text: 'Odd' };
+    await show([
+      {
+        ...smoking,
+        item: [
+          { ...smokes, enableWhen: when('gone', { answerBoolean: true }) },
+          { ...many, enableWhen: when('last', { answerBoolean: true }) },
+          { ...odd, enableWhen: when('smokes', { answerInteger: 1 }) },
+          { linkId: 'last', type: 'boolean', text: 'Last' },
+        ],
+      },
+    ]);
+    await open('Do you smoke? Yes or no, conditional');
+    expect(editor().textContent).toContain('This question does not exist.');
+    await open('How many? Whole number, conditional');
+    expect(editor().textContent).toContain('later in the form');
+    await open('Do you smoke? Yes or no, conditional');
+    await open('How many? Whole number, conditional');
+    await open('Odd Date, conditional');
+    expect(chosen('Answer')).toBe('Choose…');
+  });
+
+  it('keeps the focus on an option that moves', async () => {
+    const answerOption = ['a', 'b', 'c'].map((code) => ({ valueCoding: { code, display: code } }));
+    const question = { linkId: 'q', type: 'choice', text: 'Q', answerOption };
+    await show([{ linkId: 's', type: 'group', text: 'S', item: [question] }]);
+    await open('Q One choice');
+    await click('Move up: option c');
+    await click('Move up: option c');
+    expect(document.activeElement).toBe(find('Move up: option c'));
+    const codes = (await saved())[0]?.item?.[0]?.answerOption?.map((o) => o.valueCoding.code);
+    expect(codes).toEqual(['c', 'a', 'b']);
+  });
+
+  it('does not say "saved" after another change', async () => {
+    await show([smoking]);
+    await fill('Title', 'New');
+    await saved();
+    expect(status()).toContain('The draft is saved.');
+    await fill('Title', 'Newer');
+    expect(status()).toBe('');
+  });
+
   it('never gives a new question the ID of a removed one', async () => {
     await show([{ ...smoking, item: [] }], [smoking]);
     await add(lists()[0] ?? editor(), 'Yes or no', 'Smokes');

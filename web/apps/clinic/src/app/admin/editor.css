@@ -16,6 +16,9 @@
 .top p:not(:empty) {
   margin-top: 0.5rem;
 }
+.alerts {
+  scroll-margin-top: 8rem;
+}
 .link {
   min-height: 1.5rem;
   padding: 0;
@@ -67,4 +70,12 @@ aside {
     border: 1px solid var(--line);
     border-radius: 0.75rem;
   }
+}
+/* A message can contain a long text of the form, and must not cover the page. */
+.sticky [role='status'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }

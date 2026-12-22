@@ -1,14 +1,17 @@
 import { DatePipe } from '@angular/common';
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   resource,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DependentForm } from '@clinic-intake/api-client';
@@ -135,10 +138,19 @@ export class Editor {
 
   protected readonly busy = signal(false);
   protected readonly refusal = signal('');
+  /** Counts the checks that found problems. A correction makes the list shorter, and must not move the page. */
+  private readonly failures = signal(0);
   protected readonly outdated = signal(false);
   protected readonly problem = signal<ApiProblem | null>(null);
 
+  private readonly alerts = viewChild.required<ElementRef<HTMLElement>>('alerts');
+
   constructor() {
+    // The actions stay visible on a long page, but the reason why one of them failed is at the top.
+    afterRenderEffect(() => {
+      const failed = this.refusal() !== '' || this.outdated() || this.problem() !== null;
+      if (failed || this.failures()) this.alerts().nativeElement.scrollIntoView();
+    });
     // The session can end before a page is complete, so a new sign-in loads the rest.
     effect(() => {
       if (!this.session.isAdmin()) return;
@@ -192,8 +204,13 @@ export class Editor {
 
   protected save(): Promise<void> {
     return this.run(async () => {
-      if (await this.saveDraft())
-        this.result.set('The draft is saved. Patients do not see it yet.');
+      if (!(await this.saveDraft())) return;
+      // The admin can type during the save.
+      this.result.set(
+        this.changed()
+          ? 'The draft is saved, but without your last changes.'
+          : 'The draft is saved. Patients do not see it yet.',
+      );
     });
   }
 
@@ -201,7 +218,8 @@ export class Editor {
     return this.run(async () => {
       if (!(await this.saveDraft())) return;
       this.errors.set(await this.api.check(this.kind(), this.id()));
-      if (this.errors().length === 0) this.result.set('The draft has no problems.');
+      if (this.errors().length > 0) this.failures.update((count) => count + 1);
+      else this.result.set('The draft has no problems.');
     });
   }
 
@@ -311,6 +329,7 @@ export class Editor {
     } else if (code === 'definition_rejected') {
       const slugs = new Map(this.dependents().map((form) => [form.id, form.slug]));
       this.errors.set(errors.map((e) => ({ ...e, form: e.formId && slugs.get(e.formId) })));
+      this.failures.update((count) => count + 1);
     } else if (code === 'no_changes') {
       this.refusal.set('There is nothing to publish: the published version has the same content.');
     } else if (code === 'not_latest_version') {

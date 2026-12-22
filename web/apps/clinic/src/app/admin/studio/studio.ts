@@ -12,7 +12,7 @@ import {
 import { AdminSection, DefinitionError } from '@clinic-intake/api-client';
 import { FormDefinition, FormItem } from '@clinic-intake/form-engine';
 import { FormState } from '../../renderer/form-state';
-import { AdminApi, Kind } from '../admin-api';
+import { AdminApi, Kind, problemOf } from '../admin-api';
 import { fromText, toText } from '../definition-text';
 import { StaffSession } from '../staff-session';
 import { Content } from './compare';
@@ -94,7 +94,8 @@ export class Studio {
   readonly sections = computed<readonly AdminSection[]>(() =>
     this.library.hasValue() ? this.library.value() : [],
   );
-  private readonly loaded = new Map<string, Content>();
+  /** Null for a version that does not exist. */
+  private readonly loaded = new Map<string, Content | null>();
   /** The sections that this draft uses, as one text, so a change in another part of the draft loads nothing. */
   private readonly pins = computed(() =>
     [
@@ -113,11 +114,9 @@ export class Studio {
         params.split(' ').map(async (key) => {
           const [slug = '', number] = key.split('|');
           const id = ids.get(slug);
-          if (this.loaded.has(key) || !id) return;
-          const content = await this.api
-            .version('sections', id, Number(number))
-            .catch((error: unknown) => this.fail(error));
-          this.loaded.set(key, content as Content);
+          if (key === '' || this.loaded.has(key)) return;
+          const content = await (id ? this.sectionVersion(id, Number(number)) : null);
+          this.loaded.set(key, content);
         }),
       );
       return new Map(this.loaded);
@@ -275,7 +274,7 @@ export class Studio {
   private withSections(items: readonly DraftItem[]): readonly DraftItem[] {
     const contents = this.sectionContents.hasValue()
       ? this.sectionContents.value()
-      : new Map<string, Content>();
+      : new Map<string, Content | null>();
     const complete = (item: DraftItem): DraftItem => {
       const pin = pinOf(item);
       if (!pin) return item.item ? { ...item, item: item.item.map(complete) } : item;
@@ -285,7 +284,10 @@ export class Studio {
       const missing: DraftItem = {
         linkId: `${linkId}-missing`,
         type: 'display',
-        text: 'The questions of this shared section are not loaded.',
+        text:
+          content === null
+            ? 'This version of the shared section does not exist.'
+            : 'The questions of this shared section are not loaded.',
       };
       return { linkId, type, enableWhen, enableBehavior, text, item: content?.item ?? [missing] };
     };
@@ -304,21 +306,48 @@ export class Studio {
     return `Remove ${quote(this.nameOf(item))}${inside}?${warning.join('')}`;
   }
 
+  /** A draft can name a version that nobody published. */
+  isMissing(pin: Pin): boolean {
+    return this.sectionContents.hasValue() && this.sectionContents.value().get(keyOf(pin)) === null;
+  }
+
   conditionTexts(item: DraftItem): string {
     const texts = item.enableWhen?.map((condition) => conditionText(condition, this.find())) ?? [];
     return texts.join(item.enableBehavior === 'any' ? ', or ' : ', and ');
+  }
+
+  /** A field can show a text without a value, such as "12e". The draft does not have it, so it must not stay visible. */
+  restore(field: HTMLInputElement, value: string | number): void {
+    if (!field.validity.badInput) return;
+    field.value = String(value);
+    this.notice.set('That was not complete, so the field has its earlier value again.');
   }
 
   focusField(path: Path, name: string): void {
     this.focus(fieldId(path, name));
   }
 
+  /** The result of an earlier action is not true for the new content. */
+  edit(content: { readonly title?: string; readonly text?: string }): void {
+    if (content.title !== undefined) this.title.set(content.title);
+    if (content.text !== undefined) this.text.set(content.text);
+    this.notice.set('');
+  }
+
   private write(items: readonly DraftItem[]): void {
-    this.text.set(toText(items));
+    this.edit({ text: toText(items) });
   }
 
   private focus(id: string): void {
     afterNextRender(() => document.getElementById(id)?.focus(), { injector: this.injector });
+  }
+
+  private async sectionVersion(id: string, number: number): Promise<Content | null> {
+    try {
+      return (await this.api.version('sections', id, number)) as Content;
+    } catch (error) {
+      return problemOf(error).status === 404 ? null : this.fail(error);
+    }
   }
 
   private fail(error: unknown): never {
@@ -336,7 +365,11 @@ function keyOf({ slug, number }: Pin): string {
   return `${slug}|${String(number)}`;
 }
 
-/** The renderer needs a text, which a draft can miss. */
+/** A draft can miss a text, but the renderer uses it as the name of a field or a section. */
 function toFormItem(item: DraftItem): FormItem {
-  return { ...item, text: item.text ?? '', item: item.item?.map(toFormItem) };
+  return {
+    ...item,
+    text: item.text?.trim() ? item.text : '(no text)',
+    item: item.item?.map(toFormItem),
+  };
 }

@@ -1,5 +1,6 @@
 :host {
   display: block;
+  overflow-wrap: anywhere;
   margin: 1.5rem 0;
 }
 .label {

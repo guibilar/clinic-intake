@@ -76,7 +76,7 @@ export class ItemEditor {
   protected readonly newerVersion = computed(() => {
     const pin = this.pin();
     const latest = this.studio.sections().find(({ slug }) => slug === pin?.slug)?.latestVersion;
-    return pin && latest && latest > pin.number ? latest : null;
+    return pin && latest && (latest > pin.number || this.studio.isMissing(pin)) ? latest : null;
   });
   protected readonly minimum = computed(() => limitOf(this.item(), MIN_VALUE));
   protected readonly maximum = computed(() => limitOf(this.item(), MAX_VALUE));
@@ -94,7 +94,10 @@ export class ItemEditor {
 
   protected useVersion(number: number): void {
     const pin = this.pin();
-    if (pin) this.set({ extension: [pinExtension({ ...pin, number })] });
+    if (!pin) return;
+    this.set({ extension: [pinExtension({ ...pin, number })] });
+    // The button disappears, and the focus must not disappear with it.
+    this.studio.focusField(this.path(), 'toggle');
   }
 
   protected setLimit(url: string, field: HTMLInputElement): void {
@@ -148,6 +151,7 @@ export class ItemEditor {
   protected moveOption(index: number): void {
     this.setOptions((options) => swap(options, index, index - 1));
     this.studio.notice.set(`Moved to position ${String(index)}.`);
+    this.studio.focusField(this.path(), `option-up-${String(index - 1)}`);
   }
 
   private setOptions(change: (options: readonly AnswerOption[]) => readonly AnswerOption[]): void {

@@ -84,6 +84,9 @@ const EXISTENCE: readonly Test[] = ['answered', 'unanswered'];
                       [id]="id('value-' + $index)"
                       (change)="setValue($index, { answerBoolean: yes.value === 'true' })"
                     >
+                      @if (row.condition.answerBoolean === undefined) {
+                        <option selected>Choose…</option>
+                      }
                       <option value="true" [selected]="row.condition.answerBoolean === true">
                         Yes
                       </option>
@@ -131,6 +134,7 @@ const EXISTENCE: readonly Test[] = ['answered', 'unanswered'];
                       [id]="id('value-' + $index)"
                       [value]="row.condition.answerDate ?? ''"
                       (change)="readField($index, asked, date)"
+                      (blur)="studio.restore(date, row.condition.answerDate ?? '')"
                     />
                   }
                   @default {
@@ -141,6 +145,12 @@ const EXISTENCE: readonly Test[] = ['answered', 'unanswered'];
                       [id]="id('value-' + $index)"
                       [value]="row.condition.answerInteger ?? row.condition.answerDecimal ?? ''"
                       (change)="readField($index, asked, number)"
+                      (blur)="
+                        studio.restore(
+                          number,
+                          row.condition.answerInteger ?? row.condition.answerDecimal ?? ''
+                        )
+                      "
                     />
                   }
                 }
@@ -155,7 +165,15 @@ const EXISTENCE: readonly Test[] = ['answered', 'unanswered'];
           >
             ×
           </button>
-          @if (!row.isComplete) {
+          @if (row.isBroken) {
+            <p class="hint">
+              {{
+                row.question
+                  ? 'Patients answer this question later in the form. Choose an earlier one.'
+                  : 'This question does not exist. Choose another one.'
+              }}
+            </p>
+          } @else if (!row.isComplete) {
             <p class="hint">
               This condition is not complete, so patients would never see the item.
             </p>
@@ -175,7 +193,7 @@ const EXISTENCE: readonly Test[] = ['answered', 'unanswered'];
   `,
 })
 export class ConditionEditor {
-  private readonly studio = inject(Studio);
+  protected readonly studio = inject(Studio);
   readonly item = input.required<DraftItem>();
   readonly path = input.required<Path>();
 
@@ -197,6 +215,7 @@ export class ConditionEditor {
         test,
         tests: testsFor(question, test),
         isEarlier: earlier.has(condition.question),
+        isBroken: condition.question !== '' && !earlier.has(condition.question),
         isComplete: isComplete(condition),
         option:
           question?.answerOption?.findIndex(

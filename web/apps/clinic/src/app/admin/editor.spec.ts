@@ -94,6 +94,7 @@ describe('Editor', () => {
     type('#title', 'One two');
     await answer(api.expectOne(`${PATH}/draft`), null, '"2"');
     expect(field<HTMLInputElement>('#title').value).toBe('One two');
+    expect(field('[role=status]').textContent).toContain('without your last changes');
     await click('Save draft');
     const second = api.expectOne(`${PATH}/draft`);
     expect(second.request.headers.get('If-Match')).toBe('"2"');
