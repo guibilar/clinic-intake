@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: phase 5 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. The page for clinicians arrives in phase 6. See the [roadmap](docs/10-roadmap.md).
+> **Status: phase 6 of 9.** A patient can answer a form and submit it. An admin can edit a form without JSON, preview it, publish it, and take a version back. A clinician can read, review, and export the answers. External services arrive in phase 7. See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
@@ -40,6 +40,14 @@ An admin edits questions, conditions, and limits beside a live preview. The prev
 
 New patients get a published version at once. Patients with an open form keep the version that they started.
 
+## The clinician
+
+| Submitted forms | One response | The audit log |
+| --- | --- | --- |
+| <img src="docs/images/clinic-list.png" width="240" alt="The list of submitted forms on a phone, with filters, the number of flags, and who reviewed each form"> | <img src="docs/images/clinic-summary.png" width="240" alt="One response: the answers with a flag come first, the important one at the top"> | <img src="docs/images/admin-audit.png" width="240" alt="The audit log, which shows who read, reviewed, or submitted which response"> |
+
+A response always shows the questions that the patient saw, also after the form changed. The export is a FHIR R4 resource, and an independent validator checks it on each test run.
+
 ## Run it
 
 You need Docker with Compose. From the repository root:
@@ -51,7 +59,7 @@ docker compose up --build --wait
 | Address | What it is |
 | --- | --- |
 | <http://localhost:8080> | The application |
-| <http://localhost:8080/admin> | The staff pages. Sign in as `admin@example.org` with the password `local-staff` |
+| <http://localhost:8080/admin> | The staff pages. Sign in as `admin@example.org` or `clinician@example.org`, with the password `local-staff` |
 | <http://localhost:8080/diagnostics> | Causes an error on purpose and shows its ID |
 | <http://localhost:3000> | Grafana, with logs, traces, and metrics |
 

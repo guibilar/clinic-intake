@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Modules/Access/ClinicIntake.Modules.Access.csproj" />
+    <ProjectReference Include="../Modules/Audit/ClinicIntake.Modules.Audit.csproj" />
     <ProjectReference Include="../Modules/Forms/ClinicIntake.Modules.Forms.csproj" />
     <ProjectReference Include="../Modules/Intake/ClinicIntake.Modules.Intake.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

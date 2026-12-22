@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ClinicIntake.Modules.Intake;
 
-/// <summary>Patient sessions, responses, and flags.</summary>
+/// <summary>Patient sessions, responses, flags, and reviews.</summary>
 public static class IntakeModule
 {
     private const int MaxAnswerBytes = 128 * 1024;
@@ -48,7 +48,19 @@ public static class IntakeModule
             .WithName("submitResponse")
             .AllowAnonymous()
             .ProducesChangeProblems();
+        MapClinic(endpoints.MapGroup("/api/clinic").RequireAuthorization(StaffRoles.Clinician));
         return endpoints;
+    }
+
+    private static void MapClinic(RouteGroupBuilder clinic)
+    {
+        clinic.MapGet("/responses", ClinicEndpoints.ListAsync).WithName("listResponses");
+        clinic.MapGet("/responses/{id:guid}", ClinicEndpoints.ReadAsync).WithName("readResponse");
+        clinic.MapPost("/responses/{id:guid}/review", ClinicEndpoints.ReviewAsync).WithName("reviewResponse");
+        clinic.MapGet("/responses/{id:guid}/fhir", ClinicEndpoints.ExportAsync)
+            .WithName("exportResponse")
+            .Produces<object>(StatusCodes.Status200OK, contentType: ClinicEndpoints.FhirJson)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     public static async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)

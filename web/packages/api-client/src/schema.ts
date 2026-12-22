@@ -36,6 +36,22 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly '/api/admin/audit': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get: operations['listAuditEntries'];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
   readonly '/api/forms': {
     readonly parameters: {
       readonly query?: never;
@@ -340,6 +356,70 @@ export interface paths {
     readonly patch?: never;
     readonly trace?: never;
   };
+  readonly '/api/clinic/responses': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get: operations['listResponses'];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly '/api/clinic/responses/{id}': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get: operations['readResponse'];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly '/api/clinic/responses/{id}/review': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get?: never;
+    readonly put?: never;
+    readonly post: operations['reviewResponse'];
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
+  readonly '/api/clinic/responses/{id}/fhir': {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly get: operations['exportResponse'];
+    readonly put?: never;
+    readonly post?: never;
+    readonly delete?: never;
+    readonly options?: never;
+    readonly head?: never;
+    readonly patch?: never;
+    readonly trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -373,6 +453,36 @@ export interface components {
       readonly valueCoding?: components['schemas']['Coding'];
     };
     readonly AnswersRequest: {
+      readonly answers: readonly components['schemas']['ResponseItem'][];
+    };
+    readonly AuditEntryView: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: date-time */
+      readonly occurredAt: string;
+      readonly action: string;
+      readonly staffName?: string;
+      /** Format: uuid */
+      readonly targetId: string;
+      readonly slug: string;
+      /** Format: int32 */
+      readonly version: number;
+      readonly traceId?: string;
+    };
+    readonly ClinicResponse: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly formVersionId: string;
+      readonly formTitle: string;
+      /** Format: int32 */
+      readonly formVersion: number;
+      /** Format: date-time */
+      readonly submittedAt: string;
+      /** Format: date-time */
+      readonly reviewedAt?: string;
+      readonly reviewedBy?: string;
+      readonly flags: readonly components['schemas']['Flag'][];
       readonly answers: readonly components['schemas']['ResponseItem'][];
     };
     readonly Coding: {
@@ -409,6 +519,12 @@ export interface components {
       /** @description Items as in form-definition.schema.json, or references to shared sections. Can be incomplete. */
       readonly item: readonly unknown[];
     };
+    /** @description The severity is "important" or "info". */
+    readonly Flag: {
+      readonly linkId: string;
+      readonly severity: string;
+      readonly message: string;
+    };
     readonly FormSummary: {
       /** Format: uuid */
       readonly id: string;
@@ -423,6 +539,14 @@ export interface components {
       readonly publishedAt: string;
       readonly publishedBy?: string;
       readonly active: boolean;
+    };
+    readonly PageOfAuditEntryView: {
+      readonly items: readonly components['schemas']['AuditEntryView'][];
+      readonly next?: string;
+    };
+    readonly PageOfResponseSummary: {
+      readonly items: readonly components['schemas']['ResponseSummary'][];
+      readonly next?: string;
     };
     readonly ProblemDetails: {
       readonly type?: string;
@@ -452,6 +576,22 @@ export interface components {
       readonly item?: readonly components['schemas']['ResponseItem'][];
       readonly answer?: readonly components['schemas']['Answer'][];
     };
+    readonly ResponseSummary: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly formTitle: string;
+      /** Format: int32 */
+      readonly formVersion: number;
+      /** Format: date-time */
+      readonly submittedAt: string;
+      /** Format: date-time */
+      readonly reviewedAt?: string;
+      readonly reviewedBy?: string;
+      /** Format: int32 */
+      readonly importantFlags: number;
+      /** Format: int32 */
+      readonly otherFlags: number;
+    };
     readonly ResponseView: {
       /** Format: uuid */
       readonly id: string;
@@ -463,6 +603,11 @@ export interface components {
       readonly submittedAt?: string;
       /** Format: date-time */
       readonly expiresAt: string;
+    };
+    readonly Review: {
+      /** Format: date-time */
+      readonly reviewedAt: string;
+      readonly reviewedBy: string;
     };
     readonly SectionVersionSummary: {
       /** Format: int32 */
@@ -635,6 +780,38 @@ export interface operations {
           readonly [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  readonly listAuditEntries: {
+    readonly parameters: {
+      readonly query?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/json': components['schemas']['PageOfAuditEntryView'];
+        };
       };
       /** @description Any other problem */
       readonly default: {
@@ -1734,6 +1911,144 @@ export interface operations {
       };
       /** @description Precondition Required */
       readonly 428: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  readonly listResponses: {
+    readonly parameters: {
+      readonly query?: {
+        readonly form?: string;
+        readonly from?: string;
+        readonly before?: string;
+        readonly flag?: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+      };
+      readonly header?: never;
+      readonly path?: never;
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/json': components['schemas']['PageOfResponseSummary'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  readonly readResponse: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/json': components['schemas']['ClinicResponse'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  readonly reviewResponse: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/json': components['schemas']['Review'];
+        };
+      };
+      /** @description Any other problem */
+      readonly default: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  readonly exportResponse: {
+    readonly parameters: {
+      readonly query?: never;
+      readonly header?: never;
+      readonly path: {
+        readonly id: string;
+      };
+      readonly cookie?: never;
+    };
+    readonly requestBody?: never;
+    readonly responses: {
+      /** @description OK */
+      readonly 200: {
+        headers: {
+          readonly [name: string]: unknown;
+        };
+        content: {
+          readonly 'application/fhir+json': Record<string, never>;
+        };
+      };
+      /** @description Not Found */
+      readonly 404: {
         headers: {
           readonly [name: string]: unknown;
         };

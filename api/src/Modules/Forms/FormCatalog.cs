@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using ClinicIntake.FormEngine;
@@ -16,12 +17,18 @@ public interface IFormCatalog
     Task<PublishedForm?> FindActiveAsync(Guid formId, CancellationToken cancellationToken);
 
     Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken);
+
+    /// <summary>All versions of a form. None when the form does not exist.</summary>
+    Task<List<Guid>> FindVersionIdsAsync(Guid formId, CancellationToken cancellationToken);
 }
 
 /// <param name="Definition">The complete definition, with flag rules.</param>
 /// <param name="PatientJson">The definition as JSON for a patient, without flag rules.</param>
 public sealed record PublishedForm(
-    Guid VersionId, Guid FormId, string Slug, FormDefinition Definition, ReadOnlyMemory<byte> PatientJson);
+    Guid VersionId, Guid FormId, string Slug, FormDefinition Definition, ReadOnlyMemory<byte> PatientJson)
+{
+    public int Number => int.Parse(Definition.Version, CultureInfo.InvariantCulture);
+}
 
 internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace workspace, FormVersionCache cache)
     : IFormCatalog
@@ -35,6 +42,12 @@ internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace wor
             .SingleOrDefaultAsync(cancellationToken);
         return versionId is { } id ? await FindVersionAsync(id, cancellationToken) : null;
     }
+
+    public Task<List<Guid>> FindVersionIdsAsync(Guid formId, CancellationToken cancellationToken) => (
+        from version in database.Versions
+        join form in database.Forms on version.FormId equals form.Id
+        where form.Id == formId && form.WorkspaceId == workspace.Id
+        select version.Id).ToListAsync(cancellationToken);
 
     public async Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken)
     {

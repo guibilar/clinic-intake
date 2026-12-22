@@ -3,6 +3,7 @@
     <Project Path="src/FormEngine/ClinicIntake.FormEngine.csproj" />
     <Project Path="src/Host/ClinicIntake.Host.csproj" />
     <Project Path="src/Modules/Access/ClinicIntake.Modules.Access.csproj" />
+    <Project Path="src/Modules/Audit/ClinicIntake.Modules.Audit.csproj" />
     <Project Path="src/Modules/Forms/ClinicIntake.Modules.Forms.csproj" />
     <Project Path="src/Modules/Intake/ClinicIntake.Modules.Intake.csproj" />
   </Folder>

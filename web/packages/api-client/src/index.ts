@@ -18,3 +18,8 @@ export type FormVersion = Schemas['FormVersionSummary'];
 export type SectionVersion = Schemas['SectionVersionSummary'];
 export type PublishedVersion = Schemas['PublishedVersion'];
 export type DependentForm = Schemas['DependentForm'];
+export type AuditEntry = Schemas['AuditEntryView'];
+
+export type ResponseSummary = Schemas['ResponseSummary'];
+export type ClinicResponse = Schemas['ClinicResponse'];
+export type Review = Schemas['Review'];

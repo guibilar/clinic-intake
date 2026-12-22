@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiProblem, toApiProblem } from '../core/api-problem';
+import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
-import { AdminApi, Kind, problemOf } from './admin-api';
-import { FocusOnShow } from './focus-on-show';
-import { StaffSession } from './staff-session';
+import { FocusOnShow } from '../staff/focus-on-show';
+import { StaffSession } from '../staff/staff-session';
+import { AdminApi, Kind } from './admin-api';
 
 const REFUSALS: Partial<Record<string, string>> = {
   slug_taken: 'This name is already in use.',
@@ -72,12 +72,13 @@ const REFUSALS: Partial<Record<string, string>> = {
     } @else if (all.isLoading()) {
       <p role="status">Loading…</p>
     }
+    <p><a routerLink="/admin/audit">Audit log</a></p>
     @if (problem(); as problem) {
       <app-problem-message [problem]="problem" />
       <button type="button" (click)="all.reload()">Try again</button>
     }
   `,
-  styleUrl: './admin.css',
+  styleUrl: '../staff/staff.css',
 })
 export class Overview {
   private readonly api = inject(AdminApi);

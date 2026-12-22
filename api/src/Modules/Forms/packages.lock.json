@@ -218,6 +218,14 @@
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
+      },
+      "clinicintake.modules.audit": {
+        "type": "Project",
+        "dependencies": {
+          "ClinicIntake.Modules.Access": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
+        }
       }
     }
   }

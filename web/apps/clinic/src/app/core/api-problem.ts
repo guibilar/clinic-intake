@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { DefinitionError } from '@clinic-intake/api-client';
 
 /** What a page can show about a failed request. */
 export interface ApiProblem {
@@ -22,5 +23,20 @@ export function toApiProblem(error: unknown): ApiProblem {
     unreachable:
       traceId === null && (response === null || response.status === 0 || response.status >= 502),
     traceId,
+  };
+}
+
+/** The stable code and the errors of a problem from the API. */
+export function problemOf(error: unknown): {
+  readonly status: number;
+  readonly code: string;
+  readonly errors: readonly (DefinitionError & { readonly formId?: string })[];
+} {
+  const response = error instanceof HttpErrorResponse ? error : null;
+  const body = response?.error as { code?: unknown; errors?: unknown } | null | undefined;
+  return {
+    status: response?.status ?? 0,
+    code: typeof body?.code === 'string' ? body.code : '',
+    errors: Array.isArray(body?.errors) ? (body.errors as DefinitionError[]) : [],
   };
 }

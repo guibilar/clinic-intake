@@ -1,17 +1,18 @@
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   AdminForm,
   AdminSection,
+  AuditEntry,
   DefinitionError,
   DependentForm,
   DraftContent,
   FormVersion,
   PublishedVersion,
   SectionVersion,
-  Staff,
 } from '@clinic-intake/api-client';
 import { firstValueFrom, map, Observable } from 'rxjs';
+import { Page } from '../staff/paged-list';
 
 /** Forms and shared sections have the same endpoints for drafts and versions. */
 export type Kind = 'forms' | 'sections';
@@ -27,21 +28,6 @@ const timeout = 15_000;
 export class AdminApi {
   private readonly http = inject(HttpClient);
 
-  /** Null when nobody is signed in. */
-  staff(): Promise<Staff | null> {
-    return firstValueFrom(this.http.get<Staff | null>('/api/staff/session', { timeout }));
-  }
-
-  signIn(email: string, password: string): Promise<Staff> {
-    return firstValueFrom(
-      this.http.post<Staff>('/api/staff/session', { email, password }, { timeout }),
-    );
-  }
-
-  async signOut(): Promise<void> {
-    await firstValueFrom(this.http.delete('/api/staff/session', { timeout }));
-  }
-
   forms(): Promise<readonly AdminForm[]> {
     return firstValueFrom(this.http.get<readonly AdminForm[]>('/api/admin/forms', { timeout }));
   }
@@ -50,6 +36,12 @@ export class AdminApi {
     return firstValueFrom(
       this.http.get<readonly AdminSection[]>('/api/admin/sections', { timeout }),
     );
+  }
+
+  /** The newest entry first. */
+  audit(cursor?: string): Promise<Page<AuditEntry>> {
+    const params: Record<string, string> = cursor ? { cursor } : {};
+    return firstValueFrom(this.http.get<Page<AuditEntry>>('/api/admin/audit', { params, timeout }));
   }
 
   create(kind: Kind, slug: string, title: string): Promise<{ readonly id: string }> {
@@ -141,21 +133,6 @@ export class AdminApi {
       ),
     );
   }
-}
-
-/** The stable code and the errors of a problem from the API. */
-export function problemOf(error: unknown): {
-  readonly status: number;
-  readonly code: string;
-  readonly errors: readonly (DefinitionError & { readonly formId?: string })[];
-} {
-  const response = error instanceof HttpErrorResponse ? error : null;
-  const body = response?.error as { code?: unknown; errors?: unknown } | null | undefined;
-  return {
-    status: response?.status ?? 0,
-    code: typeof body?.code === 'string' ? body.code : '',
-    errors: Array.isArray(body?.errors) ? (body.errors as DefinitionError[]) : [],
-  };
 }
 
 /** The ID comes from the address of the page, so it can contain anything. */

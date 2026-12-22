@@ -104,14 +104,16 @@ public sealed class StaffTests(DatabaseFixture database)
         Assert.Equal(HttpStatusCode.Unauthorized, (await stranger.GetAsync(AdminForms)).StatusCode);
     }
 
-    /// <summary>All admin endpoints, also the ones that a later phase adds.</summary>
-    [Fact]
-    public async Task Only_an_admin_reaches_the_admin_endpoints()
+    /// <summary>All staff endpoints, also the ones that a later phase adds. An admin cannot read answers.</summary>
+    [Theory]
+    [InlineData("/api/admin/", "clinician")]
+    [InlineData("/api/clinic/", "admin")]
+    public async Task Staff_reach_only_the_endpoints_of_their_role(string prefix, string otherRole)
     {
         await using var api = await ApiAsync();
         var nobody = new StaffClient(api.CreateClient());
-        var clinician = await StaffClient.SignedInAsync(api, "clinician");
-        var endpoints = Endpoints(api).Where(endpoint => PathOf(endpoint).StartsWith("/api/admin/", StringComparison.Ordinal));
+        var other = await StaffClient.SignedInAsync(api, otherRole);
+        var endpoints = Endpoints(api).Where(endpoint => PathOf(endpoint).StartsWith(prefix, StringComparison.Ordinal));
 
         Assert.NotEmpty(endpoints);
         foreach (var endpoint in endpoints)
@@ -122,7 +124,7 @@ public sealed class StaffTests(DatabaseFixture database)
             var body = new JsonObject();
 
             var unknown = await nobody.SendAsync(method, path, body);
-            var wrongRole = await clinician.SendAsync(method, path, body);
+            var wrongRole = await other.SendAsync(method, path, body);
 
             Assert.Equal((HttpStatusCode.Unauthorized, "not_signed_in"), (unknown.StatusCode, await CodeAsync(unknown)));
             Assert.Equal((HttpStatusCode.Forbidden, "role_not_allowed"), (wrongRole.StatusCode, await CodeAsync(wrongRole)));

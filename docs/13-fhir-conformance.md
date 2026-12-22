@@ -51,6 +51,16 @@ The project extensions have no published `StructureDefinition`. A general FHIR t
 - A limit cannot depend on another answer or on a number of days from today. R4 has no fixed value for "today", so `not-in-future` is an own extension.
 - An option such as "None of these" does not exclude the others. FHIR has an extension for this, `questionnaire-optionExclusive`.
 
+## Exported responses
+
+An export is a `QuestionnaireResponse` with the status `completed`.
+
+- `questionnaire` holds the address and the version of the form, such as `…|2`.
+- Items are in the order of the form, with the question text and the option labels of that version. A question without an answer is left out.
+- FHIR forbids most control characters and white space at the ends of a text. The export removes them; the stored answer stays as it is.
+- Flags are not part of the export, because R4 has no standard place for them.
+
 ## How it was checked
 
-The seeded forms load in an independent FHIR library (`fhir.resources`, R4B model, where `Questionnaire` has the same fields). This was a manual check in phase 2. Phase 6 adds an independent R4 validator for exported responses.
+- **Forms:** the seeded forms load in an independent FHIR library (`fhir.resources`, R4B model, where `Questionnaire` has the same fields). This was a manual check in phase 2.
+- **Exports:** on each test run, the R4 validator of Firely checks an export of every accepted submission in the shared fixtures, against the official definitions. A second test makes sure that it finds a wrong resource.

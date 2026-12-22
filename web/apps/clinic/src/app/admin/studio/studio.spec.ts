@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Editor } from '../editor';
-import { StaffSession } from '../staff-session';
+import { StaffSession } from '../../staff/staff-session';
 import { DraftItem, pinExtension } from './draft-items';
 
 const PATH = '/api/admin/forms/f1';

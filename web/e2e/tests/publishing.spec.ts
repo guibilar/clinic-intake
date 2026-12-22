@@ -135,8 +135,8 @@ test('a clinician cannot open the editor', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('not correct');
   await page.getByLabel('Password').fill('local-staff');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'You have no access' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Forms and sections' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Submitted forms' })).toBeVisible();
+  await expect(page).toHaveURL(/\/clinic$/);
 
   // An address of an editor has no editor for a clinician, and leaving it must still work.
   await page.goto('/admin/forms/00000000-0000-0000-0000-000000000000');

@@ -34,6 +34,9 @@
 - If the worker stops after sending but before recording success, the destination still has one record.
 - A rolled-back submission leaves no delivery.
 - The marker value, also used as a medication search, never appears in logs, traces, metrics, or audit entries.
+- An old response shows and exports the question text of its own version.
+- Each audited action creates exactly one entry, also with concurrent requests. When the entry fails, the action does not happen and no answer is sent.
+- An independent R4 validator accepts the export of every accepted submission in the fixtures.
 - Both renderers show the same questions for each seeded form.
 
 ## CI

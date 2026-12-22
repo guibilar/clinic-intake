@@ -39,7 +39,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `/api/admin/sections/...` | The same draft and version operations for shared sections, which have no active version |
 | `GET /api/admin/sections/{id}/dependents` | Active forms with an older version of the section |
 | `POST /api/admin/sections/{id}/publish-dependents` | Publish all affected forms |
-| `GET /api/admin/audit` | Audit log |
+| `GET /api/admin/audit?cursor=&limit=` | Audit log, newest entry first |
 | `GET /api/admin/deliveries` | Delivery status and attempts, without answers |
 | `POST /api/admin/deliveries/{id}/retry` | Retry a delivery that needs attention |
 | `PUT /api/admin/integrations/{name}/simulator-mode` | Demo only: change the failure mode |
@@ -48,8 +48,8 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /api/clinic/responses` | List submitted responses |
-| `GET /api/clinic/responses/{id}` | Read one response with its questions and flags |
+| `GET /api/clinic/responses?form=&from=&before=&flag=&cursor=&limit=` | List submitted responses, newest first |
+| `GET /api/clinic/responses/{id}` | Read one response: answers, flags, and the ID of its form version |
 | `POST /api/clinic/responses/{id}/review` | Mark as reviewed |
 | `GET /api/clinic/responses/{id}/fhir` | FHIR export |
 
@@ -67,10 +67,12 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 - **Errors** use Problem Details (RFC 9457) with a stable `code` and `traceId`, whatever the client accepts. An error from the proxy (413, 503) has no `traceId`. Validation errors list the `linkId`, and the `formId` in a bulk publish, but never the rejected value.
 - **Concurrent edits** use `ETag` and `If-Match`. A missing header returns 428; an old one returns 412. The tag names the response and its revision, so a tab with an earlier form cannot save into a new one.
 - **Publishing** needs the revision of the draft, so nobody publishes a change that they have not seen. A draft with the content of the active version returns 409 (`no_changes`), which also stops a double click.
-- **Submit is idempotent.** Submitting a submitted response returns its existing result.
+- **Submit and review are idempotent.** The second request returns the existing result and adds no audit entry.
 - **Drafts** can be incomplete, and can break a limit, such as a maximum, so that one wrong number does not stop the save of other answers. A wrong type, an unknown option, or an answer to a disabled question is rejected at once.
 - **A list of errors** has at most 100 entries.
 - **Lists** use cursor pagination, 50 items by default and 100 at most.
+- **The list of responses** shows how many flags a response has, but no answer and no flag message, because a message repeats what the patient said. `form` finds all versions of a form, `flag` is `any` or `important`, and `from` (inclusive) and `before` (exclusive) are points in time.
+- **Each read of a response** adds an audit entry, and so does each export. A client that shows a review uses the answer of the `POST` and does not read the response again.
 - **Caching:** a definition's content is immutable, so its response is cacheable for a year. Everything else, with all answers, is never stored (`no-store`).
 - **Rate limits** return 429 with `Retry-After`.
 

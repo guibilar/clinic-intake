@@ -1,5 +1,6 @@
 using ClinicIntake.Host.Tests;
 using ClinicIntake.Modules.Access;
+using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake;
 using DotNet.Testcontainers.Builders;
@@ -37,6 +38,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
     public async Task MigrateAsync()
     {
         await AccessModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
+        await AuditModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
         await FormsModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);
         await FormsModule.SeedAsync(OwnerConnectionString, AccessModule.SeededWorkspaceId, CancellationToken.None);
         await IntakeModule.MigrateAsync(OwnerConnectionString, CancellationToken.None);

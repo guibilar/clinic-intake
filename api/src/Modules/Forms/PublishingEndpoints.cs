@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using ClinicIntake.FormEngine;
 using ClinicIntake.Modules.Access;
+using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -14,7 +15,12 @@ namespace ClinicIntake.Modules.Forms;
 /// cannot create the same version number.
 /// </summary>
 internal sealed class PublishingEndpoints(
-    FormsDbContext database, ICurrentWorkspace workspace, ICurrentStaff staff, TimeProvider time, FormsEvents events)
+    FormsDbContext database,
+    ICurrentWorkspace workspace,
+    ICurrentStaff staff,
+    TimeProvider time,
+    IAuditLog audit,
+    FormsEvents events)
 {
     public static Task<Results<Created<PublishedVersion>, ProblemHttpResult>> PublishFormAsync(
         Guid id, PublishingEndpoints publishing, HttpRequest request, CancellationToken cancellationToken) =>
@@ -142,6 +148,7 @@ internal sealed class PublishingEndpoints(
 
         var version = Add(form, number, definition, content.Item, composed.Sections);
         await SaveAndActivateAsync([(form, version)], cancellationToken);
+        await AuditAsync(AuditActions.FormPublished, form.Id, form.Slug, number, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         events.FormPublished(form, number, staff.Id);
         return TypedResults.Created($"/api/form-versions/{version.Id}", new PublishedVersion(version.Id, number));
@@ -188,6 +195,7 @@ internal sealed class PublishingEndpoints(
         };
         database.SectionVersions.Add(version);
         await database.SaveChangesAsync(cancellationToken);
+        await AuditAsync(AuditActions.SectionPublished, id, section.Slug, version.Number, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         events.SectionPublished(section.WorkspaceId, id, version.Number, staff.Id);
         return TypedResults.Created(
@@ -217,8 +225,12 @@ internal sealed class PublishingEndpoints(
 
         form.ActiveVersionId = versionId;
         await database.SaveChangesAsync(cancellationToken);
+        var isRollback = number < numbers[before];
+        await AuditAsync(
+            isRollback ? AuditActions.FormRolledBack : AuditActions.FormActivated,
+            id, form.Slug, number, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        if (number < numbers[before])
+        if (isRollback)
         {
             events.FormRolledBack(form, number, staff.Id);
         }
@@ -289,6 +301,10 @@ internal sealed class PublishingEndpoints(
         }
 
         await SaveAndActivateAsync(published, cancellationToken);
+        foreach (var (form, version) in published)
+        {
+            await AuditAsync(AuditActions.FormPublished, form.Id, form.Slug, version.Number, cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         foreach (var (form, version) in published)
         {
@@ -386,6 +402,10 @@ internal sealed class PublishingEndpoints(
             new FormVersionSection { FormVersionId = version.Id, SectionVersionId = section.Id }));
         return version;
     }
+
+    private Task AuditAsync(
+        string action, Guid targetId, string slug, int version, CancellationToken cancellationToken) =>
+        audit.AddAsync(database, staff, new AuditEvent(action, targetId, slug, version), cancellationToken);
 
     /// <summary>In two steps, because a form and its version refer to each other.</summary>
     private async Task SaveAndActivateAsync(

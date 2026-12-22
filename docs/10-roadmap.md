@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phases 0 to 4 are complete. Phase 5 is in review.
+**Now:** phases 0 to 5 are complete. Phase 6 is in review.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |
@@ -138,4 +138,4 @@ Requirements: DEM-1 to DEM-3, DEM-5, NFR-5
 
 ## Later ideas
 
-Several languages, offline intake, PDF export, repeating groups, calculated values, more lookup sources, and delivery to a real FHIR server.
+A filter for responses that nobody has reviewed, filters for the audit log, several languages, offline intake, PDF export, repeating groups, calculated values, more lookup sources, and delivery to a real FHIR server.

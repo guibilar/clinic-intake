@@ -6,6 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/FormEngine/ClinicIntake.FormEngine.csproj" />
+    <!-- An independent FHIR implementation, with the official definitions of R4. -->
+    <PackageReference Include="Firely.Fhir.Validation.R4" />
+    <PackageReference Include="Hl7.Fhir.Specification.Data.R4" />
     <PackageReference Include="xunit.v3" />
     <Using Include="Xunit" />
     <None Include="../../../contracts/**/*.json" LinkBase="contracts" CopyToOutputDirectory="PreserveNewest" />

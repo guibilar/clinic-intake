@@ -66,4 +66,10 @@ internal static partial class IntakeLog
         Message = "Response {ResponseId} submitted on form {FormId} version {FormVersion} in workspace {WorkspaceId}")]
     public static partial void ResponseSubmitted(
         this ILogger logger, Guid workspaceId, Guid formId, string formVersion, Guid responseId);
+
+    [LoggerMessage(
+        EventName = "response.reviewed",
+        Level = LogLevel.Information,
+        Message = "Staff {StaffId} reviewed response {ResponseId} in workspace {WorkspaceId}")]
+    public static partial void ResponseReviewed(this ILogger logger, Guid workspaceId, Guid responseId, Guid staffId);
 }

@@ -36,7 +36,7 @@ The demo stores invented data, but the design treats every answer as sensitive.
 | View and retry deliveries | No | No | Yes |
 | Read the audit log | No | No | Yes |
 
-Each endpoint states who can use it, and a test fails when one does not. An admin cannot read answers, because form editing does not need them.
+Each endpoint states who can use it, and a test fails when one does not. An admin cannot read answers, because form editing does not need them. When the session of a clinician ends, the page removes the answers from the screen.
 
 ## Baseline
 
