@@ -31,6 +31,18 @@ if (args is ["migrate"])
     return;
 }
 
+// `cleanup` is a second, small service of the same image. Its role can delete rows, which the API cannot.
+if (args is ["cleanup"])
+{
+    builder.Services.AddSingleton(TimeProvider.System);
+    builder.Services.AddHostedService(services => new CleanupWorker(
+        builder.Configuration.RequireConnectionString("Cleanup"),
+        services.GetRequiredService<TimeProvider>(),
+        services.GetRequiredService<ILogger<CleanupWorker>>()));
+    await builder.Build().RunAsync();
+    return;
+}
+
 var connectionString = builder.Configuration.RequireConnectionString("Database");
 
 builder.Services.ConfigureHttpJsonOptions(options => FormJson.Configure(options.SerializerOptions));
@@ -39,17 +51,22 @@ builder.Services.AddApiErrors();
 builder.Services.AddClientReports();
 builder.Services.AddDatabaseHealth(connectionString);
 builder.Services.AddAccessModule(
-    connectionString, secureCookies: builder.Configuration.GetValue("SecureCookies", defaultValue: true));
+    connectionString,
+    builder.Configuration.GetSection("Demo").Get<DemoOptions>() ?? new DemoOptions(),
+    secureCookies: builder.Configuration.GetValue("SecureCookies", defaultValue: true));
 builder.Services.AddAuditModule(connectionString);
+// The forms before the responses, because a new workspace gets its content in this order.
 builder.Services.AddFormsModule(connectionString);
 builder.Services.AddIntakeModule(connectionString);
 builder.Services.AddIntegrationsModule(connectionString, builder.Configuration.GetSection("Integrations"));
 
 var app = builder.Build();
 
+app.UseClientAddresses();
 app.UseApiConventions();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseVisitorWorkspaces();
 app.UseAuthentication();
 app.UseAuthorization();
 

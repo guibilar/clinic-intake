@@ -1,0 +1,132 @@
+{
+  "form": "dermatology",
+  "answers": [
+    {
+      "linkId": "about-you",
+      "item": [
+        {
+          "linkId": "birth-date",
+          "answer": [
+            {
+              "valueDate": "1994-09-30"
+            }
+          ]
+        },
+        {
+          "linkId": "skin-reaction",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "burns-then-tans"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "skin-problem",
+      "item": [
+        {
+          "linkId": "problem-type",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "rash"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "body-areas",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "arms"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "legs"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "noticed-on",
+          "answer": [
+            {
+              "valueDate": "2026-12-01"
+            }
+          ]
+        },
+        {
+          "linkId": "itch-level",
+          "answer": [
+            {
+              "valueInteger": 6
+            }
+          ]
+        },
+        {
+          "linkId": "itch-sleep",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "history",
+      "item": [
+        {
+          "linkId": "sunscreen",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "family-skin-cancer",
+          "answer": [
+            {
+              "valueBoolean": false
+            }
+          ]
+        },
+        {
+          "linkId": "history-notes",
+          "answer": [
+            {
+              "valueString": "It started after I changed my washing powder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications",
+      "item": [
+        {
+          "linkId": "takes-medication",
+          "answer": [
+            {
+              "valueBoolean": false
+            }
+          ]
+        },
+        {
+          "linkId": "has-allergy",
+          "answer": [
+            {
+              "valueBoolean": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

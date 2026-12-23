@@ -89,9 +89,29 @@ public static class IntegrationsModule
 
     public static async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
+        await using var database = Open(connectionString);
+        await database.MigrateAloneAsync(cancellationToken);
+    }
+
+    public static async Task DeleteWorkspaceAsync(string connectionString, Guid id, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        await database.Deliveries.Where(delivery => delivery.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
+        await database.SimulatorModes.Where(mode => mode.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    /// <summary>Deletes the stored search results that expired before this time.</summary>
+    public static async Task DeleteExpiredAsync(
+        string connectionString, DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        await database.CachedLookups.Where(lookup => lookup.ExpiresAt < before).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    private static IntegrationsDbContext Open(string connectionString)
+    {
         var options = new DbContextOptionsBuilder<IntegrationsDbContext>();
         IntegrationsDbContext.Configure(options, connectionString);
-        await using var database = new IntegrationsDbContext(options.Options);
-        await database.MigrateAloneAsync(cancellationToken);
+        return new IntegrationsDbContext(options.Options);
     }
 }

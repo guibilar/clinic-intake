@@ -259,7 +259,7 @@ public sealed class IntakeTests(DatabaseFixture database)
         var cancel = TestContext.Current.CancellationToken;
 
         Assert.Equal("[]", await intruder.Http.GetStringAsync("/api/forms", cancel));
-        Assert.Equal(HttpStatusCode.NotFound, (await intruder.Http.GetAsync("/api/workspace", cancel)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await intruder.Http.GetAsync("/api/workspace", cancel)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await intruder.Http.GetAsync($"/api/form-versions/{version}", cancel)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await intruder.GetAsync()).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await intruder.SaveAsync("[]")).StatusCode);
@@ -381,7 +381,7 @@ public sealed class IntakeTests(DatabaseFixture database)
 
         await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => database.MigrateAsync()));
 
-        Assert.Equal(7L, await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
+        Assert.Equal((long)(SeededForms.Cardiology + SeededForms.Dermatology), await database.SqlAsync("SELECT count(*) FROM forms.form_version"));
         Assert.Equal(2L, await database.SqlAsync("SELECT count(*) FROM forms.section_version"));
     }
 

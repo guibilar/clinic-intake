@@ -61,6 +61,7 @@ internal static class ApiDescription
         }, "One item of a FHIR R4 QuestionnaireResponse.");
         schemas.Remove("IReadOnlyListOfResponseItem");
         // Null values are left out of the JSON.
+        SetOptional("WorkspaceResponse", "expiresAt", Time());
         SetOptional("ResponseView", "submittedAt", Time());
         SetOptional("AdminForm", "activeVersion", Integer());
         SetOptional("AdminSection", "latestVersion", Integer());

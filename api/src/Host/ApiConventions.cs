@@ -1,9 +1,24 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Primitives;
 
 namespace ClinicIntake.Host;
 
 internal static class ApiConventions
 {
+    /// <summary>
+    /// The address of the client for the limits of the demo. Only a proxy in a private network can name it, and nobody
+    /// else reaches the API. The proxy sets the header, so a client cannot choose it.
+    /// </summary>
+    public static void UseClientAddresses(this IApplicationBuilder app)
+    {
+        var options = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor };
+        foreach (var network in new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7" })
+        {
+            options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        }
+        app.UseForwardedHeaders(options);
+    }
+
     /// <summary>
     /// The API answers only with JSON, whatever a client accepts. Without this, a client that asks for HTML gets an
     /// error without a body. No response is stored by a browser or proxy, unless its endpoint says otherwise.

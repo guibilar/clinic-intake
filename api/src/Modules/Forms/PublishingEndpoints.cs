@@ -17,6 +17,7 @@ namespace ClinicIntake.Modules.Forms;
 internal sealed class PublishingEndpoints(
     FormsDbContext database,
     ICurrentWorkspace workspace,
+    WorkspaceLimits limits,
     ICurrentStaff staff,
     TimeProvider time,
     IAuditLog audit,
@@ -146,6 +147,10 @@ internal sealed class PublishingEndpoints(
             return Problems.Of(StatusCodes.Status409Conflict, "no_changes");
         }
 
+        if (await IsFullAsync(more: 1, cancellationToken))
+        {
+            return Problems.WorkspaceFull();
+        }
         var version = Add(form, number, definition, content.Item, composed.Sections);
         await SaveAndActivateAsync([(form, version)], cancellationToken);
         await AuditAsync(AuditActions.FormPublished, form.Id, form.Slug, number, cancellationToken);
@@ -183,6 +188,10 @@ internal sealed class PublishingEndpoints(
             return Problems.Of(StatusCodes.Status409Conflict, "no_changes");
         }
 
+        if (await IsFullAsync(more: 1, cancellationToken))
+        {
+            return Problems.WorkspaceFull();
+        }
         var version = new SectionVersion
         {
             Id = Guid.CreateVersion7(),
@@ -299,6 +308,10 @@ internal sealed class PublishingEndpoints(
         {
             return Problems.Rejected("definition_rejected", errors);
         }
+        if (await IsFullAsync(published.Count, cancellationToken))
+        {
+            return Problems.WorkspaceFull();
+        }
 
         await SaveAndActivateAsync(published, cancellationToken);
         foreach (var (form, version) in published)
@@ -355,6 +368,17 @@ internal sealed class PublishingEndpoints(
             .Where(version => version.SectionId == sectionId)
             .OrderByDescending(version => version.Number)
             .FirstOrDefaultAsync(cancellationToken);
+
+    private async Task<bool> IsFullAsync(int more, CancellationToken cancellationToken) =>
+        limits.Versions != int.MaxValue
+        && await database.Versions.CountAsync(
+                version => database.Forms.Any(form => form.Id == version.FormId && form.WorkspaceId == workspace.Id),
+                cancellationToken)
+            + await database.SectionVersions.CountAsync(
+                version => database.Sections.Any(
+                    section => section.Id == version.SectionId && section.WorkspaceId == workspace.Id),
+                cancellationToken)
+            + more > limits.Versions;
 
     private async Task<int> NextNumberAsync(Form form, CancellationToken cancellationToken) =>
         (await database.Versions.Where(version => version.FormId == form.Id)

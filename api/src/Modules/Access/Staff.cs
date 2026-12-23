@@ -20,7 +20,25 @@ internal sealed class StaffMember
     public required string Email { get; init; }
     public required string Name { get; init; }
     public required string Role { get; init; }
+
+    /// <summary>Empty when nobody can sign in with a password.</summary>
     public string PasswordHash { get; set; } = "";
+
+    /// <summary>One admin and one clinician, without passwords.</summary>
+    public static StaffMember[] CreateDemoStaff(Guid workspaceId) =>
+    [
+        Create(workspaceId, "Demo admin", StaffRoles.Admin),
+        Create(workspaceId, "Demo clinician", StaffRoles.Clinician),
+    ];
+
+    private static StaffMember Create(Guid workspaceId, string name, string role) => new()
+    {
+        Id = Guid.CreateVersion7(),
+        WorkspaceId = workspaceId,
+        Email = $"{role}@example.org",
+        Name = name,
+        Role = role,
+    };
 }
 
 /// <summary>One browser in which a member of staff is signed in.</summary>

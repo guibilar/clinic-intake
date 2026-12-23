@@ -46,7 +46,7 @@ internal sealed class StaffAuthentication(
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (Cookie.ReadHash(Request) is not { } hash)
+        if (!workspace.Exists || Cookie.ReadHash(Request) is not { } hash)
         {
             return AuthenticateResult.NoResult();
         }
@@ -68,6 +68,30 @@ internal sealed class StaffAuthentication(
             ],
             SchemeName);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
+    }
+}
+
+/// <summary>Signs a member of staff in, after the caller has checked that they can.</summary>
+internal sealed class StaffSessions(
+    AccessDbContext database, CookieSettings cookies, TimeProvider time, AccessEvents events, IHttpContextAccessor accessor)
+{
+    /// <summary>The browser forgets its earlier session, so that one ends too.</summary>
+    public async Task<StaffView> StartAsync(StaffMember member, CancellationToken cancellationToken)
+    {
+        var http = accessor.HttpContext ?? throw new InvalidOperationException("There is no request.");
+        var (token, hash) = SessionCookie.CreateToken();
+        var now = time.GetUtcNow();
+        var expiresAt = now + StaffSession.Lifetime;
+        database.StaffSessions.Add(new StaffSession { TokenHash = hash, StaffId = member.Id, ExpiresAt = expiresAt });
+        await database.SaveChangesAsync(cancellationToken);
+        var earlier = StaffAuthentication.Cookie.ReadHash(http.Request);
+        await database.StaffSessions
+            .Where(session => session.TokenHash == earlier || (session.StaffId == member.Id && session.ExpiresAt <= now))
+            .ExecuteDeleteAsync(cancellationToken);
+
+        StaffAuthentication.Cookie.Send(http.Response, token, expiresAt, cookies);
+        events.SignedIn(member.WorkspaceId, member.Id);
+        return new StaffView(member.Name, member.Role);
     }
 }
 

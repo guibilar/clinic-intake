@@ -17,6 +17,9 @@ public interface IFormCatalog
     /// <summary>The version that new responses use, or null when the form does not exist or has none.</summary>
     Task<PublishedForm?> FindActiveAsync(Guid formId, CancellationToken cancellationToken);
 
+    /// <summary>What a patient can choose from.</summary>
+    Task<List<PublishedForm>> ListActiveAsync(CancellationToken cancellationToken);
+
     Task<PublishedForm?> FindVersionAsync(Guid versionId, CancellationToken cancellationToken);
 
     /// <summary>For background work, which has no current workspace.</summary>
@@ -45,6 +48,24 @@ internal sealed class FormCatalog(FormsDbContext database, ICurrentWorkspace wor
             .Select(form => form.ActiveVersionId)
             .SingleOrDefaultAsync(cancellationToken);
         return versionId is { } id ? await FindVersionAsync(id, cancellationToken) : null;
+    }
+
+    public async Task<List<PublishedForm>> ListActiveAsync(CancellationToken cancellationToken)
+    {
+        var ids = await database.Forms
+            .Where(form => form.WorkspaceId == workspace.Id && form.ActiveVersionId != null)
+            .OrderBy(form => form.Slug)
+            .Select(form => form.Id)
+            .ToListAsync(cancellationToken);
+        var forms = new List<PublishedForm>(ids.Count);
+        foreach (var id in ids)
+        {
+            if (await FindActiveAsync(id, cancellationToken) is { } form)
+            {
+                forms.Add(form);
+            }
+        }
+        return forms;
     }
 
     public Task<List<Guid>> FindVersionIdsAsync(Guid formId, CancellationToken cancellationToken) => (
@@ -91,7 +112,7 @@ internal sealed class FormVersionCache(IConfiguration configuration) : IDisposab
 {
     /// <summary>0 turns the cache off, for a load test.</summary>
     private const string LimitSetting = "Forms:CachedVersions";
-    private const int DefaultLimit = 100;
+    private const int DefaultLimit = 300;
 
     private static readonly Meter Meter = new("ClinicIntake.Forms");
     private static readonly Counter<long> Requests = Meter.CreateCounter<long>("definitions.cache.requests");

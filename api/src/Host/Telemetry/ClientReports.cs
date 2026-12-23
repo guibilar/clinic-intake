@@ -73,7 +73,7 @@ internal static partial class ClientReports
         app.MapPost("/api/client-errors", Receive)
             .WithName("reportClientErrors")
             .AllowAnonymous()
-            .WithMetadata(new RequestSizeLimitAttribute(MaxBytes))
+            .WithMetadata(new RequestSizeLimitAttribute(MaxBytes), WorkspaceOptional.Instance)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
     }

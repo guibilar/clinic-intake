@@ -11,5 +11,6 @@
     <ProjectReference Include="../Forms/ClinicIntake.Modules.Forms.csproj" />
     <ProjectReference Include="../Integrations/ClinicIntake.Modules.Integrations.csproj" />
     <ProjectReference Include="../../FormEngine/ClinicIntake.FormEngine.csproj" />
+    <EmbeddedResource Include="Samples/*.json" LogicalName="samples/%(Filename)" />
   </ItemGroup>
 </Project>

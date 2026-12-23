@@ -2,6 +2,7 @@ import { FormDefinition, FormItem } from '@clinic-intake/form-engine';
 import { expect, it } from 'vitest';
 import {
   answerText,
+  autofillOf,
   enabledItems,
   errorsOf,
   errorText,
