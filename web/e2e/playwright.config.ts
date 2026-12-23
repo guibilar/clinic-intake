@@ -19,10 +19,14 @@ export default defineConfig({
       },
     },
     // The other engines run only the patient tests. The rest checks the server, not the browser.
-    { name: 'iphone', testMatch: 'patient-intake.spec.ts', use: { ...devices['iPhone 15'] } },
+    {
+      name: 'iphone',
+      testMatch: /(patient-intake|react)\.spec\.ts/,
+      use: { ...devices['iPhone 15'] },
+    },
     {
       name: 'firefox',
-      testMatch: 'patient-intake.spec.ts',
+      testMatch: /(patient-intake|react)\.spec\.ts/,
       use: { ...devices['Desktop Firefox'], viewport: { width: 412, height: 839 } },
     },
   ],

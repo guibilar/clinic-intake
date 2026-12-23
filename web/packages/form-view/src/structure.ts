@@ -138,3 +138,12 @@ export function nest(
     return isQuestion(item) && answer.length > 0 && include(linkId) ? [{ linkId, answer }] : [];
   });
 }
+
+/** Equal answers give an equal text, whatever the order of the properties. */
+export function answersKey(answers: readonly ResponseItem[]): string {
+  return JSON.stringify(answers, (_, value: unknown) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : value,
+  );
+}

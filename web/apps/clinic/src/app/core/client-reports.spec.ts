@@ -19,7 +19,10 @@ describe('ClientReports', () => {
     vi.stubGlobal('fetch', request);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'intake/:step', component: Page }]),
+        provideRouter([
+          { path: 'intake/:step', component: Page },
+          { path: 'admin/forms/:id', component: Page },
+        ]),
         { provide: ErrorHandler, useClass: ReportingErrorHandler },
       ],
     });
@@ -74,6 +77,27 @@ describe('ClientReports', () => {
       [{ code: 'save_failed' }],
       [{ code: 'save_failed' }],
     ]);
+  });
+
+  it('sends again after the API could not take a report', async () => {
+    request.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    reports.saveFailed('not an ID of a trace');
+    await vi.advanceTimersByTimeAsync(1000);
+    reports.uncaught();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(sent()[1]?.errors).toEqual([{ code: 'save_failed' }, { code: 'uncaught' }]);
+  });
+
+  it('does not report an unknown type in a draft of an editor', async () => {
+    await TestBed.inject(Router).navigateByUrl('/admin/forms/1');
+    reports.unknownType('attachment');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(request).not.toHaveBeenCalled();
+    // The same browser can also be the one of a patient.
+    await TestBed.inject(Router).navigateByUrl('/intake/1');
+    reports.unknownType('attachment');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(sent()).toHaveLength(1);
   });
 
   it('keeps measurements until the patient leaves the page', () => {

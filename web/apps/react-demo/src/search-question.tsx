@@ -28,6 +28,7 @@ export function SearchQuestion({ item, form }: ItemProps) {
   const [found, setFound] = useState<Found | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const [changes, setChanges] = useState(0);
+  const [done, setDone] = useState('');
   // Not in the middle of a character that has two parts.
   const query = text
     .trim()
@@ -69,20 +70,21 @@ export function SearchQuestion({ item, form }: ItemProps) {
     if (changes > 0) (field.current ?? document.getElementById(`${id}-remove`))?.focus();
   }, [changes, id]);
 
-  const change = (next: readonly Answer[], typed: string) => {
+  const change = (next: readonly Answer[], typed: string, news = '') => {
+    setDone(news);
     setChosen(next);
     setText(typed);
     const valueString = typed.trim();
     const isNew = valueString !== '' && !next.some((other) => other.valueString === valueString);
     form.setAnswers(item.linkId, isNew ? [...next, { valueString }] : next);
   };
-  const add = (answer: Answer) => {
+  const add = (answer: Answer, name: string) => {
     const isKnown = chosen.some((other) =>
       answer.valueCoding
         ? other.valueCoding?.code === answer.valueCoding.code
         : other.valueString === answer.valueString,
     );
-    change(isKnown ? chosen : [...chosen, answer], '');
+    change(isKnown ? chosen : [...chosen, answer], '', `Added ${name}.`);
     setChanges(changes + 1);
   };
 
@@ -102,7 +104,7 @@ export function SearchQuestion({ item, form }: ItemProps) {
           {chosen.map((answer, index) => {
             const name = answerText(item, [answer]);
             return (
-              <li className="chosen" key={name}>
+              <li className="chosen" key={`${answer.valueCoding?.code ?? ''} ${name}`}>
                 <span>{name}</span>
                 <button
                   type="button"
@@ -112,6 +114,7 @@ export function SearchQuestion({ item, form }: ItemProps) {
                     change(
                       chosen.filter((other) => other !== answer),
                       text,
+                      `Removed ${name}.`,
                     );
                     setChanges(changes + 1);
                   }}
@@ -148,17 +151,14 @@ export function SearchQuestion({ item, form }: ItemProps) {
                 return;
               if (item.repeats) {
                 event.preventDefault();
-                add({ valueString: text.trim() });
+                add({ valueString: text.trim() }, text.trim());
               }
             }}
           />
         </>
       )}
       <p className="muted" role="status">
-        {current &&
-          (current.results === null
-            ? 'The search is unavailable. Type the name instead.'
-            : `${String(results?.length ?? 0)} ${results?.length === 1 ? 'result' : 'results'}`)}
+        {done || (current && statusOf(results))}
       </p>
       {results && results.length > 0 && (
         <ul aria-label="Search results">
@@ -168,7 +168,7 @@ export function SearchQuestion({ item, form }: ItemProps) {
                 type="button"
                 className="option"
                 onClick={() => {
-                  add({ valueCoding: { system, code, display } });
+                  add({ valueCoding: { system, code, display } }, display);
                 }}
               >
                 {display}
@@ -182,7 +182,7 @@ export function SearchQuestion({ item, form }: ItemProps) {
           type="button"
           className="secondary"
           onClick={() => {
-            add({ valueString: text.trim() });
+            add({ valueString: text.trim() }, text.trim());
           }}
         >
           Add “{text.trim()}” as typed
@@ -190,4 +190,12 @@ export function SearchQuestion({ item, form }: ItemProps) {
       )}
     </div>
   );
+}
+
+function statusOf(results: readonly LookupResult[] | undefined): string {
+  if (!results) return 'The search is unavailable. Type the name instead.';
+  if (results.length === 0) {
+    return 'No result yet. Type the whole name, or use it as you typed it.';
+  }
+  return results.length === 1 ? '1 result' : `${String(results.length)} results`;
 }

@@ -68,7 +68,9 @@ The main client reports uncaught errors, failed saves, unknown types, and Core W
 
 - Nobody has to sign in to send a report, so the API trusts nothing in it. Each field has a fixed list or a narrow pattern, and an unknown route becomes `other`, so a caller cannot create a new time series.
 - The app version is the hash in the name of the main script, which the build creates from the content.
-- One page sends at most 20 errors, and an unknown type once. Without a connection, the errors wait for it.
+- One page sends at most 20 errors, and an unknown type once. Without a connection, or while the API cannot take them, the errors wait.
+- An unknown type in the studio is not reported. No patient has a draft, and it must not start the alert.
+- One visit counts once in each Core Web Vital, with the value at the first time that the page is hidden. A later layout shift is not in it.
 - The React demo client sends no reports.
 
 ## Service objectives

@@ -5,6 +5,7 @@ export type { Option } from './options';
 export {
   ALLOWED_IN_DRAFT,
   allItems,
+  answersKey,
   enabledItems,
   errorsOf,
   flatten,

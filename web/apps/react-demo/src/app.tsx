@@ -1,15 +1,7 @@
 import { FormSummary } from '@clinic-intake/api-client';
 import { SEARCH_NOTICE } from '@clinic-intake/form-view';
-import { FormEvent, useEffect, useRef, useState } from 'react';
-import {
-  ApiError,
-  OpenForm,
-  readForms,
-  readOpenForm,
-  saveAnswers,
-  startForm,
-  submitAnswers,
-} from './api';
+import { KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { ApiError, OpenForm, readForms, readOpenForm, Sender, startForm } from './api';
 import { Items } from './item';
 import { useForm } from './use-form';
 
@@ -21,9 +13,11 @@ type View =
 
 async function firstView(): Promise<View> {
   const open = await readOpenForm();
-  return open && !open.response.submittedAt
-    ? { kind: 'form', open }
-    : { kind: 'forms', forms: await readForms() };
+  return open ? { kind: 'form', open } : formsView();
+}
+
+async function formsView(): Promise<View> {
+  return { kind: 'forms', forms: await readForms() };
 }
 
 /**
@@ -34,9 +28,18 @@ export function App() {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [error, setError] = useState<unknown>(null);
 
+  const loading = useRef(false);
+
   const show = (load: () => Promise<View>) => {
+    // A double click must not start two forms.
+    if (loading.current) return;
+    loading.current = true;
     setError(null);
-    load().then(setView, setError);
+    load()
+      .then(setView, setError)
+      .finally(() => {
+        loading.current = false;
+      });
   };
   useEffect(() => {
     firstView().then(setView, setError);
@@ -78,6 +81,9 @@ export function App() {
                   </button>
                 </li>
               ))}
+              {view.forms.length === 0 && (
+                <li>There are no forms now. Please contact the clinic.</li>
+              )}
             </ul>
             <p className="source">{SEARCH_NOTICE}</p>
           </>
@@ -88,6 +94,12 @@ export function App() {
             open={view.open}
             onSent={() => {
               setView({ kind: 'sent', title: view.open.definition.title });
+            }}
+            onReload={() => {
+              show(firstView);
+            }}
+            onLeave={() => {
+              show(formsView);
             }}
           />
         )}
@@ -141,30 +153,54 @@ function Problem({ error }: { readonly error: unknown }) {
   const { status, traceId } = error instanceof ApiError ? error : new ApiError(0, null);
   return (
     <div role="alert" className="note">
-      <p>
-        {status === 401
-          ? 'Your form is closed. Please start again.'
-          : status === 409 || status === 412
-            ? 'This form changed in another window. Load this page again.'
-            : status === 0
-              ? 'The connection does not work. Your answers are still in this page.'
-              : 'Something went wrong on our side.'}
-      </p>
+      <p>{MESSAGES[status] ?? 'Something went wrong. Please try again.'}</p>
       {traceId && <p>Error ID: {traceId}</p>}
     </div>
   );
 }
 
-function FormPage({ open, onSent }: { readonly open: OpenForm; onSent: () => void }) {
+const UNREACHABLE = 'We could not reach the clinic. Check your connection and try again.';
+const REPLACED = 'This form changed in another window.';
+const MESSAGES: Partial<Record<number, string>> = {
+  0: UNREACHABLE,
+  401: 'Your form is closed. For your privacy, that happens 24 hours after its start.',
+  409: REPLACED,
+  412: REPLACED,
+  422: 'The clinic could not accept an answer. Please check your answers.',
+  502: UNREACHABLE,
+  503: UNREACHABLE,
+  504: UNREACHABLE,
+};
+
+interface FormPageProps {
+  readonly open: OpenForm;
+  readonly onSent: () => void;
+  readonly onReload: () => void;
+  readonly onLeave: () => void;
+}
+
+function FormPage({ open, onSent, onReload, onLeave }: FormPageProps) {
   const { definition, response } = open;
-  // Each save gives a new one, and a second try after a failure needs it.
-  const revision = useRef(open.revision);
+  const [sender] = useState(() => new Sender(open));
   const form = useForm(definition, response.answers);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const status = error instanceof ApiError ? error.status : 0;
 
-  const send = async (event: FormEvent) => {
-    event.preventDefault();
+  // This client saves only at the end, so the browser asks before the page and its answers disappear.
+  const { isChanged } = form;
+  useEffect(() => {
+    if (!isChanged) return;
+    const ask = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', ask);
+    return () => {
+      window.removeEventListener('beforeunload', ask);
+    };
+  }, [isChanged]);
+
+  const send = async () => {
     if (sending) return;
     setError(null);
     form.showErrors();
@@ -175,8 +211,7 @@ function FormPage({ open, onSent }: { readonly open: OpenForm; onSent: () => voi
     }
     setSending(true);
     try {
-      revision.current = await saveAnswers({ answers: [...form.response] }, revision.current);
-      await submitAnswers(revision.current);
+      await sender.send(form.response);
       onSent();
     } catch (failure) {
       setError(failure);
@@ -187,20 +222,58 @@ function FormPage({ open, onSent }: { readonly open: OpenForm; onSent: () => voi
   return (
     <>
       <Title text={definition.title} />
-      <form noValidate onSubmit={(event) => void send(event)}>
-        {definition.item
-          .filter(({ linkId }) => form.enabled.has(linkId))
-          .map((section) => (
-            <section key={section.linkId} aria-labelledby={`group-${section.linkId}`}>
-              <h2 id={`group-${section.linkId}`}>{section.text}</h2>
-              <Items items={section.item} form={form} />
-            </section>
-          ))}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+        onKeyDown={stopEnter}
+      >
+        {/* A change during the last request would not reach the clinic. */}
+        <div inert={sending}>
+          {definition.item
+            .filter(({ linkId }) => form.enabled.has(linkId))
+            .map((section) => (
+              <section key={section.linkId} aria-labelledby={`group-${section.linkId}`}>
+                <h2 id={`group-${section.linkId}`}>{section.text}</h2>
+                <Items items={section.item} form={form} />
+              </section>
+            ))}
+        </div>
+        <p role="status">{sending && 'Sending…'}</p>
         {error !== null && <Problem error={error} />}
-        <button type="submit" aria-disabled={sending}>
-          Send to the clinic
-        </button>
+        <div className="actions">
+          {status === 401 ? (
+            <button type="button" onClick={onLeave}>
+              See the forms
+            </button>
+          ) : status === 409 || status === 412 ? (
+            <button type="button" onClick={onReload}>
+              Load it again
+            </button>
+          ) : (
+            <button type="button" aria-disabled={sending} onClick={() => void send()}>
+              Send to the clinic
+            </button>
+          )}
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              if (!isChanged || confirm('Your answers on this page are not saved. Leave it?')) {
+                onLeave();
+              }
+            }}
+          >
+            Choose another form
+          </button>
+        </div>
       </form>
     </>
   );
+}
+
+/** The form is one page without a review, so the Enter key in a field must not send it. */
+function stopEnter(event: KeyboardEvent): void {
+  if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
 }

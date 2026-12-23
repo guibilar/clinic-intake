@@ -42,12 +42,18 @@ export class ClientReports {
   }
 
   saveFailed(traceId: string | null): void {
-    this.add({ code: 'save_failed', ...(traceId && { traceId }) });
+    this.add({
+      code: 'save_failed',
+      ...(traceId && /^[0-9a-f]{32}$/.test(traceId) && { traceId }),
+    });
   }
 
-  /** Once for each type. A form with ten of them has one problem. */
+  /**
+   * Once for each type. A form with ten of them has one problem. A draft in the studio does not count, because no
+   * patient has it.
+   */
   unknownType(type: string): void {
-    if (this.unknownTypes.has(type)) return;
+    if (this.unknownTypes.has(type) || this.route().startsWith('/admin')) return;
     this.unknownTypes.add(type);
     // The API refuses a report with a type that is no name.
     this.add({
@@ -93,6 +99,10 @@ export class ClientReports {
     const all = [...this.waiting];
     this.waiting.clear();
     for (const [route, { errors, vitals }] of all) {
+      // They leave with the next report, or when the connection is back.
+      const keep = () => {
+        if (errors.length > 0) this.of(route).errors.unshift(...errors);
+      };
       const report: ClientReport = { version: this.version(), route, errors, vitals };
       // Not with the HTTP client of Angular, because a failure here must not make another report.
       fetch('/api/client-errors', {
@@ -100,10 +110,14 @@ export class ClientReports {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(report),
         keepalive: true,
-      }).catch(() => {
-        // No connection. They leave with the next report, or when the connection is back.
-        this.of(route).errors.unshift(...errors);
-      });
+      }).then(
+        ({ status }) => {
+          if (status === 429 || status >= 500) keep();
+        },
+        () => {
+          keep();
+        },
+      );
     }
   }
 
@@ -129,8 +143,12 @@ export class ReportingErrorHandler extends ErrorHandler {
 export async function measureVitals(reports: ClientReports): Promise<void> {
   const { onCLS, onINP, onLCP } = await import('web-vitals');
   const route = reports.route();
+  const reported = new Set<string>();
   for (const watch of [onCLS, onINP, onLCP]) {
-    watch(({ name, value }) => {
+    watch(({ id, name, value }) => {
+      // The library reports a changed value again, but a histogram cannot replace one. The first time counts.
+      if (reported.has(id)) return;
+      reported.add(id);
       reports.vital({ name, value }, route);
     });
   }

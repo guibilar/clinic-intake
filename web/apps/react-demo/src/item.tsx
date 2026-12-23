@@ -1,6 +1,6 @@
 import { FormItem } from '@clinic-intake/form-engine';
 import { errorText, isQuestion, optionsOf, textOf, toAnswer } from '@clinic-intake/form-view';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { SearchQuestion } from './search-question';
 import { Form } from './use-form';
 
@@ -28,12 +28,14 @@ export function Item({ item, form }: ItemProps): ReactNode {
   if (item.type === 'open-choice') return <SearchQuestion item={item} form={form} />;
   if (isQuestion(item)) return <TextQuestion item={item} form={form} />;
   // A newer API can send a type that this client does not know.
+  const { id, message } = errorOf(item, form);
   return (
-    <div className="note" id={`question-${item.linkId}`} tabIndex={-1}>
+    <div className="note" id={id} tabIndex={-1}>
       <p>
         <strong>{item.text}</strong>
       </p>
       <p>This page cannot show this question. Please tell the clinic your answer.</p>
+      {message}
     </div>
   );
 }
@@ -71,6 +73,12 @@ export function Optional({ item }: { readonly item: FormItem }) {
 function TextQuestion({ item, form }: ItemProps) {
   const { linkId, type } = item;
   const { id, invalid, describedBy, message } = errorOf(item, form);
+  // A browser does not give the text of an incomplete date, so the field is empty when the question comes back.
+  useEffect(() => {
+    if (form.unreadableText(linkId) === '') form.setAnswers(linkId, []);
+    // Only when the field appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const read = (field: HTMLInputElement | HTMLTextAreaElement) => {
     const answer = toAnswer(type, field.value);
     if (answer) form.setAnswers(linkId, [answer]);

@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { FormDefinition, ResponseItem } from '@clinic-intake/form-engine';
+import { answersKey } from '@clinic-intake/form-view';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ClientReports } from '../core/client-reports';
 import { FormState } from '../renderer/form-state';
@@ -104,7 +105,7 @@ export class IntakeSession {
   }
 
   private needsSave(response: readonly ResponseItem[]): boolean {
-    return this.uncertain.size > 0 || textOf(response) !== this.savedText;
+    return this.uncertain.size > 0 || answersKey(response) !== this.savedText;
   }
 
   private changed(response: readonly ResponseItem[]): void {
@@ -129,7 +130,7 @@ export class IntakeSession {
   }
 
   private async save(response: readonly ResponseItem[]): Promise<void> {
-    const text = textOf(response);
+    const text = answersKey(response);
     this.saveState.set('saving');
     try {
       this.revision = await this.api.save({ answers: response }, this.revision);
@@ -156,7 +157,7 @@ export class IntakeSession {
     this.uncertain.clear();
     this.failures = 0;
     const form = this.form();
-    if (form && textOf(form.response()) !== text) {
+    if (form && answersKey(form.response()) !== text) {
       this.saveState.set('waiting');
       this.schedule(SAVE_DELAY);
     } else {
@@ -175,7 +176,7 @@ export class IntakeSession {
 
     try {
       const current = await this.api.current();
-      const stored = current && textOf(current.response.answers);
+      const stored = current && answersKey(current.response.answers);
       if (current === null || stored === null) {
         this.status.set('expired');
       } else if (
@@ -206,7 +207,7 @@ export class IntakeSession {
     const form = new FormState(this.definition.value, response.answers);
     this.responseId = response.id;
     this.revision = revision;
-    this.savedText = textOf(form.response());
+    this.savedText = answersKey(form.response());
     this.uncertain.clear();
     this.failures = 0;
     this.saveState.set('saved');
@@ -220,13 +221,4 @@ export class IntakeSession {
 /** The API understood the request and does not accept these answers. */
 function isFinal(status: number): boolean {
   return [400, 413, 422].includes(status);
-}
-
-/** Equal answers give equal text, whatever the order of the properties. */
-function textOf(answers: readonly ResponseItem[]): string {
-  return JSON.stringify(answers, (_, value: unknown) =>
-    typeof value === 'object' && value !== null && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : value,
-  );
 }

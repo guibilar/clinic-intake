@@ -16,6 +16,8 @@ export interface Form {
   readonly response: readonly ResponseItem[];
   /** The page shows errors only after the first try to send. */
   readonly showsErrors: boolean;
+  /** The page has something that the API does not have. */
+  readonly isChanged: boolean;
   showErrors(): void;
   answersOf(linkId: string): readonly Answer[];
   setAnswers(linkId: string, answers: readonly Answer[]): void;
@@ -36,10 +38,12 @@ export function useForm(definition: FormDefinition, saved: readonly ResponseItem
     unreadable: new Map(),
   }));
   const [showsErrors, setShowsErrors] = useState(false);
+  const [isChanged, setIsChanged] = useState(false);
   const enabled = enabledItems(definition, answers);
   const errors = errorsOf(definition, answers, enabled, unreadable);
 
   const change = (linkId: string, given: readonly Answer[], text?: string) => {
+    setIsChanged(true);
     setGiven((before) => {
       const texts = new Map(before.unreadable);
       if (text === undefined) texts.delete(linkId);
@@ -53,6 +57,7 @@ export function useForm(definition: FormDefinition, saved: readonly ResponseItem
     errors,
     response: responseOf(definition, answers, enabled, errors),
     showsErrors,
+    isChanged,
     showErrors: () => {
       setShowsErrors(true);
     },
