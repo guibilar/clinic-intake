@@ -10,14 +10,9 @@ import {
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
+import { Visitor } from '../demo/visitor';
 import { FocusOnShow } from './focus-on-show';
-import { Role, StaffSession } from './staff-session';
-
-/** The first page of each role. */
-const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
-  admin: { url: '/admin', name: 'Forms and sections' },
-  clinician: { url: '/clinic', name: 'Submitted forms' },
-};
+import { HOME, Role, StaffSession } from './staff-session';
 
 /** The frame of all staff pages. It shows the sign-in form instead of a page until somebody with the role is signed in. */
 @Component({
@@ -29,7 +24,9 @@ const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
     @if (staff) {
       <p class="bar">
         <span>{{ staff.name }}</span>
-        <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+        @if (!visitor.isDemo()) {
+          <button type="button" class="secondary" (click)="signOut()">Sign out</button>
+        }
       </p>
       @if (elsewhere(); as home) {
         <h1 appFocusOnShow>You have no access to this page</h1>
@@ -42,6 +39,20 @@ const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
           Your pages start at <a [routerLink]="home.url">{{ home.name }}</a>.
         </p>
       }
+    } @else if (staff === null && visitor.isDemo()) {
+      @if (ended()) {
+        <p role="alert">
+          You changed your role in another tab.
+          @if (open()) {
+            Your changes are still here.
+          }
+        </p>
+      } @else {
+        <h1 appFocusOnShow>This page is for the {{ role() }}</h1>
+      }
+      <button type="button" [attr.aria-disabled]="busy()" (click)="switchRole()">
+        Continue as the {{ role() }}
+      </button>
     } @else if (staff === null) {
       @if (ended()) {
         <p role="alert">
@@ -81,6 +92,7 @@ const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
 })
 export class StaffArea {
   protected readonly session = inject(StaffSession);
+  protected readonly visitor = inject(Visitor);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -147,6 +159,19 @@ export class StaffArea {
       } else {
         this.problem.set(toApiProblem(error));
       }
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async switchRole(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.problem.set(null);
+    try {
+      await this.session.switchTo(this.role());
+    } catch (error) {
+      this.problem.set(toApiProblem(error));
     } finally {
       this.busy.set(false);
     }

@@ -20,6 +20,7 @@ export class ApiError extends Error {
     /** 0 when no answer came. */
     readonly status: number,
     readonly traceId: string | null,
+    readonly code = '',
   ) {
     super(`The API answered ${String(status)}`);
   }
@@ -36,14 +37,19 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   }
   if (reply.ok) return reply;
   const problem = (await reply.json().catch(() => null)) as Problem | null;
-  const traceId = problem?.['traceId'];
-  throw new ApiError(reply.status, typeof traceId === 'string' ? traceId : null);
+  const traceId = problem?.traceId;
+  throw new ApiError(reply.status, traceId ?? null, problem?.code ?? '');
 }
 
 const json = (body: object): RequestInit => ({
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
+
+/** In the public demo, each visitor has a clinic of their own. */
+export async function startDemo(): Promise<void> {
+  await send('/api/demo/workspace', { method: 'POST', signal: AbortSignal.timeout(2 * TIMEOUT) });
+}
 
 export async function readForms(): Promise<readonly FormSummary[]> {
   return (await send('/api/forms')).json() as Promise<readonly FormSummary[]>;

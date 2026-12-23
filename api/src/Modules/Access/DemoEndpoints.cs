@@ -34,7 +34,7 @@ internal static class DemoEndpoints
                 DemoLimiter.CreationWindow.TotalSeconds.ToString(CultureInfo.InvariantCulture);
             return Problems.Of(StatusCodes.Status429TooManyRequests, "too_many_workspaces");
         }
-        var now = time.GetUtcNow();
+        var now = time.GetUtcNow().AsStored();
         if (await database.Workspaces.CountAsync(workspace => workspace.ExpiresAt > now, cancellationToken)
             >= demo.MaxWorkspaces)
         {

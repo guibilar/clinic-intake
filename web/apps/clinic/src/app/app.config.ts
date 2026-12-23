@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   ErrorHandler,
@@ -18,11 +18,12 @@ import { routes } from './app.routes';
 import { ClientReports, measureVitals, ReportingErrorHandler } from './core/client-reports';
 import { loadPageAgain } from './core/load-page-again';
 import { PageTitle } from './core/page-title';
+import { watchForEnd } from './demo/visitor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([watchForEnd])),
     provideRouter(
       routes,
       withComponentInputBinding(),

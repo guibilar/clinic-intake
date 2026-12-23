@@ -1,4 +1,5 @@
 using ClinicIntake.FormEngine;
+using ClinicIntake.Modules.Access;
 
 namespace ClinicIntake.Modules.Intake;
 
@@ -28,8 +29,7 @@ internal sealed class Response
 
     public void Submit(IEnumerable<Flag> flags, DateTimeOffset now)
     {
-        // PostgreSQL keeps microseconds. A repeated submission must show the same time.
-        SubmittedAt = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
+        SubmittedAt = now.AsStored();
         Revision++;
         Flags.AddRange(flags.Select((flag, position) => new ResponseFlag
         {

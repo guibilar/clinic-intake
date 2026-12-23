@@ -11,12 +11,19 @@ export const routes: Routes = [
     title: 'Diagnostics',
     loadComponent: () => import('./diagnostics/diagnostics').then((m) => m.Diagnostics),
   },
+  {
+    path: 'as/:role',
+    loadComponent: () => import('./demo/switch-role').then((m) => m.SwitchRole),
+  },
   { path: 'intake', pathMatch: 'full', redirectTo: 'intake/1' },
   {
     path: 'intake/:step',
     title: 'Your form',
     loadComponent: () => import('./intake/intake').then((m) => m.Intake),
-    canDeactivate: [(page: Intake, _route, _state, next) => page.canLeave(next.url)],
+    // There is no page when the clinic of a visitor ended.
+    canDeactivate: [
+      (page: Intake | null, _route, _state, next) => page?.canLeave(next.url) ?? true,
+    ],
   },
   {
     path: 'admin',

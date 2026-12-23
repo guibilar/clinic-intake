@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** Runs against the full system: `docker compose up --build --wait` first. */
+/**
+ * Runs against the full system. The project `demo` needs the public demo, which is the default of Docker Compose. All
+ * others share one clinic and sign in with a password: `DEMO_WORKSPACES=false docker compose up --build --wait` first.
+ */
 export default defineConfig({
   testDir: 'tests',
   forbidOnly: !!process.env['CI'],
@@ -12,7 +15,16 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'demo',
+      testMatch: /demo\.spec\.ts/,
+      use: {
+        ...devices['Pixel 7'],
+        launchOptions: { executablePath: process.env['CHROMIUM_PATH'] },
+      },
+    },
+    {
       name: 'phone',
+      testIgnore: /demo\.spec\.ts/,
       use: {
         ...devices['Pixel 7'],
         launchOptions: { executablePath: process.env['CHROMIUM_PATH'] },

@@ -38,7 +38,7 @@ internal static partial class ClientReports
     private static readonly HashSet<string> Routes = new(StringComparer.Ordinal)
     {
         "/", "/intake/:step", "/admin", "/admin/forms/:id", "/admin/sections/:id", "/admin/integrations", "/admin/audit",
-        "/clinic", "/clinic/responses/:id", "/diagnostics",
+        "/clinic", "/clinic/responses/:id", "/diagnostics", "/as/:role",
     };
     private const string OtherRoute = "other";
     private static readonly HashSet<string> Codes = new(StringComparer.Ordinal)

@@ -10,6 +10,7 @@ services:
       POSTGRES_USER: clinic_owner
       POSTGRES_PASSWORD: local-owner
       APP_PASSWORD: local-app
+      CLEANUP_PASSWORD: local-cleanup
     ports: ["127.0.0.1:5432:5432"]
     volumes:
       - database:/var/lib/postgresql
@@ -29,7 +30,7 @@ services:
     command: ["migrate"]
     environment:
       ConnectionStrings__Owner: Host=database;Database=clinic;Username=clinic_owner;Password=local-owner;GSS Encryption Mode=Disable
-      # Creates admin@example.org and clinician@example.org with this password. Leave it out for no staff.
+      # Creates admin@example.org and clinician@example.org with this password, for DEMO_WORKSPACES=false.
       Demo__StaffPassword: local-staff
     depends_on:
       database: { condition: service_healthy }
@@ -41,9 +42,14 @@ services:
       ASPNETCORE_ENVIRONMENT: Local
       # PostgreSQL accepts 100 connections. 40 leaves room for a second instance. Other requests wait for a free one.
       ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;Maximum Pool Size=40;GSS Encryption Mode=Disable
+      # Each visitor gets a clinic of their own, as in the public demo. With DEMO_WORKSPACES=false, everybody shares one,
+      # staff sign in with a password, and there are no limits. The load tests and most browser tests need that.
+      Demo__Workspaces: ${DEMO_WORKSPACES:-true}
+      # Clinics that one address can start in an hour. The browser tests of the demo start 7.
+      Demo__WorkspacesPerClientPerHour: ${DEMO_WORKSPACES_PER_HOUR:-10}
       Diagnostics__Enabled: "true"
       # 0 turns the cache of form versions off, to measure what it gives.
-      Forms__CachedVersions: ${CACHED_VERSIONS:-100}
+      Forms__CachedVersions: ${CACHED_VERSIONS:-300}
       # Only because this system has no HTTPS. Some browsers refuse a secure cookie on http://localhost.
       SecureCookies: "false"
       # For the real service: MEDICATION_SEARCH_URL=https://rxnav.nlm.nih.gov/REST/ docker compose up
@@ -51,6 +57,20 @@ services:
       Integrations__HealthRecordUrl: http://simulator:8080/fhir/
       # Lets an admin play failures on the page "Integrations".
       Integrations__SimulatorUrl: http://simulator:8080/
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # Deletes expired workspaces, sessions, and drafts every 5 minutes, with a database role that can do only that.
+  cleanup:
+    image: clinic-intake-api
+    pull_policy: never
+    command: ["cleanup"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Local
+      ConnectionStrings__Cleanup: Host=database;Database=clinic;Username=clinic_cleanup;Password=local-cleanup;Maximum Pool Size=2;GSS Encryption Mode=Disable
       OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
       OTEL_METRIC_EXPORT_INTERVAL: "10000"
     depends_on:
@@ -70,7 +90,7 @@ services:
     depends_on: [api]
     healthcheck:
       # Through the proxy to the database: healthy means that the first page works.
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/workspace"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
       interval: 2s
       timeout: 5s
       retries: 30

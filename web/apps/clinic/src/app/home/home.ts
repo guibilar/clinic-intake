@@ -10,11 +10,11 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { httpResource } from '@angular/common/http';
-import { IntakeResponse, Workspace } from '@clinic-intake/api-client';
+import { IntakeResponse } from '@clinic-intake/api-client';
 import { SEARCH_NOTICE } from '@clinic-intake/form-view';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
+import { Visitor } from '../demo/visitor';
 import { IntakeApi } from '../intake/intake-api';
 
 /** The patient chooses a form here, or continues the one that this browser started. */
@@ -24,7 +24,7 @@ import { IntakeApi } from '../intake/intake-api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 #heading tabindex="-1">
-      {{ workspace.hasValue() ? workspace.value().name : 'Clinic Intake' }}
+      {{ visitor.workspace()?.name ?? 'Clinic Intake' }}
     </h1>
     @if (page.hasValue()) {
       @let current = page.value().current;
@@ -118,7 +118,7 @@ export class Home {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   /** Only a name, so the page works without it. */
-  protected readonly workspace = httpResource<Workspace>(() => '/api/workspace');
+  protected readonly visitor = inject(Visitor);
   protected readonly page = resource({ loader: () => this.load() });
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly failed = signal(false);
@@ -126,7 +126,8 @@ export class Home {
 
   protected retry(): void {
     this.problem.set(null);
-    this.workspace.reload();
+    // Only for the name.
+    if (!this.visitor.workspace()) this.visitor.load().catch(() => undefined);
     this.page.reload();
   }
 

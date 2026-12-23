@@ -6,6 +6,12 @@ import { problemOf } from '../core/api-problem';
 
 export type Role = 'admin' | 'clinician';
 
+/** The first page of each role. */
+export const HOME: Record<Role, { readonly url: string; readonly name: string }> = {
+  admin: { url: '/admin', name: 'Forms and sections' },
+  clinician: { url: '/clinic', name: 'Submitted forms' },
+};
+
 const PATH = '/api/staff/session';
 const timeout = 15_000;
 
@@ -20,8 +26,23 @@ export class StaffSession {
   readonly isAdmin = computed(() => this.role() === 'admin');
   readonly isClinician = computed(() => this.role() === 'clinician');
 
-  async load(): Promise<void> {
-    this.staff.set(await firstValueFrom(this.http.get<Staff | null>(PATH, { timeout })));
+  private loading: Promise<void> | null = null;
+
+  /** The header and a page can both ask at the start. That is one request. */
+  load(): Promise<void> {
+    this.loading ??= firstValueFrom(this.http.get<Staff | null>(PATH, { timeout }))
+      .then((staff) => {
+        this.staff.set(staff);
+      })
+      .finally(() => (this.loading = null));
+    return this.loading;
+  }
+
+  /** In the public demo, a visitor can be each member of staff without a password. */
+  async switchTo(role: Role): Promise<void> {
+    this.staff.set(
+      await firstValueFrom(this.http.post<Staff>('/api/demo/staff-session', { role }, { timeout })),
+    );
   }
 
   async signIn(email: string, password: string): Promise<void> {

@@ -67,6 +67,8 @@ public sealed class DemoTests(DemoDatabase database) : IClassFixture<DemoDatabas
         Assert.Equal((HttpStatusCode.Created, HttpStatusCode.OK), (created.StatusCode, again.StatusCode));
         var workspace = await JsonAsync(created);
         Assert.Equal("Harbor Clinic", (string?)workspace["name"]);
+        // The guide knows its clinic by this time, so each answer must show it with the same digits.
+        Assert.Equal(workspace.ToJsonString(), (await JsonAsync(await http.GetAsync("/api/workspace", Cancel))).ToJsonString());
         var expected = DateTimeOffset.UtcNow.AddHours(24);
         Assert.InRange((DateTimeOffset)workspace["expiresAt"]!, expected.AddMinutes(-1), expected);
         Assert.Contains("httponly", Assert.Single(created.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
