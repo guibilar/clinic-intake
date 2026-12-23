@@ -52,7 +52,11 @@ async function answer(page: Page, field: ReturnType<Page['locator']>): Promise<v
 for (const start of ['/', '/react/']) {
   test(`a patient completes a form with the keyboard only, from ${start}`, async ({ page }) => {
     await page.goto(start);
-    await tabTo(page, page.getByRole('button', { name: 'Dermatology intake' }));
+    const form = page.getByRole('button', { name: 'Dermatology intake' });
+    await expect(form).toBeVisible();
+    // The React client moves the focus to its heading, and a Tab before that is lost.
+    if (start === '/react/') await expect(heading(page)).toBeFocused();
+    await tabTo(page, form);
     await page.keyboard.press('Enter');
     await expect(
       page.getByRole('radio').or(page.locator('input[type=date]')).first(),
