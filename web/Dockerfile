@@ -12,16 +12,18 @@ COPY apps/ apps/
 COPY packages/ packages/
 RUN npm run build
 
-# Runs as a user that is not root.
-FROM nginxinc/nginx-unprivileged:stable-alpine-slim
-# Each request needs two connections, and the default of 1024 for a worker process is not enough under load.
-USER root
-# The base image is often older than the repairs of its packages. The published image takes them, and a local one does not
-# need the package server.
+# The official image, because it gets the repairs of nginx weeks before the one that is ready for a user without root.
+FROM nginx:stable-alpine-slim
+# The published image also takes the repairs of the other packages. A local one does not need the package server.
 ARG UPGRADE_PACKAGES=false
 RUN [ "$UPGRADE_PACKAGES" = false ] || apk upgrade --no-cache
-RUN sed -i 's/worker_connections .*/worker_connections  8192;/' /etc/nginx/nginx.conf && grep -q 8192 /etc/nginx/nginx.conf
+# Without root, nginx can write only to /tmp. Each request needs two connections, and the default of 1024 for a worker
+# process is not enough under load.
+RUN sed -i -e '/^user /d' -e 's|^pid .*|pid /tmp/nginx.pid;|' -e 's/worker_connections .*/worker_connections 8192;/' \
+    -e 's|^http {|&\n    client_body_temp_path /tmp/client_temp;\n    proxy_temp_path /tmp/proxy_temp;\n    fastcgi_temp_path /tmp/fastcgi_temp;\n    uwsgi_temp_path /tmp/uwsgi_temp;\n    scgi_temp_path /tmp/scgi_temp;|' \
+    /etc/nginx/nginx.conf && grep -q 8192 /etc/nginx/nginx.conf && grep -q /tmp/nginx.pid /etc/nginx/nginx.conf
 USER 101
+EXPOSE 8080
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/apps/clinic/dist/clinic/browser /usr/share/nginx/html
 COPY --from=build /src/apps/react-demo/dist /usr/share/nginx/html/react
