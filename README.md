@@ -58,6 +58,18 @@ The two services need opposite designs. A search must answer while the patient t
 
 This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product.
 
+## A second client
+
+<img src="docs/images/react-client.png" width="320" alt="The cardiology form in the React client on a phone: the same questions as in the main client, on one page">
+
+The main client uses Angular. A small [React client](web/apps/react-demo/src) gets the same definitions and draws the same questions. A test compares both on every demo form.
+
+## Under load
+
+<img src="docs/images/dashboard-service.png" width="720" alt="The service dashboard in Grafana during a test: PostgreSQL stops, and later a lock blocks all saves. The marks show when the alerts fired">
+
+This is the dashboard while a test stops the database and then blocks it. Without a fault, one API instance on a machine with four cores serves the target load of 50 saves per second with a p95 of 8.5 ms, and reaches its limit at about 680. The first load test failed much earlier and found a wrong setting in the proxy. See [Load tests](docs/15-load-tests.md) and [Runbooks](docs/14-runbooks.md).
+
 ## Run it
 
 You need Docker with Compose. From the repository root:

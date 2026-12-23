@@ -100,3 +100,21 @@ Everybody can call the report endpoint. A report with a type that no definition 
 ## Demo cleanup
 
 This alert arrives with the public demo in phase 9.
+
+## Each alert was triggered once
+
+On 22 and 23 December 2026, with the load test on and the real waiting times. Each fault was real, and not one that an admin played, because those never alert.
+
+| Alert | What was done | Fired after |
+| --- | --- | --- |
+| API errors | PostgreSQL stopped for 8 minutes | 6 minutes |
+| Saves are failing | The table of the responses locked for 12 minutes | 6 minutes |
+| Database pool | The same lock: all 40 connections waited for it | 5 minutes |
+| Slow saves | The same lock | 11 minutes |
+| API is silent | The API stopped for 4 minutes | 4 minutes |
+| Unknown component type | A browser got a form with the type `attachment` | 30 seconds |
+| Deliveries are late | The health record stopped for 30 minutes | 16 minutes |
+| Search is degraded | The medication search stopped for 30 minutes | 12 minutes |
+| Delivery needs attention | A wrong address for the health record | 40 seconds |
+
+All of them ended by themselves after the repair, except the last one: a delivery that needs attention waits for a person.
