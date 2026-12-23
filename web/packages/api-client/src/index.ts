@@ -27,3 +27,7 @@ export type Delivery = Schemas['DeliveryView'];
 export type IntegrationsState = Schemas['IntegrationsState'];
 export type LookupResult = Schemas['LookupResult'];
 export type LookupResults = Schemas['LookupResults'];
+
+export type ClientReport = Schemas['ClientReport'];
+export type ClientError = Schemas['ClientError'];
+export type ClientVital = Schemas['ClientVital'];

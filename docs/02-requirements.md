@@ -85,7 +85,7 @@ Each requirement has a stable ID and is delivered in one [roadmap](10-roadmap.md
 
 ## Quality
 
-These are targets, not measurements. Phase 8 records the measured results.
+These are targets. The table after them has what phase 8 measured.
 
 | ID | Requirement | Phase |
 | --- | --- | --- |
@@ -102,3 +102,15 @@ These are targets, not measurements. Phase 8 records the measured results.
 | NFR-11 | **Compatibility:** a released definition format stays readable. Breaking changes need a new format version. | 2 |
 | NFR-12 | **Setup:** one documented command starts the full system locally. | 1 |
 | NFR-13 | **Isolation:** with both external services down, saves and submissions still meet NFR-1 and NFR-2. | 8 |
+
+### Measured in phase 8
+
+| ID | Result |
+| --- | --- |
+| NFR-1 | Met: p95 is 1.7 ms for definition reads and 8.5 ms for saves. |
+| NFR-2 | Met: 500 patients for 30 minutes, and no request of 99,444 failed. |
+| NFR-3 | Met: one of two instances was stopped and killed, without a failed request or a lost save. |
+| NFR-6 | **Partly met.** Automatic, keyboard, and layout checks pass. A person with a real screen reader has not tried it, and one criterion is not met. See [Accessibility](16-accessibility.md). |
+| NFR-13 | Met: with both external services down for 30 minutes, p95 is 7.3 ms for saves, and no request failed. |
+
+The [load tests](15-load-tests.md) have the machine, the method, and the limits of these numbers.

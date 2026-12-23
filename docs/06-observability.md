@@ -55,6 +55,8 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 | `delivery.attempts` | outcome, simulated |
 | `delivery.pending`, `delivery.needs_attention`, `delivery.oldest_age` | none. Each instance reads the same table, so use the maximum and not the sum. |
 | Database pool use and command duration | operation |
+| `client.errors` | code, route template |
+| `client.vitals.lcp`, `client.vitals.inp`, `client.vitals.cls` | route template |
 
 `simulated` is true while an admin plays a failure. The backlog metrics leave out a workspace that plays one.
 
@@ -62,7 +64,14 @@ IDs are never metric labels, because each value creates a new time series.
 
 ## Browser
 
-From phase 8, the client reports uncaught errors, failed saves, unknown types, and Core Web Vitals. The payload has fixed fields only: error code, component type, app version, route template, and trace ID. Free-text error messages are not sent, because they can contain answers.
+The main client reports uncaught errors, failed saves, unknown types, and Core Web Vitals to `POST /api/client-errors`. The payload has fixed fields only: error code, component type, app version, route template, and trace ID. Free-text error messages are not sent, because they can contain answers.
+
+- Nobody has to sign in to send a report, so the API trusts nothing in it. Each field has a fixed list or a narrow pattern, and an unknown route becomes `other`, so a caller cannot create a new time series.
+- The app version is the hash in the name of the main script, which the build creates from the content.
+- One page sends at most 20 errors, and an unknown type once. Without a connection, or while the API cannot take them, the errors wait.
+- An unknown type in the studio is not reported. No patient has a draft, and it must not start the alert.
+- One visit counts once in each Core Web Vital, with the value at the first time that the page is hidden. A later layout shift is not in it.
+- The React demo client sends no reports.
 
 ## Service objectives
 
@@ -72,21 +81,31 @@ From phase 8, the client reports uncaught errors, failed saves, unknown types, a
 | Successful saves (excluding 4xx) | 99.9% |
 | Saves faster than 200 ms on the server | 95% |
 
+## Dashboards
+
+Grafana on <http://localhost:3000> has two, from files in `deploy/grafana/dashboards/`:
+
+- **Service:** the three objectives, saves, failed requests, slow routes, the database pool, and the CPU. It is the first page.
+- **Integrations and browsers:** searches, deliveries, circuit breakers, browser errors, and page speed.
+
+A dashed red line in a graph is the limit of its alert.
+
 ## Alerts
 
 | Alert | Condition |
 | --- | --- |
 | Saves are failing | More than 1% fail for 5 minutes |
 | API errors | More than 2% are 5xx for 5 minutes |
+| API is silent | No instance sends metrics for about 3 minutes |
 | Slow saves | p95 above 500 ms for 10 minutes |
 | Database pool | Above 80% used for 5 minutes |
 | Unknown component type | Any occurrence in production |
 | Deliveries are late | The oldest pending delivery is more than 15 minutes old |
 | Delivery needs attention | Any occurrence |
 | Search is degraded | More than 20% fallbacks for 10 minutes |
-| Demo cleanup | No successful run for 2 hours |
+| Demo cleanup | No successful run for 2 hours, from phase 9 |
 
-The alert rules and the dashboards arrive in phase 8. The metrics for them exist now. Each alert links to a short runbook. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
+The rules are in [`deploy/grafana/alerts.yaml`](../deploy/grafana/alerts.yaml), and each one links to its [runbook](14-runbooks.md). No message goes out from the local system; a real one adds a contact point. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
 
 ## Audit log
 

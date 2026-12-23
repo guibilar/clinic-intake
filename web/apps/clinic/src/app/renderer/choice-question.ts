@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Answer, FormItem } from '@clinic-intake/form-engine';
-import { errorText } from './error-text';
+import { errorText, optionsOf } from '@clinic-intake/form-view';
 import { FormState } from './form-state';
-import { optionsOf } from './options';
 
 /** A question with a list of options: yes or no, one option, or several. */
 @Component({

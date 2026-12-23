@@ -36,6 +36,7 @@ var connectionString = builder.Configuration.RequireConnectionString("Database")
 builder.Services.ConfigureHttpJsonOptions(options => FormJson.Configure(options.SerializerOptions));
 builder.Services.AddApiDescription();
 builder.Services.AddApiErrors();
+builder.Services.AddClientReports();
 builder.Services.AddDatabaseHealth(connectionString);
 builder.Services.AddAccessModule(
     connectionString, secureCookies: builder.Configuration.GetValue("SecureCookies", defaultValue: true));
@@ -53,6 +54,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHealth();
+app.MapClientReports();
 app.MapAccessModule();
 app.MapAuditModule();
 app.MapFormsModule();

@@ -15,12 +15,11 @@ import {
 } from '@angular/core';
 import { LookupResult } from '@clinic-intake/api-client';
 import { Answer, FormItem } from '@clinic-intake/form-engine';
+import { answerText, errorText } from '@clinic-intake/form-view';
 import { Subscription, switchMap, timer } from 'rxjs';
-import { errorText } from './error-text';
 import { FormState } from './form-state';
 import { LookupApi } from './lookup-api';
 import { MousePress } from './mouse-press';
-import { answerText } from './options';
 
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 80;

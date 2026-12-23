@@ -8,8 +8,8 @@ import {
   OnInit,
   untracked,
 } from '@angular/core';
-import { Answer, FormItem } from '@clinic-intake/form-engine';
-import { errorText } from './error-text';
+import { FormItem } from '@clinic-intake/form-engine';
+import { errorText, textOf, toAnswer } from '@clinic-intake/form-view';
 import { FormState } from './form-state';
 import { MousePress } from './mouse-press';
 
@@ -104,29 +104,5 @@ export class TextQuestion implements OnInit {
     else if (field.value.trim() !== '' || field.validity.badInput)
       this.state().setUnreadableText(linkId, field.value);
     else this.state().setAnswers(linkId, []);
-  }
-}
-
-function textOf(answer: Answer | undefined): string {
-  const value =
-    answer?.valueString ?? answer?.valueDate ?? answer?.valueInteger ?? answer?.valueDecimal ?? '';
-  return String(value);
-}
-
-function toAnswer(type: string, text: string): Answer | null {
-  const trimmed = text.trim();
-  if (trimmed === '') return null;
-  switch (type) {
-    case 'integer':
-      return /^-?\d{1,15}$/.test(trimmed) ? { valueInteger: Number(trimmed) } : null;
-    case 'decimal':
-      return /^-?\d{1,15}([.,]\d{1,15})?$/.test(trimmed)
-        ? { valueDecimal: Number(trimmed.replace(',', '.')) }
-        : null;
-    case 'date':
-      return { valueDate: trimmed };
-    default:
-      // The API refuses this character, which only a paste can contain.
-      return { valueString: text.replaceAll('\0', '') };
   }
 }

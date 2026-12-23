@@ -1,0 +1,28 @@
+{
+  "name": "react-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@clinic-intake/api-client": "0.0.0",
+    "@clinic-intake/form-engine": "0.0.0",
+    "@clinic-intake/form-view": "0.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.0.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.0.0"
+  }
+}

@@ -42,6 +42,8 @@ services:
       # PostgreSQL accepts 100 connections. 40 leaves room for a second instance. Other requests wait for a free one.
       ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=local-app;Maximum Pool Size=40;GSS Encryption Mode=Disable
       Diagnostics__Enabled: "true"
+      # 0 turns the cache of form versions off, to measure what it gives.
+      Forms__CachedVersions: ${CACHED_VERSIONS:-100}
       # Only because this system has no HTTPS. Some browsers refuse a secure cookie on http://localhost.
       SecureCookies: "false"
       # For the real service: MEDICATION_SEARCH_URL=https://rxnav.nlm.nih.gov/REST/ docker compose up
@@ -78,6 +80,12 @@ services:
   telemetry:
     image: grafana/otel-lgtm:0.44.0
     ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/clinic-intake/dashboards/service.json
+    volumes:
+      - ./deploy/grafana/dashboards:/etc/clinic-intake/dashboards:ro
+      - ./deploy/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/clinic-intake.yaml:ro
+      - ./deploy/grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/clinic-intake.yaml:ro
 
 volumes:
   database:

@@ -9,6 +9,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   untracked,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
@@ -67,6 +68,15 @@ export class Intake {
     if (state === 'saved' && this.session.form()?.hasUnsent())
       return 'Not saved: answers with an error';
     return SAVE_TEXT[this.session.saveFailed() && state !== 'refused' ? 'failed' : state];
+  });
+  /**
+   * The save state for a screen reader. It leaves out the short states in between, so that a patient hears "Saved" once
+   * and not two messages after each answer.
+   */
+  protected readonly announcedSave = linkedSignal<string, string>({
+    source: this.saveText,
+    computation: (text, previous) =>
+      text === SAVE_TEXT.saved || text.startsWith('Not saved') ? text : (previous?.value ?? ''),
   });
   /** The page that is visible. When it changes, the focus and the title follow. */
   private readonly view = computed(

@@ -26,7 +26,7 @@ The backend is a **modular monolith**: one deployable service with clear interna
 | API | .NET 10, ASP.NET Core minimal APIs, EF Core |
 | Database | PostgreSQL, with `jsonb` for definitions and answers |
 | Main client | Angular, TypeScript, signals |
-| Second client | React, renderer only |
+| Second client | React, renderer only, at `/react/` |
 | Telemetry | OpenTelemetry; Prometheus, Loki, Tempo, and Grafana locally |
 | Delivery | Docker, Docker Compose, GitHub Actions |
 
@@ -43,8 +43,9 @@ api/
   tests/
 web/                     npm workspaces
   apps/clinic/           Angular: intake, studio, summary (lazy routes)
-  apps/react-demo/       React renderer
+  apps/react-demo/       React: the same forms, on one page
   packages/form-engine/  TypeScript rules, no framework dependency
+  packages/form-view/    texts, options, and errors that both clients share, and the theme
   packages/api-client/   types generated from OpenAPI
   e2e/                   Playwright tests against the full system
 contracts/
@@ -54,7 +55,7 @@ contracts/
 compose.yaml             the full system on one machine
 deploy/                  database roles, dashboards, alert rules
 scripts/                 repository checks
-load-tests/
+load/                    k6 load tests
 docs/
 ```
 

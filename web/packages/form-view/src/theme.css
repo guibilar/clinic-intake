@@ -34,7 +34,9 @@ h1:focus {
   outline: none;
 }
 
-:focus-visible {
+:focus-visible,
+/* The calendar button inside the field has the focus, and then Chromium gives the field no mark. */
+input[type='date']:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

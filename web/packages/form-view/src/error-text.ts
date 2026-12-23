@@ -1,5 +1,5 @@
 import { FormItem } from '@clinic-intake/form-engine';
-import { limitOf, QuestionError } from './form-state';
+import { limitOf, QuestionError } from './structure';
 
 /** Tells the patient what to do, not which rule failed. */
 export function errorText(error: QuestionError, item: FormItem): string {

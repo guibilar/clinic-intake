@@ -7,6 +7,7 @@
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
+    "@clinic-intake/form-engine": "0.0.0",
     "@axe-core/playwright": "^4.12.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^24.19.5"

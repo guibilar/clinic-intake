@@ -28,9 +28,10 @@
     {{ form.definition.title }}<br />
     @if (isReview()) { Last step } @else { Step {{ position() + 1 }} of {{ steps().length }} }
   </p>
-  <p class="save" [class.failed]="session.saveFailed()" data-testid="save-state">
+  <p class="save" [class.failed]="session.saveFailed()" data-testid="save-state" aria-hidden="true">
     {{ saveText() }}
   </p>
+  <p role="status" class="visually-hidden">{{ announcedSave() }}</p>
 </div>
 <progress [value]="position()" [max]="steps().length" aria-label="Progress"></progress>
 

@@ -5,6 +5,59 @@
     "version": "v1"
   },
   "paths": {
+    "/api/client-errors": {
+      "post": {
+        "tags": [
+          "ClientReports"
+        ],
+        "operationId": "reportClientErrors",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/workspace": {
       "get": {
         "tags": [
@@ -2162,6 +2215,70 @@
         },
         "additionalProperties": false
       },
+      "ClientError": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "componentType": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "description": "Codes: uncaught, save_failed, unknown_type."
+      },
+      "ClientReport": {
+        "required": [
+          "version",
+          "route",
+          "errors",
+          "vitals"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientError"
+            }
+          },
+          "vitals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientVital"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClientVital": {
+        "required": [
+          "name",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "description": "Names: LCP, INP, CLS."
+      },
       "ClinicResponse": {
         "required": [
           "id",
@@ -2878,6 +2995,9 @@
     }
   },
   "tags": [
+    {
+      "name": "ClientReports"
+    },
     {
       "name": "AccessModule"
     },

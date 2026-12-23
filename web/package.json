@@ -12,19 +12,20 @@
   },
   "scripts": {
     "start": "npm start -w clinic",
-    "build": "npm run build -w clinic",
-    "test": "npm test -w @clinic-intake/form-engine -w clinic",
+    "build": "npm run build -w clinic -w react-demo",
+    "test": "npm test -w @clinic-intake/form-engine -w @clinic-intake/form-view -w clinic -w react-demo",
     "lint": "eslint .",
     "format": "prettier --write . \"../contracts/**/*.json\" \"!../contracts/openapi.json\" --config .prettierrc",
     "format:check": "prettier --check . \"../contracts/**/*.json\" \"!../contracts/openapi.json\" --config .prettierrc",
     "e2e": "npm run e2e -w e2e",
-    "typecheck": "npm run typecheck -w @clinic-intake/form-engine -w @clinic-intake/api-client -w e2e",
+    "typecheck": "npm run typecheck -w @clinic-intake/form-engine -w @clinic-intake/form-view -w @clinic-intake/api-client -w react-demo -w e2e",
     "api:generate": "npm run generate -w @clinic-intake/api-client",
     "bundle:check": "node apps/clinic/check-bundle.mjs"
   },
   "devDependencies": {
     "angular-eslint": "^22.8.0",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.75.0"

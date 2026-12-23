@@ -99,6 +99,21 @@ internal static class ApiDescription
         }, "As an answer, it is a FHIR coding with the same fields.");
         ((OpenApiSchema)schemas["LookupResults"]).Properties!["results"] = ListOf("LookupResult");
         schemas.Remove("IReadOnlyListOfLookupResult");
+        schemas["ClientError"] = Object(["code"], new()
+        {
+            ["code"] = Text(),
+            ["componentType"] = Text(),
+            ["traceId"] = Text(),
+        }, "Codes: uncaught, save_failed, unknown_type.");
+        schemas["ClientVital"] = Object(["name", "value"], new()
+        {
+            ["name"] = Text(),
+            ["value"] = new OpenApiSchema { Type = JsonSchemaType.Number },
+        }, "Names: LCP, INP, CLS.");
+        ((OpenApiSchema)schemas["ClientReport"]).Properties!["errors"] = ListOf("ClientError");
+        ((OpenApiSchema)schemas["ClientReport"]).Properties!["vitals"] = ListOf("ClientVital");
+        schemas.Remove("IReadOnlyListOfClientError");
+        schemas.Remove("IReadOnlyListOfClientVital");
         schemas["IntegrationState"] = Object(["name"], new() { ["name"] = Text(), ["simulatorMode"] = Text() },
             "Without a simulator, there is no mode.");
         ((OpenApiSchema)schemas["IntegrationsState"]).Properties!["services"] = ListOf("IntegrationState");

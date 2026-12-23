@@ -1,0 +1,271 @@
+# Alert rules for Grafana. docs/06-observability.md explains them, and docs/14-runbooks.md says what to do.
+# No message goes out from here: a real system adds a contact point.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: clinic-intake
+    folder: Clinic Intake
+    interval: 30s
+    rules:
+      - uid: saves-are-failing
+        title: Saves are failing
+        condition: over
+        for: 5m
+        # A ratio without enough requests has no value, and that is fine.
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: More than 1% of the saves fail.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#saves-are-failing
+          __dashboardUid__: clinic-service
+          __panelId__: "6"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                (sum(rate(http_server_request_duration_seconds_count{http_request_method="PUT",http_route="/api/responses/current/answers",http_response_status_code=~"5.."}[2m])) / sum(rate(http_server_request_duration_seconds_count{http_request_method="PUT",http_route="/api/responses/current/answers",http_response_status_code!~"4.."}[2m]))) and (sum(increase(http_server_request_duration_seconds_count{http_request_method="PUT",http_route="/api/responses/current/answers",http_response_status_code!~"4.."}[2m])) >= 20)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.01] }
+      - uid: api-errors
+        title: API errors
+        condition: over
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: More than 2% of the requests end with 5xx.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#api-errors
+          __dashboardUid__: clinic-service
+          __panelId__: "9"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                (sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[2m])) / sum(rate(http_server_request_duration_seconds_count[2m]))) and (sum(increase(http_server_request_duration_seconds_count[2m])) >= 20)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.02] }
+      - uid: api-is-silent
+        title: API is silent
+        condition: over
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical }
+        annotations:
+          summary: No API instance sends metrics. The other alerts cannot see a stopped API.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#api-is-silent
+          __dashboardUid__: clinic-service
+          __panelId__: "14"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                absent_over_time(dotnet_thread_pool_thread_count{service_name="clinic-intake-api"}[1m])
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: slow-saves
+        title: Slow saves
+        condition: over
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: p95 of the saves is above 500 ms.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#slow-saves
+          __dashboardUid__: clinic-service
+          __panelId__: "7"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                histogram_quantile(0.95, sum by (le) (rate(intake_save_duration_seconds_bucket{}[2m]))) and (sum(increase(intake_save_duration_seconds_count[2m])) >= 20)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.5] }
+      - uid: database-pool
+        title: Database pool
+        condition: over
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: An API instance uses more than 80% of its database connections.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#database-pool
+          __dashboardUid__: clinic-service
+          __panelId__: "12"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                max(sum by (service_instance_id) (db_client_connection_count{db_client_connection_state="used"}) / sum by (service_instance_id) (db_client_connection_max))
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.8] }
+      - uid: unknown-component-type
+        title: Unknown component type
+        condition: over
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: A browser got a question type that it cannot show.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#unknown-component-type
+          __dashboardUid__: clinic-integrations
+          __panelId__: "11"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                sum(increase(client_errors_total{code="unknown_type"}[10m]))
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: deliveries-are-late
+        title: Deliveries are late
+        condition: over
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: The oldest waiting delivery is more than 15 minutes old.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#deliveries-are-late
+          __dashboardUid__: clinic-integrations
+          __panelId__: "6"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                max(delivery_oldest_age_seconds)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [900] }
+      - uid: delivery-needs-attention
+        title: Delivery needs attention
+        condition: over
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: The health record refused a form, or did not take it in time. No automatic attempt follows.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#delivery-needs-attention
+          __dashboardUid__: clinic-integrations
+          __panelId__: "7"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                max(delivery_needs_attention)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: search-is-degraded
+        title: Search is degraded
+        condition: over
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: More than 20% of the medication searches give no result from the service.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#search-is-degraded
+          __dashboardUid__: clinic-integrations
+          __panelId__: "3"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                (sum(rate(lookup_fallbacks_total{simulated="false"}[2m])) / sum(rate(lookup_requests_total{simulated="false"}[2m]))) and (sum(increase(lookup_requests_total{simulated="false"}[2m])) >= 10)
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0.2] }

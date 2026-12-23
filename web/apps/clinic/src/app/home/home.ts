@@ -12,6 +12,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IntakeResponse, Workspace } from '@clinic-intake/api-client';
+import { SEARCH_NOTICE } from '@clinic-intake/form-view';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
 import { IntakeApi } from '../intake/intake-api';
@@ -70,12 +71,7 @@ import { IntakeApi } from '../intake/intake-api';
         Try again
       </button>
     }
-    <!-- The provider of the medication search asks for exactly this text. -->
-    <p class="source">
-      This product uses publicly available data from the U.S. National Library of Medicine (NLM),
-      National Institutes of Health, Department of Health and Human Services; NLM is not responsible
-      for the product and does not endorse or recommend this or any other product.
-    </p>
+    <p class="source">{{ searchNotice }}</p>
   `,
   styles: `
     .source {
@@ -115,6 +111,7 @@ import { IntakeApi } from '../intake/intake-api';
   `,
 })
 export class Home {
+  protected readonly searchNotice = SEARCH_NOTICE;
   private readonly api = inject(IntakeApi);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
