@@ -113,4 +113,11 @@ These are targets. The table after them has what phase 8 measured.
 | NFR-6 | **Partly met.** Automatic, keyboard, and layout checks pass. A person with a real screen reader has not tried it. See [Accessibility](16-accessibility.md). |
 | NFR-13 | Met: with both external services down for 30 minutes, p95 is 7.3 ms for saves, and no request failed. |
 
+### Checked in phase 9
+
+| ID | Result |
+| --- | --- |
+| DEM-1 to DEM-3, DEM-5 | Met. A browser test follows each step of the guide in a new workspace. |
+| NFR-5 | Met on one machine: a backup was restored into a running system and into an empty one. See [Deployment](17-deployment.md). |
+
 The [load tests](15-load-tests.md) have the machine, the method, and the limits of these numbers.

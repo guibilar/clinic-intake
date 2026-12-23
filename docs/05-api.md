@@ -1,6 +1,6 @@
 # API
 
-JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI document](../contracts/openapi.json), and the client types are generated from it. Tables below also list endpoints of later phases.
+JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI document](../contracts/openapi.json), and the client types are generated from it. 
 
 ## Endpoints
 
@@ -8,7 +8,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /api/workspace` | Name of the current workspace |
+| `GET /api/workspace` | Name of the current workspace, and its end in the demo. 204 for a visitor who has none |
 | `GET /api/forms` | Active forms of the workspace |
 | `GET /api/form-versions/{id}` | One immutable definition |
 | `POST /api/responses` | Start a response and create the patient session |
@@ -24,6 +24,16 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 | `POST /api/staff/session` | Sign in with an email address and a password |
 | `GET /api/staff/session` | Name and role, or 204 when nobody is signed in |
 | `DELETE /api/staff/session` | Sign out |
+
+### Public demo
+
+These exist only with `Demo:Workspaces`. Without it, they return 404, and everybody shares one workspace.
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /api/demo/workspace` | Start a workspace for 24 hours, with forms and three submitted responses. 200 with the current one when the visitor has one |
+| `DELETE /api/demo/workspace` | End it now |
+| `POST /api/demo/staff-session` | Become the `admin` or the `clinician` without a password. `DELETE /api/staff/session` makes the visitor the patient again |
 
 ### Admin
 
@@ -79,6 +89,7 @@ JSON over HTTPS under `/api`. The detailed reference is the generated [OpenAPI d
 - **A retry of a delivery** that does not need attention returns 409 (`delivery_not_failed`).
 - **Browser reports** have fixed lists and narrow patterns for each field. A report that breaks one gets 400 as a whole. An instance accepts about 50 reports per second.
 - **Rate limits** return 429 with `Retry-After`.
+- **In the demo**, any request without a workspace returns 401 (`no_workspace`). A workspace that has reached a limit, such as 50 responses, returns 409 (`workspace_full`). A full server returns 503 (`demo_full`).
 
 | Status | Meaning |
 | --- | --- |

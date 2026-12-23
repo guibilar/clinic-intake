@@ -99,7 +99,12 @@ Everybody can call the report endpoint. A report with a type that no definition 
 
 ## Demo cleanup
 
-This alert arrives with the public demo in phase 9.
+Expired workspaces stay in the database, although visitors were told that they are deleted after 24 hours.
+
+1. *Time since the last cleanup* on the dashboard *Clinic Intake: integrations* shows since when. No line means that it never worked.
+2. Is the container there? `docker compose ps -a cleanup`, and then `docker compose logs cleanup`.
+3. An error about the password or a permission: the role `clinic_cleanup` is wrong or missing. The script `deploy/postgres/01-roles.sh` creates it only in a new database.
+4. After the repair, one run deletes everything that is late. The panel *Workspaces in an hour* shows it.
 
 ## Each alert was triggered once
 

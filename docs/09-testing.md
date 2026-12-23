@@ -14,7 +14,7 @@
 | Integration adapters | Each failure mode, timeout, and circuit state | xUnit with the simulator |
 | Contract | OpenAPI and generated types are current | CI comparison |
 | Component | Each question type and the fallback | Angular and React test tools |
-| End to end | The demo story, with publishing and rollback; patient pages in Chromium, WebKit, and Firefox | Playwright |
+| End to end | The demo story as the guide tells it, with publishing and rollback; patient pages in Chromium, WebKit, and Firefox | Playwright |
 | Accessibility | Patient pages | axe, keyboard and layout tests, plus a [checklist](16-accessibility.md) |
 | Architecture | Module boundaries | Automated dependency test |
 | Load | Scalability targets | k6 |
@@ -38,6 +38,8 @@
 - Each audited action creates exactly one entry, also with concurrent requests. When the entry fails, the action does not happen and no answer is sent.
 - An independent R4 validator accepts the export of every accepted submission in the fixtures.
 - Both renderers show the same questions for each seeded form.
+- A visitor can finish every step of the guide, and two visitors do not see each other.
+- The cleanup deletes everything of an expired workspace and nothing else. The database refuses other deletions.
 
 ## CI
 

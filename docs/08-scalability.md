@@ -25,6 +25,8 @@ Target: **500 patients filling forms at the same time**.
 - **Bounded work.** Definitions, answers, pages, and request rates all have limits.
 - **Retries with random delay,** so clients do not all return at the same moment after an outage.
 
+The counters of the rate limits are in the memory of each instance. That is enough for one, and step 6 below changes it.
+
 Workspace isolation takes priority over CDN sharing. Definitions are cached privately in the browser at first; shared CDN caching is limited to seeded, public forms.
 
 ## Growth path
