@@ -269,3 +269,32 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0.2] }
+      - uid: demo-cleanup
+        title: Demo cleanup
+        condition: over
+        for: 10m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: warning }
+        annotations:
+          summary: Expired workspaces were not deleted for 2 hours.
+          runbook_url: https://github.com/guibilar/clinic-intake/blob/main/docs/14-runbooks.md#demo-cleanup
+          __dashboardUid__: clinic-integrations
+          __panelId__: "16"
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                time() - max(last_over_time(cleanup_last_success_seconds[1d]))
+          - refId: over
+            datasourceUid: __expr__
+            model:
+              refId: over
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [7200] }

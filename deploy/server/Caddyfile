@@ -1,0 +1,5 @@
+# Gets and renews the certificate, and sends http:// to https://. It writes no access log: nginx does, without the query.
+{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:8080
+}

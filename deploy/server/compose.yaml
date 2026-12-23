@@ -1,0 +1,134 @@
+# The public demo on one server. docs/17-deployment.md explains each step.
+# Only ports 80 and 443 are open to the internet. Grafana listens on the server itself.
+name: clinic-intake-server
+
+x-service: &service
+  restart: unless-stopped
+  # The logs of the containers must not fill the disk.
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  security_opt: ["no-new-privileges:true"]
+
+x-telemetry: &telemetry
+  ASPNETCORE_ENVIRONMENT: Production
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:4317
+
+services:
+  proxy:
+    <<: *service
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?Run ./init.sh first}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates. A new one for each start would soon meet the limit of the certificate authority.
+      - certificates:/data
+    depends_on: [web]
+
+  web:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/guibilar/clinic-intake-}web:${VERSION:-latest}
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/guibilar/clinic-intake-}api:${VERSION:-latest}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__Database: Host=database;Database=clinic;Username=clinic_app;Password=${APP_PASSWORD:?};Maximum Pool Size=40;GSS Encryption Mode=Disable
+      Demo__Workspaces: "true"
+      Demo__MaxWorkspaces: ${MAX_WORKSPACES:-100}
+      Integrations__MedicationSearchUrl: ${MEDICATION_SEARCH_URL:-http://simulator:8080/REST/}
+      Integrations__HealthRecordUrl: http://simulator:8080/fhir/
+      Integrations__SimulatorUrl: http://simulator:8080/
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  cleanup:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/guibilar/clinic-intake-}api:${VERSION:-latest}
+    command: ["cleanup"]
+    environment:
+      <<: *telemetry
+      ConnectionStrings__Cleanup: Host=database;Database=clinic;Username=clinic_cleanup;Password=${CLEANUP_PASSWORD:?};Maximum Pool Size=2;GSS Encryption Mode=Disable
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  migrate:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/guibilar/clinic-intake-}api:${VERSION:-latest}
+    command: ["migrate"]
+    restart: "no"
+    environment:
+      ConnectionStrings__Owner: Host=database;Database=clinic;Username=clinic_owner;Password=${OWNER_PASSWORD:?};GSS Encryption Mode=Disable
+    depends_on:
+      database: { condition: service_healthy }
+
+  # Plays the health record system, and the medication search while MEDICATION_SEARCH_URL is not set.
+  simulator:
+    <<: *service
+    image: ${IMAGES:-ghcr.io/guibilar/clinic-intake-}simulator:${VERSION:-latest}
+
+  database:
+    <<: *service
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: clinic
+      POSTGRES_USER: clinic_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+      CLEANUP_PASSWORD: ${CLEANUP_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql
+      - ../postgres:/docker-entrypoint-initdb.d:ro
+    # Its start script changes the user, and it needs time to write everything at a stop.
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "clinic_owner", "-d", "clinic"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Writes a backup each day and keeps three. It is unhealthy when the last one is too old.
+  backup:
+    <<: *service
+    image: postgres:18-alpine
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: database
+      PGUSER: clinic_owner
+      PGPASSWORD: ${OWNER_PASSWORD:?}
+      PGDATABASE: clinic
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name '*.dump' -mmin -1560 | grep -q ."]
+      interval: 1m
+      start_period: 1m
+
+  # Dashboards, alerts, logs, and traces. Read them through SSH: ssh -L 3000:localhost:3000 <server>
+  telemetry:
+    <<: *service
+    image: grafana/otel-lgtm:0.44.0
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/clinic-intake/dashboards/service.json
+    mem_limit: 1500m
+    volumes:
+      - telemetry:/data
+      - ../grafana/dashboards:/etc/clinic-intake/dashboards:ro
+      - ../grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/clinic-intake.yaml:ro
+      - ../grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/clinic-intake.yaml:ro
+
+volumes:
+  certificates:
+  database:
+  telemetry:

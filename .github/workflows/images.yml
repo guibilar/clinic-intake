@@ -1,0 +1,60 @@
+name: Images
+
+# Publishes the images of main after CI has passed. The weekly run brings the repairs of the base images.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "43 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only for a push. A pull request from a branch with the name "main" in a fork must not publish anything.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PREFIX: ghcr.io/${{ github.repository }}
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ env.COMMIT }}", persist-credentials: false }
+      - name: Build
+        run: |
+          docker build --pull --build-context contracts=contracts -t "$PREFIX-api:$COMMIT" api
+          docker build --pull --target simulator -t "$PREFIX-simulator:$COMMIT" api
+          docker build --pull --no-cache --build-arg UPGRADE_PACKAGES=true -t "$PREFIX-web:$COMMIT" web
+      # Only vulnerabilities with a repair, because we can do nothing about the others.
+      - name: Scan for known vulnerabilities
+        run: |
+          for image in api simulator web; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/trivy" \
+              aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+              image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$PREFIX-$image:$COMMIT"
+          done
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+          for image in api simulator web; do
+            docker push "$PREFIX-$image:$COMMIT"
+            docker tag "$PREFIX-$image:$COMMIT" "$PREFIX-$image:latest"
+            docker push "$PREFIX-$image:latest"
+          done
