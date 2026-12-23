@@ -146,10 +146,10 @@ test('a visitor follows the guide through the whole demo story', async ({ page }
   await finish(page);
   await open(page);
   await guide(page).getByRole('link', { name: 'Open Integrations as the admin' }).click();
-  const waiting = page.getByText('Waiting', { exact: true }).and(page.locator('strong'));
-  await expect(waiting).toBeVisible();
+  // "Waiting after attempt 1" when the first attempt was faster than this page.
+  await expect(page.getByText(/^Waiting/).and(page.locator('strong'))).toBeVisible();
   await page.getByLabel('Behaviour of Health record system').selectOption('Works normally');
-  await expect(waiting).toHaveCount(0, { timeout: 40_000 });
+  await expect(page.getByText('No delivery waits.')).toBeVisible({ timeout: 40_000 });
   await checkPage(page);
 });
 
