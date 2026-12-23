@@ -80,6 +80,7 @@ const PROBLEMS: Partial<Record<string, string>> = {
     'Only a choice question or a search can have several answers (repeats).',
   'item.required_not_allowed': 'Only a question can be required.',
   'item.top_level_not_section': 'The top level can contain only sections.',
+  'autofill.not_allowed': 'Only a date question can ask for the date of birth, and only once.',
   'limit.duplicate': 'A limit appears twice.',
   'limit.inconsistent': 'The minimum is above the maximum.',
   'limit.not_allowed': 'This type of question cannot have this limit.',

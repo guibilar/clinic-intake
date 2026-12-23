@@ -83,3 +83,10 @@ it('writes answers and errors as text', () => {
     'Use 5 characters or fewer.',
   );
 });
+
+it('tells the browser which question asks for the date of birth, and nothing about the others', () => {
+  const url = 'https://example.org/clinic-intake/fhir/autofill';
+  const date = { linkId: 'born', type: 'date', text: 'Born?' } as const;
+  expect(autofillOf({ ...date, extension: [{ url, valueCode: 'bday' }] })).toBe('bday');
+  expect(autofillOf(date)).toBe('off');
+});

@@ -78,3 +78,10 @@ public class DatabaseFixture : IAsyncLifetime
         GC.SuppressFinalize(this);
     }
 }
+
+/// <summary>The newest version of each form in <c>contracts/forms</c>.</summary>
+internal static class SeededForms
+{
+    public const int Cardiology = 5;
+    public const int Dermatology = 4;
+}

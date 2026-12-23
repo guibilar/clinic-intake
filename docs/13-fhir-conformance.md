@@ -44,6 +44,7 @@ An author who wants "answered, but not X" uses two conditions, `exists` and `!=`
 | `https://example.org/clinic-intake/fhir/format-version` | This project |
 | `https://example.org/clinic-intake/fhir/flag-rule` | This project |
 | `https://example.org/clinic-intake/fhir/not-in-future` | This project |
+| `https://example.org/clinic-intake/fhir/autofill` | This project |
 | `https://example.org/clinic-intake/fhir/lookup-source` | This project |
 
 The project extensions have no published `StructureDefinition`. A general FHIR tool can keep them, but does not understand them.

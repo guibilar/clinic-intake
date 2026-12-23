@@ -110,7 +110,7 @@ These are targets. The table after them has what phase 8 measured.
 | NFR-1 | Met: p95 is 1.7 ms for definition reads and 8.5 ms for saves. |
 | NFR-2 | Met: 500 patients for 30 minutes, and no request of 99,444 failed. |
 | NFR-3 | Met: one of two instances was stopped and killed, without a failed request or a lost save. |
-| NFR-6 | **Partly met.** Automatic, keyboard, and layout checks pass. A person with a real screen reader has not tried it, and one criterion is not met. See [Accessibility](16-accessibility.md). |
+| NFR-6 | **Partly met.** Automatic, keyboard, and layout checks pass. A person with a real screen reader has not tried it. See [Accessibility](16-accessibility.md). |
 | NFR-13 | Met: with both external services down for 30 minutes, p95 is 7.3 ms for saves, and no request failed. |
 
 The [load tests](15-load-tests.md) have the machine, the method, and the limits of these numbers.

@@ -58,6 +58,7 @@ internal sealed class FormDefinitionValidator
             DefinitionErrors.RepeatsNotAllowed, item);
         CheckOptions(item);
         CheckLookup(item);
+        CheckAutofill(item);
         CheckLimits(item, kind);
         CheckConditions(item);
         CheckFlags(item, kind);
@@ -88,6 +89,12 @@ internal sealed class FormDefinitionValidator
         var isSearch = item.Type == ItemType.OpenChoice;
         Check(isSearch && sources != 1, DefinitionErrors.LookupRequired, item);
         Check(!isSearch && sources > 0, DefinitionErrors.LookupNotAllowed, item);
+    }
+
+    private void CheckAutofill(FormItem item)
+    {
+        var count = item.Extension?.Count(extension => extension.Url == ItemRules.AutofillUrl) ?? 0;
+        Check(count > (item.Type == ItemType.Date ? 1 : 0), DefinitionErrors.AutofillNotAllowed, item);
     }
 
     private void CheckLimits(FormItem item, ValueKind? kind)

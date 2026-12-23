@@ -6,6 +6,7 @@ export {
   ALLOWED_IN_DRAFT,
   allItems,
   answersKey,
+  autofillOf,
   enabledItems,
   errorsOf,
   flatten,

@@ -29,6 +29,7 @@ public static class AnswerErrors
 
 public static class DefinitionErrors
 {
+    public const string AutofillNotAllowed = "autofill.not_allowed";
     public const string ConditionBehaviorMissing = "condition.behavior_missing";
     public const string ConditionNotEarlier = "condition.not_earlier";
     public const string ConditionOperatorNotAllowed = "condition.operator_not_allowed";

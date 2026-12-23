@@ -47,6 +47,13 @@ export function limitOf(item: FormItem, name: 'minValue' | 'maxValue'): string |
   return value === undefined ? null : String(value);
 }
 
+/** The value of the attribute "autocomplete". Without one, a browser must not offer earlier answers of somebody else. */
+export function autofillOf(item: FormItem): 'bday' | 'off' {
+  const url = 'https://example.org/clinic-intake/fhir/autofill';
+  const isBirthDate = item.extension?.some((e) => e.url === url && e.valueCode === 'bday');
+  return isBirthDate ? 'bday' : 'off';
+}
+
 /** The answers of a form by question. Answers of disabled questions stay in it. */
 export type Answers = ReadonlyMap<string, readonly Answer[]>;
 

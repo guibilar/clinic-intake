@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormItem } from '@clinic-intake/form-engine';
-import { errorText, textOf, toAnswer } from '@clinic-intake/form-view';
+import { autofillOf, errorText, textOf, toAnswer } from '@clinic-intake/form-view';
 import { FormState } from './form-state';
 import { MousePress } from './mouse-press';
 
@@ -43,7 +43,7 @@ import { MousePress } from './mouse-press';
     } @else {
       <input
         #field
-        autocomplete="off"
+        [attr.autocomplete]="autofill()"
         [class.number]="isNumber()"
         [class.date]="item().type === 'date'"
         [type]="item().type === 'date' ? 'date' : 'text'"
@@ -67,6 +67,7 @@ export class TextQuestion implements OnInit {
   readonly state = input.required<FormState>();
   private readonly mouse = inject(MousePress);
   protected readonly id = computed(() => `question-${this.item().linkId}`);
+  protected readonly autofill = computed(() => autofillOf(this.item()));
   protected readonly isNumber = computed(() => ['integer', 'decimal'].includes(this.item().type));
   protected readonly error = computed(() => {
     const error = this.state().visibleError(this.item().linkId);

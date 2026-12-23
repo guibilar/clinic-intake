@@ -1,5 +1,12 @@
 import { FormItem } from '@clinic-intake/form-engine';
-import { errorText, isQuestion, optionsOf, textOf, toAnswer } from '@clinic-intake/form-view';
+import {
+  autofillOf,
+  errorText,
+  isQuestion,
+  optionsOf,
+  textOf,
+  toAnswer,
+} from '@clinic-intake/form-view';
 import { ReactNode, useEffect } from 'react';
 import { SearchQuestion } from './search-question';
 import { Form } from './use-form';
@@ -113,7 +120,7 @@ function TextQuestion({ item, form }: ItemProps) {
       ) : (
         <input
           {...field}
-          autoComplete="off"
+          autoComplete={autofillOf(item)}
           type={type === 'date' ? 'date' : 'text'}
           inputMode={type === 'integer' ? 'numeric' : type === 'decimal' ? 'decimal' : undefined}
           onChange={(event) => {

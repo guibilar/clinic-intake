@@ -6,6 +6,7 @@ import {
   limitOf,
   MAX_VALUE,
   MIN_VALUE,
+  AUTOFILL,
   NOT_IN_FUTURE,
   pinOf,
 } from './draft-items';
@@ -135,6 +136,10 @@ export function factsOf(item: DraftItem, find: FindQuestion): ReadonlyMap<string
   set(
     'Future dates',
     item.extension?.some(({ url }) => url === NOT_IN_FUTURE) ? 'Not allowed' : '',
+  );
+  set(
+    'Filled by the browser',
+    item.extension?.some(({ url }) => url === AUTOFILL) ? 'Date of birth' : '',
   );
   const conditions = item.enableWhen?.map((condition) => conditionText(condition, find)) ?? [];
   set('Shown only when', conditions.join(item.enableBehavior === 'any' ? ', or ' : ', and '));

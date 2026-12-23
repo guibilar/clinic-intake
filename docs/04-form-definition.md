@@ -113,6 +113,7 @@ A new version cannot contain hidden control characters in its texts, because FHI
 | --- | --- |
 | Minimum and maximum | The standard FHIR `minValue` and `maxValue` extensions |
 | No future date | A project extension on a date question, `not-in-future` with the value `true` |
+| Filled by the browser | A project extension on a date question, `autofill` with the value `bday`: the date of birth of the patient |
 | Shared section reference | A project extension, in drafts only; publishing removes it |
 | Lookup source | A project extension, `lookup-source`, with a name from a fixed server list, such as `medications`; never a URL |
 | Format version | A project extension on the form, now `1` |

@@ -18,6 +18,7 @@ import {
   MAX_VALUE,
   MIN_VALUE,
   newId,
+  AUTOFILL,
   NOT_IN_FUTURE,
   orNone,
   Path,
@@ -55,6 +56,9 @@ export class ItemEditor {
   protected readonly isDate = computed(() => this.item().type === 'date');
   protected readonly isText = computed(() =>
     ['string', 'text', 'open-choice'].includes(this.item().type),
+  );
+  protected readonly isBirthDate = computed(
+    () => this.item().extension?.some(({ url }) => url === AUTOFILL) ?? false,
   );
   protected readonly notInFuture = computed(
     () => this.item().extension?.some(({ url }) => url === NOT_IN_FUTURE) ?? false,
@@ -118,6 +122,10 @@ export class ItemEditor {
   protected setMaxLength(field: HTMLInputElement): void {
     if (field.validity.badInput) return;
     this.set({ maxLength: field.value === '' ? undefined : Number(field.value) });
+  }
+
+  protected setBirthDate(on: boolean): void {
+    this.set(withExtension(this.item(), AUTOFILL, on ? { valueCode: 'bday' } : null));
   }
 
   protected setNotInFuture(on: boolean): void {

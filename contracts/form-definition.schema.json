@@ -188,6 +188,9 @@
                 "$ref": "#/$defs/notInFuture"
               },
               {
+                "$ref": "#/$defs/autofill"
+              },
+              {
                 "$ref": "#/$defs/lookupSource"
               },
               {
@@ -296,6 +299,20 @@
         },
         "valueBoolean": {
           "const": true
+        }
+      }
+    },
+    "autofill": {
+      "description": "What a date question asks about the patient, as a value of the HTML attribute autocomplete.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "valueCode"],
+      "properties": {
+        "url": {
+          "const": "https://example.org/clinic-intake/fhir/autofill"
+        },
+        "valueCode": {
+          "enum": ["bday"]
         }
       }
     },
