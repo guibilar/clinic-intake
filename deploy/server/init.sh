@@ -6,8 +6,12 @@ domain=${1:?Name the domain, such as demo.example.org}
 # The database keeps the passwords of its first start, so new ones would lock the API out.
 [ ! -e .env ] || { echo ".env exists already" >&2; exit 1; }
 umask 077
+ipv6=false
+[ ! -e /proc/sys/net/ipv6 ] || ipv6=true
 cat >.env <<EOF
 DOMAIN=$domain
+# Does this server have IPv6?
+IPV6=$ipv6
 OWNER_PASSWORD=$(openssl rand -hex 24)
 APP_PASSWORD=$(openssl rand -hex 24)
 CLEANUP_PASSWORD=$(openssl rand -hex 24)

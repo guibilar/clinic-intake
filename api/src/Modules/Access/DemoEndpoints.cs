@@ -27,19 +27,20 @@ internal static class DemoEndpoints
         {
             return TypedResults.Ok(View(existing));
         }
-        if (!limiter.TryCreate(http))
-        {
-            DemoEvents.Refused("too_many_workspaces");
-            http.Response.Headers.RetryAfter =
-                DemoLimiter.CreationWindow.TotalSeconds.ToString(CultureInfo.InvariantCulture);
-            return Problems.Of(StatusCodes.Status429TooManyRequests, "too_many_workspaces");
-        }
         var now = time.GetUtcNow().AsStored();
         if (await database.Workspaces.CountAsync(workspace => workspace.ExpiresAt > now, cancellationToken)
             >= demo.MaxWorkspaces)
         {
             DemoEvents.Refused("demo_full");
             return Problems.Of(StatusCodes.Status503ServiceUnavailable, "demo_full");
+        }
+        // After the check above, so that a visitor who tries again while the demo is full does not use up their budget.
+        if (!limiter.TryCreate(http))
+        {
+            DemoEvents.Refused("too_many_workspaces");
+            http.Response.Headers.RetryAfter =
+                DemoLimiter.CreationWindow.TotalSeconds.ToString(CultureInfo.InvariantCulture);
+            return Problems.Of(StatusCodes.Status429TooManyRequests, "too_many_workspaces");
         }
 
         var (token, hash) = SessionCookie.CreateToken();

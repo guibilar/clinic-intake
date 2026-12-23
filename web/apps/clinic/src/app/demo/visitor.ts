@@ -11,6 +11,8 @@ import { catchError, firstValueFrom, Observable, throwError } from 'rxjs';
 import { problemOf } from '../core/api-problem';
 import { Role, StaffSession } from '../staff/staff-session';
 
+/** The browser did not keep the cookie of the new clinic. */
+export const NO_COOKIES = new Error('no_cookies');
 const WORKSPACE = '/api/demo/workspace';
 /** The API fills a whole clinic, which takes longer than another request. */
 const timeout = 30_000;
@@ -35,7 +37,11 @@ export class Visitor {
 
   async start(): Promise<void> {
     const workspace = await firstValueFrom(this.http.post<Workspace>(WORKSPACE, null, { timeout }));
-    this.session.staff.set(null);
+    // Without its cookie, the next page would say that the clinic ended.
+    if (!(await firstValueFrom(this.http.get<Workspace | null>('/api/workspace')))) {
+      throw NO_COOKIES;
+    }
+    this.session.change(null);
     this.hasEnded.set(false);
     this.workspace.set(workspace);
   }

@@ -38,6 +38,7 @@ The settings in `.env`:
 | Setting | Meaning |
 | --- | --- |
 | `DOMAIN` | The name in the certificate |
+| `IPV6` | `true` when the server has IPv6. Without it, all IPv6 visitors share one limit. `init.sh` finds out |
 | `VERSION` | The images to run: `latest`, or the full ID of a commit on the main branch |
 | `MAX_WORKSPACES` | Demo workspaces at the same time, 100 by default |
 | `MEDICATION_SEARCH_URL` | The real medication search instead of the simulator. Read [its terms](12-integrations.md) first |
@@ -52,6 +53,8 @@ The first publication makes private packages. Make the three packages public onc
 
 ```bash
 git pull && docker compose pull && docker compose up -d --wait
+docker compose restart proxy telemetry backup   # they read their files from the repository only at the start
+docker image prune -f                           # deletes the images of earlier versions
 ```
 
 Patients wait for a few seconds while the API starts. An open form sends its last answers again, so nobody loses anything.
@@ -95,6 +98,8 @@ On 23 December 2026, on one machine, with this setup:
 | A file that is cut off | The restore stops with an error. The system keeps running, and no data change |
 | A new server without a database | The same workspace works. 38 seconds for everything |
 | A backup with a workspace that expired later | The cleanup deletes it within seconds |
+
+IPv6 was not tested, because that machine has none.
 
 ## Remove it
 

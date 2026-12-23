@@ -7,6 +7,8 @@ backup() {
   file="/backups/clinic-$(date -u +%Y%m%dT%H%M%SZ).dump"
   # A backup that is cut off never gets the final name.
   if pg_dump --format=custom --file "$file.part" && pg_restore --list "$file.part" >/dev/null; then
+    # For the owner of the folder, who is often not root.
+    chown "$(stat -c %u:%g /backups)" "$file.part"
     mv "$file.part" "$file"
     echo "Wrote $file"
   else

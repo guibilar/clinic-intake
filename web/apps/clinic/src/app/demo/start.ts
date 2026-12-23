@@ -1,15 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiProblem, problemOf, toApiProblem } from '../core/api-problem';
+import { ApiProblem, toApiProblem } from '../core/api-problem';
+import { PageTitle } from '../core/page-title';
 import { ProblemMessage } from '../core/problem-message';
 import { FocusOnShow } from '../staff/focus-on-show';
-import { Visitor } from './visitor';
-
-const REFUSALS: Partial<Record<string, string>> = {
-  demo_full: 'All demo clinics are in use now. Please try again later.',
-  too_many_workspaces:
-    'Your network started many demo clinics in the last hour. Please try again in an hour.',
-};
+import { NO_COOKIES, Visitor } from './visitor';
 
 /** The first page of the public demo. It creates nothing until the visitor asks for it. */
 @Component({
@@ -35,9 +30,6 @@ const REFUSALS: Partial<Record<string, string>> = {
       <button type="button" [attr.aria-disabled]="busy()" (click)="start()">Start the demo</button>
     </p>
     <p role="status">{{ busy() ? 'We prepare your clinic…' : '' }}</p>
-    @if (refusal(); as refusal) {
-      <p role="alert">{{ refusal }}</p>
-    }
     @if (problem(); as problem) {
       <app-problem-message [problem]="problem" />
     }
@@ -69,13 +61,19 @@ export class Start {
   protected readonly visitor = inject(Visitor);
   private readonly router = inject(Router);
   protected readonly busy = signal(false);
-  protected readonly refusal = signal('');
   protected readonly problem = signal<ApiProblem | null>(null);
+
+  constructor() {
+    const title = inject(PageTitle);
+    title.cover('Start');
+    inject(DestroyRef).onDestroy(() => {
+      title.cover(null);
+    });
+  }
 
   protected async start(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    this.refusal.set('');
     this.problem.set(null);
     try {
       const isNew = this.visitor.hasEnded();
@@ -83,9 +81,11 @@ export class Start {
       // The address can be of a form in the clinic before.
       if (isNew) await this.router.navigateByUrl('/');
     } catch (error) {
-      const refusal = REFUSALS[problemOf(error).code];
-      if (refusal) this.refusal.set(refusal);
-      else this.problem.set(toApiProblem(error));
+      this.problem.set(
+        error === NO_COOKIES
+          ? { unreachable: false, traceId: null, code: 'no_cookies' }
+          : toApiProblem(error),
+      );
     } finally {
       this.busy.set(false);
     }

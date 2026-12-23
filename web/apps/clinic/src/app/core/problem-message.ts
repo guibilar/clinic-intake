@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { LIMITS } from '@clinic-intake/form-view';
 import { ApiProblem } from './api-problem';
 
 @Component({
@@ -6,12 +7,15 @@ import { ApiProblem } from './api-problem';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div role="alert">
-      @if (problem().unreachable) {
+      @if (limit(); as limit) {
+        <p>{{ limit }}</p>
+      } @else if (problem().unreachable) {
         <p>We could not reach the clinic. Check your connection and try again.</p>
       } @else {
         <p>Something went wrong. Please try again.</p>
       }
-      @if (problem().traceId; as traceId) {
+      <!-- A limit is not an error, so nobody has to report it. -->
+      @if (!limit() && problem().traceId; as traceId) {
         <p>
           Error ID: <code data-testid="error-id">{{ traceId }}</code>
         </p>
@@ -32,4 +36,5 @@ import { ApiProblem } from './api-problem';
 })
 export class ProblemMessage {
   readonly problem = input.required<ApiProblem>();
+  protected readonly limit = computed(() => LIMITS[this.problem().code]);
 }

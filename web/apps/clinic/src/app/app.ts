@@ -112,11 +112,15 @@ export class App {
   protected readonly role = computed(() => this.session.role() ?? 'patient');
   private readonly failed = signal(false);
   /** Without an answer about the clinic, each page tries on its own and says what is wrong. */
-  protected readonly isReady = computed(() => !!this.visitor.workspace() || this.failed());
+  protected readonly isReady = computed(() => {
+    const workspace = this.visitor.workspace();
+    // Null is an answer too, and it can come later than the failure.
+    return !!workspace || (workspace === undefined && this.failed());
+  });
 
   constructor() {
     this.visitor.load().catch(() => {
-      this.failed.set(this.visitor.workspace() === undefined);
+      this.failed.set(true);
     });
   }
 }

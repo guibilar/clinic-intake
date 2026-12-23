@@ -1,5 +1,5 @@
 import { FormSummary } from '@clinic-intake/api-client';
-import { SEARCH_NOTICE } from '@clinic-intake/form-view';
+import { LIMITS, SEARCH_NOTICE } from '@clinic-intake/form-view';
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { ApiError, OpenForm, readForms, readOpenForm, Sender, startDemo, startForm } from './api';
 import { Items } from './item';
@@ -177,11 +177,11 @@ function Title({ text }: { readonly text: string }) {
 }
 
 function Problem({ error }: { readonly error: unknown }) {
-  const { status, traceId } = error instanceof ApiError ? error : new ApiError(0, null);
+  const { status, traceId, code } = error instanceof ApiError ? error : new ApiError(0, null);
   return (
     <div role="alert" className="note">
-      <p>{MESSAGES[status] ?? 'Something went wrong. Please try again.'}</p>
-      {traceId && <p>Error ID: {traceId}</p>}
+      <p>{LIMITS[code] ?? MESSAGES[status] ?? 'Something went wrong. Please try again.'}</p>
+      {traceId && !LIMITS[code] && <p>Error ID: {traceId}</p>}
     </div>
   );
 }

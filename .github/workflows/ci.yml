@@ -106,7 +106,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: web/e2e
       - name: The public demo
-        run: npm run e2e -- --project demo
+        run: npm run e2e -- --project demo --project demo-iphone
         working-directory: web
       - name: Everything else, in one shared clinic
         run: |

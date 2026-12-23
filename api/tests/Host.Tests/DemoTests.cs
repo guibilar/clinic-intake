@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ClinicIntake.Host.Telemetry;
 using ClinicIntake.Modules.Access;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -280,6 +281,29 @@ public sealed class DemoTests(DemoDatabase database) : IClassFixture<DemoDatabas
         var response = await http.PostAsync(Workspace, null, Cancel);
 
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "demo_full"), (response.StatusCode, await CodeAsync(response)));
+    }
+
+    [Fact]
+    public async Task Trying_again_while_the_demo_is_full_does_not_use_up_the_budget_of_the_visitor()
+    {
+        await using var api = Demo(("MaxWorkspaces", "0"), ("WorkspacesPerClientPerHour", "1"));
+        using var http = api.CreateClient();
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal("demo_full", await CodeAsync(await http.PostAsync(Workspace, null, Cancel)));
+        }
+    }
+
+    [Fact]
+    public void The_cleanup_opens_no_port_and_has_a_name_of_its_own()
+    {
+        using var host = CleanupWorker.CreateHost(["--ConnectionStrings:Cleanup=Host=localhost"]);
+
+        // A proxy with an old address would send it the requests of patients.
+        Assert.Null(host.Services.GetService<Microsoft.AspNetCore.Hosting.Server.IServer>());
+        // Metrics with the name of the API would hide that the API is down.
+        Assert.Equal("clinic-intake-cleanup", host.Services.GetRequiredService<ServiceIdentity>().Name);
     }
 
     [Fact]

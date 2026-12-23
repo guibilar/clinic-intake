@@ -9,10 +9,17 @@ using ClinicIntake.Modules.Forms;
 using ClinicIntake.Modules.Intake;
 using ClinicIntake.Modules.Integrations;
 
+// `cleanup` is a second, small service of the same image. Its role can delete rows, which the API cannot.
+if (args is ["cleanup", .. var settings])
+{
+    await CleanupWorker.CreateHost(settings).RunAsync();
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.AddServerHeader = false);
-builder.AddTelemetry();
+builder.AddTelemetry(args is ["migrate"] ? ServiceIdentity.Migrate : ServiceIdentity.Api);
 
 // `migrate` is a separate, short-lived run of the same image, so that only it holds the owner credentials.
 if (args is ["migrate"])
@@ -28,18 +35,6 @@ if (args is ["migrate"])
     await FormsModule.SeedAsync(owner, AccessModule.SeededWorkspaceId, CancellationToken.None);
     await IntakeModule.MigrateAsync(owner, CancellationToken.None);
     await IntegrationsModule.MigrateAsync(owner, CancellationToken.None);
-    return;
-}
-
-// `cleanup` is a second, small service of the same image. Its role can delete rows, which the API cannot.
-if (args is ["cleanup"])
-{
-    builder.Services.AddSingleton(TimeProvider.System);
-    builder.Services.AddHostedService(services => new CleanupWorker(
-        builder.Configuration.RequireConnectionString("Cleanup"),
-        services.GetRequiredService<TimeProvider>(),
-        services.GetRequiredService<ILogger<CleanupWorker>>()));
-    await builder.Build().RunAsync();
     return;
 }
 

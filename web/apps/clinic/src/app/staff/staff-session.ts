@@ -27,12 +27,15 @@ export class StaffSession {
   readonly isClinician = computed(() => this.role() === 'clinician');
 
   private loading: Promise<void> | null = null;
+  /** The number of changes in this tab. An answer from before the last one is old. */
+  private changes = 0;
 
   /** The header and a page can both ask at the start. That is one request. */
   load(): Promise<void> {
+    const before = this.changes;
     this.loading ??= firstValueFrom(this.http.get<Staff | null>(PATH, { timeout }))
       .then((staff) => {
-        this.staff.set(staff);
+        if (before === this.changes) this.staff.set(staff);
       })
       .finally(() => (this.loading = null));
     return this.loading;
@@ -40,20 +43,25 @@ export class StaffSession {
 
   /** In the public demo, a visitor can be each member of staff without a password. */
   async switchTo(role: Role): Promise<void> {
-    this.staff.set(
+    this.change(
       await firstValueFrom(this.http.post<Staff>('/api/demo/staff-session', { role }, { timeout })),
     );
   }
 
   async signIn(email: string, password: string): Promise<void> {
-    this.staff.set(
+    this.change(
       await firstValueFrom(this.http.post<Staff>(PATH, { email, password }, { timeout })),
     );
   }
 
   async signOut(): Promise<void> {
     await firstValueFrom(this.http.delete(PATH, { timeout }));
-    this.staff.set(null);
+    this.change(null);
+  }
+
+  change(staff: Staff | null): void {
+    this.changes++;
+    this.staff.set(staff);
   }
 
   /**
@@ -63,7 +71,7 @@ export class StaffSession {
   hasEnded(error: unknown): boolean {
     const { status, code } = problemOf(error);
     const ended = status === 401 || code === 'role_not_allowed';
-    if (ended) this.staff.set(null);
+    if (ended) this.change(null);
     return ended;
   }
 }

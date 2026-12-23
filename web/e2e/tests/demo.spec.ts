@@ -188,7 +188,9 @@ test('a link to a staff page asks for the role, and changes that are not saved s
   page,
 }) => {
   await page.goto('/admin');
+  await expect(page).toHaveTitle('Start – Clinic Intake (demo)');
   await page.getByRole('button', { name: 'Start the demo' }).click();
+  await expect(page).toHaveTitle('Forms and sections – Clinic Intake (demo)');
   await page.getByRole('button', { name: 'Continue as the admin' }).click();
   await page.getByRole('link', { name: 'Dermatology intake' }).click();
   await section(page, 'Dermatology intake');

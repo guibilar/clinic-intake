@@ -144,7 +144,7 @@ groups:
               refId: value
               instant: true
               expr: >-
-                max(sum by (service_instance_id) (db_client_connection_count{db_client_connection_state="used"}) / sum by (service_instance_id) (db_client_connection_max))
+                max(sum by (service_instance_id) (db_client_connection_count{service_name="clinic-intake-api",db_client_connection_state="used"}) / sum by (service_instance_id) (db_client_connection_max{service_name="clinic-intake-api"}))
           - refId: over
             datasourceUid: __expr__
             model:

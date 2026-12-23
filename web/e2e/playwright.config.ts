@@ -23,6 +23,11 @@ export default defineConfig({
       },
     },
     {
+      name: 'demo-iphone',
+      testMatch: /demo\.spec\.ts/,
+      use: { ...devices['iPhone 15'] },
+    },
+    {
       name: 'phone',
       testIgnore: /demo\.spec\.ts/,
       use: {

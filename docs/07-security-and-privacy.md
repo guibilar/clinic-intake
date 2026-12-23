@@ -59,6 +59,8 @@ Each endpoint states who can use it, and a test fails when one does not. An admi
 
 A short burst can be 40 seconds of the average. An IPv6 address counts as its /64 network. The counters are in the memory of each API instance, so two instances allow twice as much, and a restart forgets them. Addresses exist only in that memory: they are in no log and no table.
 
+The limits do not stop somebody with much patience: 10 workspaces in an hour from one address fill the demo in 10 hours. Then it refuses new visitors until workspaces end, and the panel *Workspaces in an hour* shows it.
+
 ## Deletion
 
 The cleanup runs every 5 minutes. It deletes a workspace with all its data one minute after its end, and also old sessions and drafts. A backup can contain a deleted workspace for 3 more days, and the first page says so. After a restore, the cleanup deletes the expired workspaces again.

@@ -123,6 +123,8 @@ On 22 and 23 December 2026, with the load test on and the real waiting times. Ea
 | Delivery needs attention | A wrong address for the health record | 40 seconds |
 | Demo cleanup | The system ran without the container `cleanup` | 10 minutes |
 
-For the last one, the rule had no value at all. The other case, a cleanup that worked before and stopped 2 hours ago, was not waited for.
+The rule *API is silent* was tried again after the cleanup got its own process. At first both had the same service name, and the alert stayed quiet while the cleanup ran. Now the cleanup is `clinic-intake-cleanup`.
+
+For *Demo cleanup*, the rule had no value at all. The other case, a cleanup that worked before and stopped 2 hours ago, was not waited for.
 
 All of them ended by themselves after the repair, except one: a delivery that needs attention waits for a person.

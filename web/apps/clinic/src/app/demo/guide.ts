@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { NavigationStart, Router, RouterLink } from '@angular/router';
 import { ApiProblem, toApiProblem } from '../core/api-problem';
 import { ProblemMessage } from '../core/problem-message';
 import { Role } from '../staff/staff-session';
@@ -88,7 +89,7 @@ const STEPS: readonly Step[] = [
     title: 'The admin takes the change back',
     tasks: [
       'As the admin, open Cardiology intake.',
-      'Under Versions, press Make active next to the earlier version.',
+      'Under Versions, press Make active next to the version before yours.',
     ],
     result:
       'New patients get the earlier version again. Nothing is lost: each version stays, and the audit log shows who did what.',
@@ -135,11 +136,7 @@ const STORAGE_KEY = 'clinic-demo-step';
         </ol>
         <p>{{ step().result }}</p>
         <p>
-          <a
-            [routerLink]="['/as', step().role]"
-            [queryParams]="step().to ? { to: step().to } : {}"
-            (click)="makeRoom()"
-          >
+          <a [routerLink]="['/as', step().role]" [queryParams]="step().to ? { to: step().to } : {}">
             {{ step().link }}
           </a>
         </p>
@@ -233,9 +230,18 @@ export class Guide {
   protected readonly step = computed(() => STEPS[this.index()] as Step);
   protected readonly problem = signal<ApiProblem | null>(null);
 
-  /** On a phone, the open guide would cover the page that the visitor asked for. */
-  protected makeRoom(): void {
-    if (matchMedia('(max-width: 40rem)').matches) this.isOpen.set(false);
+  constructor() {
+    const router = inject(Router);
+    router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      // On a phone, the open guide would cover the page that the visitor asked for. The first page is no such choice.
+      if (
+        event instanceof NavigationStart &&
+        router.navigated &&
+        matchMedia('(max-width: 40rem)').matches
+      ) {
+        this.isOpen.set(false);
+      }
+    });
   }
 
   protected move(by: 1 | -1): void {

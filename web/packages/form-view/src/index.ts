@@ -17,3 +17,4 @@ export {
 } from './structure';
 export type { Answers, QuestionError } from './structure';
 export { textOf, toAnswer } from './text-answer';
+export { LIMITS } from './limits';

@@ -24,6 +24,7 @@ services:
       # The certificates. A new one for each start would soon meet the limit of the certificate authority.
       - certificates:/data
     depends_on: [web]
+    networks: [default, public]
 
   web:
     <<: *service
@@ -121,12 +122,22 @@ services:
     ports: ["127.0.0.1:3000:3000"]
     environment:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/clinic-intake/dashboards/service.json
+      # Without these, the logs and traces fill the disk. docs/06-observability.md has the same numbers.
+      LOKI_EXTRA_ARGS: -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -store.retention=14d
+      TEMPO_EXTRA_ARGS: -backend-scheduler.provider.work.compaction.block-retention=168h -backend-worker.compaction.block-retention=168h
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=30d
     mem_limit: 1500m
     volumes:
       - telemetry:/data
       - ../grafana/dashboards:/etc/clinic-intake/dashboards:ro
       - ../grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/clinic-intake.yaml:ro
       - ../grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/clinic-intake.yaml:ro
+
+networks:
+  # Without IPv6 here, Docker hides the address of each IPv6 visitor, and all of them share one limit. A server without
+  # IPv6 cannot create such a network, so init.sh writes the setting.
+  public:
+    enable_ipv6: ${IPV6:-false}
 
 volumes:
   certificates:

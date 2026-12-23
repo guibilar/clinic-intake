@@ -49,6 +49,8 @@ const json = (body: object): RequestInit => ({
 /** In the public demo, each visitor has a clinic of their own. */
 export async function startDemo(): Promise<void> {
   await send('/api/demo/workspace', { method: 'POST', signal: AbortSignal.timeout(2 * TIMEOUT) });
+  // Otherwise the next page asks for the start again, without a reason.
+  if ((await send('/api/workspace')).status === 204) throw new ApiError(0, null, 'no_cookies');
 }
 
 export async function readForms(): Promise<readonly FormSummary[]> {

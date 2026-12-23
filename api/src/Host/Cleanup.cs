@@ -1,4 +1,5 @@
 using System.Diagnostics.Metrics;
+using ClinicIntake.Host.Telemetry;
 using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Audit;
 using ClinicIntake.Modules.Forms;
@@ -27,6 +28,23 @@ public sealed partial class CleanupWorker(string connectionString, TimeProvider 
             ? [new Measurement<long>(seconds)]
             : Array.Empty<Measurement<long>>(),
         unit: "s");
+
+    /// <summary>
+    /// Not a web application. Without that, it answers on the port of the API, and a proxy that still knows an old address
+    /// sends it the requests of patients.
+    /// </summary>
+    public static IHost CreateHost(string[] args)
+    {
+        var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder(args);
+        builder.AddTelemetry(ServiceIdentity.Cleanup);
+        var connectionString = builder.Configuration.RequireConnectionString("Cleanup");
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddHostedService(services => new CleanupWorker(
+            connectionString,
+            services.GetRequiredService<TimeProvider>(),
+            services.GetRequiredService<ILogger<CleanupWorker>>()));
+        return builder.Build();
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

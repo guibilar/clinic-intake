@@ -132,3 +132,5 @@ A refused request, or one that changes nothing, adds no entry. An entry also hol
 | Traces | 7 days |
 | Metrics | 30 days |
 | Audit entries | The life of the workspace |
+
+The [server](17-deployment.md) sets these times. The local system keeps everything until `docker compose down`.
