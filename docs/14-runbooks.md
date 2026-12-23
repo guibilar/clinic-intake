@@ -121,5 +121,8 @@ On 22 and 23 December 2026, with the load test on and the real waiting times. Ea
 | Deliveries are late | The health record stopped for 30 minutes | 16 minutes |
 | Search is degraded | The medication search stopped for 30 minutes | 12 minutes |
 | Delivery needs attention | A wrong address for the health record | 40 seconds |
+| Demo cleanup | The system ran without the container `cleanup` | 10 minutes |
 
-All of them ended by themselves after the repair, except the last one: a delivery that needs attention waits for a person.
+For the last one, the rule had no value at all. The other case, a cleanup that worked before and stopped 2 hours ago, was not waited for.
+
+All of them ended by themselves after the repair, except one: a delivery that needs attention waits for a person.
