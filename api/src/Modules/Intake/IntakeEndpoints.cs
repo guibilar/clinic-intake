@@ -38,6 +38,7 @@ internal static class IntakeEndpoints
         PatientSessions sessions,
         IntakeDbContext database,
         ICurrentWorkspace workspace,
+        WorkspaceLimits limits,
         TimeProvider time,
         HttpResponse http,
         ILogger<IntakeEvents> logger,
@@ -46,6 +47,11 @@ internal static class IntakeEndpoints
         if (await catalog.FindActiveAsync(request.FormId, cancellationToken) is not { } form)
         {
             return Problems.NotFound();
+        }
+        if (limits.Responses != int.MaxValue && await database.Responses.CountAsync(
+            response => response.WorkspaceId == workspace.Id, cancellationToken) >= limits.Responses)
+        {
+            return Problems.WorkspaceFull();
         }
         var response = new Response
         {
@@ -151,18 +157,7 @@ internal static class IntakeEndpoints
             return Rejected(result.Errors);
         }
 
-        var now = time.GetUtcNow();
-        // PostgreSQL keeps microseconds. A repeated submission must show the same time.
-        response.SubmittedAt = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
-        response.Revision++;
-        response.Flags.AddRange(result.Flags.Select((flag, position) => new ResponseFlag
-        {
-            ResponseId = response.Id,
-            Position = position,
-            LinkId = flag.LinkId,
-            Severity = flag.Severity,
-            Message = flag.Message,
-        }));
+        response.Submit(result.Flags, time.GetUtcNow());
         if (!await TrySubmitAsync())
         {
             // Another request was first. When it was the same submission, its result is also the answer to this one.
@@ -183,9 +178,7 @@ internal static class IntakeEndpoints
             {
                 return false;
             }
-            var entry = new AuditEvent(AuditActions.ResponseSubmitted, response.Id, form.Slug, form.Number);
-            await audit.AddAsync(database, staff: null, entry, cancellationToken);
-            await deliveries.AddAsync(database, response.Id, form.Slug, form.Number, cancellationToken);
+            await RecordSubmissionAsync(database, audit, deliveries, response, form, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return true;
         }
@@ -197,12 +190,22 @@ internal static class IntakeEndpoints
         }
     }
 
+    /// <summary>The audit entry and the delivery to the health record, in the open transaction of the submission.</summary>
+    internal static async Task RecordSubmissionAsync(
+        IntakeDbContext database, IAuditLog audit, IDeliveryOutbox deliveries, Response response, PublishedForm form,
+        CancellationToken cancellationToken)
+    {
+        var entry = new AuditEvent(AuditActions.ResponseSubmitted, response.Id, form.Slug, form.Number);
+        await audit.AddAsync(database, staff: null, entry, cancellationToken);
+        await deliveries.AddAsync(database, response.Id, form.Slug, form.Number, cancellationToken);
+    }
+
     internal static async Task<PublishedForm> FormOfAsync(
         IFormCatalog catalog, Guid versionId, CancellationToken cancellationToken) =>
         await catalog.FindVersionAsync(versionId, cancellationToken)
             ?? throw new InvalidOperationException("The form version of a response is missing.");
 
-    private static Evaluation Evaluate(
+    internal static Evaluation Evaluate(
         PublishedForm form, IReadOnlyList<ResponseItem> answers, EvaluationMode mode, TimeProvider time)
     {
         // The server does not know where the patient is, so it takes the latest date on Earth. The page is exact.

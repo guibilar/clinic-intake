@@ -12,3 +12,4 @@ coverage/
 .vs/
 .DS_Store
 *.user
+deploy/server/backups/

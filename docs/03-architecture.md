@@ -12,12 +12,13 @@ flowchart LR
   R --> G
   G --> API[ASP.NET Core API<br/>1..n instances]
   API --> DB[(PostgreSQL)]
+  J[Cleanup] --> DB
   API --> X[RxNorm API]
   API --> H[Health record<br/>simulated]
   API -. telemetry .-> O[OpenTelemetry Collector]
 ```
 
-The backend is a **modular monolith**: one deployable service with clear internal boundaries. The load and team size do not justify separate services.
+The backend is a **modular monolith**: one deployable service with clear internal boundaries. The same image also runs the migrations and the cleanup of expired demo workspaces, each as a process of its own. The load and team size do not justify separate services.
 
 ## Technology
 
@@ -53,7 +54,7 @@ contracts/
   fixtures/              cases run by both engines
   openapi.json
 compose.yaml             the full system on one machine
-deploy/                  database roles, dashboards, alert rules
+deploy/                  database roles, dashboards, alert rules, and the server
 scripts/                 repository checks
 load/                    k6 load tests
 docs/
@@ -67,7 +68,7 @@ One repository lets a contract change update both engines, both clients, and the
 | --- | --- |
 | **Forms** | Forms, shared sections, drafts, versions, active version |
 | **Intake** | Patient sessions, responses, flags, reviews |
-| **Access** | Workspaces, staff, roles |
+| **Access** | Workspaces, staff, roles, limits of the public demo |
 | **Audit** | Append-only audit entries |
 | **Integrations** | External clients, lookup cache, deliveries, delivery worker |
 

@@ -2,6 +2,7 @@ import { FormDefinition, FormItem } from '@clinic-intake/form-engine';
 import { expect, it } from 'vitest';
 import {
   answerText,
+  autofillOf,
   enabledItems,
   errorsOf,
   errorText,
@@ -82,4 +83,11 @@ it('writes answers and errors as text', () => {
   expect(errorText('answer.too_long', item('t', 'text', { maxLength: 5 }))).toBe(
     'Use 5 characters or fewer.',
   );
+});
+
+it('tells the browser which question asks for the date of birth, and nothing about the others', () => {
+  const url = 'https://example.org/clinic-intake/fhir/autofill';
+  const date = { linkId: 'born', type: 'date', text: 'Born?' } as const;
+  expect(autofillOf({ ...date, extension: [{ url, valueCode: 'bday' }] })).toBe('bday');
+  expect(autofillOf(date)).toBe('off');
 });

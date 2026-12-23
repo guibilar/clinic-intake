@@ -14,9 +14,10 @@ internal static class TelemetryExtensions
     /// JSON logs go to standard output always. Logs, traces, and metrics are also exported when
     /// <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set.
     /// </summary>
-    public static void AddTelemetry(this WebApplicationBuilder builder)
+    public static void AddTelemetry(this IHostApplicationBuilder builder, string serviceName)
     {
-        var service = ServiceIdentity.For(builder.Environment);
+        var service = ServiceIdentity.For(serviceName, builder.Environment);
+        builder.Services.AddSingleton(service);
 
         builder.Logging.ClearProviders();
         builder.Logging.AddConsole(console => console.FormatterName = JsonLogFormatter.FormatterName);

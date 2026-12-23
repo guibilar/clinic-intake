@@ -7,6 +7,8 @@ export interface ApiProblem {
   readonly unreachable: boolean;
   /** Finds the log and trace on the server. Null when the API gave none. */
   readonly traceId: string | null;
+  /** The stable code of the API, or an empty text. */
+  readonly code: string;
 }
 
 export function toApiProblem(error: unknown): ApiProblem {
@@ -23,6 +25,7 @@ export function toApiProblem(error: unknown): ApiProblem {
     unreachable:
       traceId === null && (response === null || response.status === 0 || response.status >= 502),
     traceId,
+    code: problemOf(error).code,
   };
 }
 

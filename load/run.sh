@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs one load test against the full system on this machine: docker compose up --build --wait first.
+# Runs one load test against the full system on this machine, without the limits of the public demo:
+#   DEMO_WORKSPACES=false docker compose up --build --wait
 #   load/run.sh target             50 saves per second for 30 minutes
 #   load/run.sh limit              more and more saves, up to 800 per second
 #   load/run.sh spike              5 times the load for one minute

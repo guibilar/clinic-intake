@@ -54,6 +54,8 @@ Expected validation failures are metrics, not errors. Autosaves are metrics and 
 | `lookup.fallbacks` | reason, simulated |
 | `delivery.attempts` | outcome, simulated |
 | `delivery.pending`, `delivery.needs_attention`, `delivery.oldest_age` | none. Each instance reads the same table, so use the maximum and not the sum. |
+| `demo.workspaces.created`, `demo.workspaces.refused` | none; reason |
+| `cleanup.workspaces.deleted`, `cleanup.last_success` | none. The second one is a point in time |
 | Database pool use and command duration | operation |
 | `client.errors` | code, route template |
 | `client.vitals.lcp`, `client.vitals.inp`, `client.vitals.cls` | route template |
@@ -103,13 +105,13 @@ A dashed red line in a graph is the limit of its alert.
 | Deliveries are late | The oldest pending delivery is more than 15 minutes old |
 | Delivery needs attention | Any occurrence |
 | Search is degraded | More than 20% fallbacks for 10 minutes |
-| Demo cleanup | No successful run for 2 hours, from phase 9 |
+| Demo cleanup | No successful run for 2 hours, or no value at all |
 
 The rules are in [`deploy/grafana/alerts.yaml`](../deploy/grafana/alerts.yaml), and each one links to its [runbook](14-runbooks.md). No message goes out from the local system; a real one adds a contact point. Ratio alerts need a minimum number of requests, so one failure at night does not page anyone. Failures that a visitor causes with the simulator are labelled and never alert.
 
 ## Audit log
 
-The audit log is product data in PostgreSQL, not a log stream. An entry holds actor, action, target, time, and trace ID, and never an answer. It is written in the same transaction as the change. For a staff read, the entry is committed before the response is sent. The application's database role can insert and read entries, but cannot update or delete them. From phase 9, a separate cleanup role removes expired demo workspaces.
+The audit log is product data in PostgreSQL, not a log stream. An entry holds actor, action, target, time, and trace ID, and never an answer. It is written in the same transaction as the change. For a staff read, the entry is committed before the response is sent. The application's database role can insert and read entries, but cannot update or delete them. Only the cleanup, with its own role, deletes them together with their workspace.
 
 | Action | When |
 | --- | --- |
@@ -130,3 +132,5 @@ A refused request, or one that changes nothing, adds no entry. An entry also hol
 | Traces | 7 days |
 | Metrics | 30 days |
 | Audit entries | The life of the workspace |
+
+The [server](17-deployment.md) sets these times. The local system keeps everything until `docker compose down`.

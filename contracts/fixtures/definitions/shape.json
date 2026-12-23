@@ -1523,6 +1523,78 @@
       }
     },
     {
+      "name": "an unknown value for a browser",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "date",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/autofill",
+                    "valueCode": "cc-number"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a value for a browser as a text",
+      "definition": {
+        "resourceType": "Questionnaire",
+        "url": "https://example.org/clinic-intake/forms/shape",
+        "version": "1",
+        "title": "Shape",
+        "status": "active",
+        "extension": [
+          {
+            "url": "https://example.org/clinic-intake/fhir/format-version",
+            "valueInteger": 1
+          }
+        ],
+        "item": [
+          {
+            "linkId": "s",
+            "type": "group",
+            "text": "S",
+            "item": [
+              {
+                "linkId": "x",
+                "type": "date",
+                "text": "X",
+                "extension": [
+                  {
+                    "url": "https://example.org/clinic-intake/fhir/autofill",
+                    "valueString": "bday"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "a future rule that is off",
       "definition": {
         "resourceType": "Questionnaire",

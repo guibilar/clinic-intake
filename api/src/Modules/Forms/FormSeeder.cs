@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ClinicIntake.FormEngine;
+using ClinicIntake.Modules.Access;
 using ClinicIntake.Modules.Forms.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,7 @@ namespace ClinicIntake.Modules.Forms;
 /// </summary>
 internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
 {
-    /// <summary>Any number that no other lock in this database uses.</summary>
+    /// <summary>With the workspace, a number that no other lock in this database uses.</summary>
     private const long LockId = 7_301_944_120_551;
 
     private readonly List<(SectionPin Pin, SectionVersion Version)> _sections = [];
@@ -24,7 +25,8 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         // Two instances can start a release at the same time. The second one waits, and then finds all versions.
-        await database.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({LockId})", cancellationToken);
+        await database.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({workspaceId.ToString()}, {LockId}))", cancellationToken);
         foreach (var seeds in Read("sections").GroupBy(seed => seed.Slug))
         {
             await SeedSectionAsync(seeds.Key, [.. seeds], cancellationToken);
@@ -131,6 +133,7 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
                 {
                     throw Changed(seed);
                 }
+                await UseSharedSectionsAsync(version, definition, cancellationToken);
             }
             else if (isSeeded)
             {
@@ -144,6 +147,8 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
                     SourceItem = "[]",
                     PublishedAt = DateTimeOffset.UtcNow,
                 };
+                // Complete before the first save, because the application role cannot change a published version.
+                await UseSharedSectionsAsync(version, definition, cancellationToken);
                 database.Versions.Add(version);
                 await database.SaveChangesAsync(cancellationToken);
                 form.ActiveVersionId = followsSeeds ? version.Id : form.ActiveVersionId;
@@ -152,7 +157,6 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
             {
                 continue;
             }
-            await UseSharedSectionsAsync(version, definition, cancellationToken);
             latest = (definition.Title, version.SourceItem);
             if (published.ContainsKey(seed.Number))
             {
@@ -240,4 +244,11 @@ internal sealed class FormSeeder(FormsDbContext database, Guid workspaceId)
         }
         return [.. seeds.OrderBy(seed => seed.Number)];
     }
+}
+
+/// <summary>The seeded sections and forms for the workspace of a visitor.</summary>
+internal sealed class WorkspaceForms(FormsDbContext database) : IWorkspaceSeed
+{
+    public Task SeedAsync(Guid workspaceId, CancellationToken cancellationToken) =>
+        new FormSeeder(database, workspaceId).SeedAsync(cancellationToken);
 }

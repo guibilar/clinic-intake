@@ -24,10 +24,14 @@ internal sealed class AccessDbContext(DbContextOptions<AccessDbContext> options)
             workspace.Property(entity => entity.Id).HasColumnName("id").ValueGeneratedNever();
             workspace.Property(entity => entity.Name).HasColumnName("name").HasMaxLength(Workspace.MaxNameLength);
             workspace.Property(entity => entity.CreatedAt).HasColumnName("created_at");
+            workspace.Property(entity => entity.ExpiresAt).HasColumnName("expires_at");
+            workspace.Property(entity => entity.TokenHash).HasColumnName("token_hash");
+            workspace.HasIndex(entity => entity.TokenHash).IsUnique().HasDatabaseName("ux_workspace_token");
+            workspace.HasIndex(entity => entity.ExpiresAt).HasDatabaseName("ix_workspace_expiry");
             workspace.HasData(new Workspace
             {
                 Id = Workspace.SeededId,
-                Name = "Harbor Clinic",
+                Name = Workspace.DefaultName,
                 CreatedAt = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
             });
         });
@@ -44,7 +48,7 @@ internal sealed class AccessDbContext(DbContextOptions<AccessDbContext> options)
             staff.HasIndex(entity => new { entity.WorkspaceId, entity.Email })
                 .IsUnique().HasDatabaseName("ux_staff_workspace_email");
             staff.HasOne<Workspace>().WithMany().HasForeignKey(entity => entity.WorkspaceId)
-                .HasConstraintName("fk_staff_workspace").OnDelete(DeleteBehavior.Restrict);
+                .HasConstraintName("fk_staff_workspace").OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<StaffSession>(session =>
         {

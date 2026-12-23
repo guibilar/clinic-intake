@@ -807,6 +807,92 @@
       ]
     },
     {
+      "name": "a date of birth that a browser can fill",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "date",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/autofill",
+                  "valueCode": "bday"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "a text that asks for the date of birth",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "string",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/autofill",
+                  "valueCode": "bday"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "autofill.not_allowed",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
+      "name": "two values for a browser",
+      "item": [
+        {
+          "linkId": "s",
+          "type": "group",
+          "text": "S",
+          "item": [
+            {
+              "linkId": "x",
+              "type": "date",
+              "text": "X",
+              "extension": [
+                {
+                  "url": "https://example.org/clinic-intake/fhir/autofill",
+                  "valueCode": "bday"
+                },
+                {
+                  "url": "https://example.org/clinic-intake/fhir/autofill",
+                  "valueCode": "bday"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": "autofill.not_allowed",
+          "linkId": "x"
+        }
+      ]
+    },
+    {
       "name": "condition on a question that does not exist",
       "item": [
         {

@@ -22,7 +22,7 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D16 | Medication search uses `open-choice` | Free text is a valid answer, so the fallback needs no special case | Some answers are not coded |
 | D17 | Simulated health record system | Failures can be shown on demand, with no data sent to a third party | It does not prove compatibility with a real product |
 | D18 | Name `clinic-intake`, MIT licence, public repository (closes O1 to O3) | Clear name, simple reuse, and a visible process | The history must stay presentable |
-| D19 | One all-in-one telemetry container for local use | One service instead of five | Not a production setup; phase 9 decides that |
+| D19 | One all-in-one telemetry container for local use | One service instead of five | Not a production setup; see D49 |
 | D20 | `!=` is true for an unanswered question | Same meaning as FHIR R4, so other FHIR tools agree with us | It can surprise authors; the studio must explain it |
 | D21 | Definition rules and flags only on the server (narrows D4) | Browsers receive only published forms, and never see flags | The studio asks the API to validate |
 | D22 | Native controls with own styles, without Angular CDK (closes O4) | Radio buttons, check boxes, and date fields are accessible without a library | The look of the date field depends on the browser |
@@ -48,12 +48,18 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D42 | The React client has one page and one save | It proves the contract, and a second full client gives no new knowledge | It has no autosave, no review, and no browser reports. The browser asks before the patient leaves the page and loses the answers |
 | D43 | Browser reports are not authenticated, but strictly limited | An error can happen before a session exists | Somebody can invent reports; the runbook says so |
 | D44 | An alert for a silent API | The other alerts use metrics of the API, and see nothing when all instances are down | A broken collector also triggers it |
+| D45 | A demo workspace is a complete seeded copy, and starts only after a click | Visitors can change everything, and a search engine creates nothing | Each start writes about 20 rows |
+| D46 | The role switch is a page, `/as/admin`, and not a button | The question about unsaved changes works as for any link, and the guide can link to a role | A shared link changes the role of its reader, which matters only in the demo |
+| D47 | The cleanup is its own process with its own database role | An error in the API cannot delete the data of a visitor | One more container |
+| D48 | Rate limits in the memory of the API | One instance is enough for the demo, and Redis would be one more part | Not exact with several instances |
+| D49 | The demo server also runs the all-in-one telemetry container, without a public port | The dashboards and alerts are a part of the demo, and one server stays cheap | It sees nothing when the whole server is down, so an outside check is needed |
+| D50 | One server with Docker Compose | It costs little, and it is the system that the tests already use | A new version means a few seconds without service |
 
 ## Open decisions
 
 | ID | Question | Proposal | Needed before |
 | --- | --- | --- | --- |
-| O5 | Hosting provider and monthly budget | Any provider that runs containers and PostgreSQL | Phase 9 |
+| O5 | Hosting provider and monthly budget | Any provider with a Linux server with 2 cores and 4 GB of memory, as in [Deployment](17-deployment.md) | The public URL |
 
 ## Main risks
 

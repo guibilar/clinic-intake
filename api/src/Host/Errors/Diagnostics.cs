@@ -1,3 +1,5 @@
+using ClinicIntake.Modules.Access;
+
 namespace ClinicIntake.Host.Errors;
 
 internal static class Diagnostics
@@ -7,5 +9,6 @@ internal static class Diagnostics
 
     /// <summary>A deliberate failure, to prove that an error ID finds its log and trace. Off by default.</summary>
     public static void MapDiagnostics(this IEndpointRouteBuilder endpoints) =>
-        endpoints.MapPost("/api/diagnostics/error", IResult () => throw new InvalidOperationException(SecretDetail));
+        endpoints.MapPost("/api/diagnostics/error", IResult () => throw new InvalidOperationException(SecretDetail))
+            .WithMetadata(WorkspaceOptional.Instance);
 }

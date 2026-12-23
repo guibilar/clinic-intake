@@ -13,9 +13,13 @@ COPY packages/ packages/
 RUN npm run build
 
 # Runs as a user that is not root.
-FROM nginxinc/nginx-unprivileged:stable-alpine
+FROM nginxinc/nginx-unprivileged:stable-alpine-slim
 # Each request needs two connections, and the default of 1024 for a worker process is not enough under load.
 USER root
+# The base image is often older than the repairs of its packages. The published image takes them, and a local one does not
+# need the package server.
+ARG UPGRADE_PACKAGES=false
+RUN [ "$UPGRADE_PACKAGES" = false ] || apk upgrade --no-cache
 RUN sed -i 's/worker_connections .*/worker_connections  8192;/' /etc/nginx/nginx.conf && grep -q 8192 /etc/nginx/nginx.conf
 USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf

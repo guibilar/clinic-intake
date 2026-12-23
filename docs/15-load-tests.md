@@ -10,7 +10,7 @@ The script is [`load/patients.js`](../load/patients.js), for [k6](https://k6.io)
 | --- | --- |
 | Date | 22 December 2026 |
 | Machine | One virtual machine with 4 cores (Intel Xeon, 2.1 GHz) and 16 GB of memory |
-| System | `docker compose up --build --wait`: one API instance with 40 connections, PostgreSQL 18, nginx, and the telemetry |
+| System | `docker compose up --build --wait` of phase 8: one API instance with 40 connections, PostgreSQL 18, nginx, and the telemetry |
 | Load | k6 1.5.0 **on the same machine**, so it takes a part of the processor |
 | Patients | 500 with an open form. Each has a session, saves about every 10 seconds, and submits after 60 saves |
 | A save | A valid document of 10 KB, the size in the load model |
@@ -82,7 +82,7 @@ The simulator of both services was stopped for 30 minutes at the target load. Th
 | Definition read, median | 14 ms | 460 ms |
 | Processor of the API | 0.75 cores | 1.13 cores |
 
-Each save needs the definition to check the answers. Without the cache, the API reads and parses it each time, and it cannot keep up while many patients start together. The setting is `CACHED_VERSIONS=0 docker compose up -d --wait`.
+Each save needs the definition to check the answers. Without the cache, the API reads and parses it each time, and it cannot keep up while many patients start together. The setting is `CACHED_VERSIONS=0 DEMO_WORKSPACES=false docker compose up -d --wait`.
 
 ## What these tests do not show
 
@@ -90,15 +90,15 @@ Each save needs the definition to check the answers. Without the cache, the API 
 - Everything ran on one machine, without a real network between the parts.
 - No clinician used the lists at the same time.
 - 30 minutes are too short to show slow growth of the tables or of the memory. In this time, the memory of the API did not grow, and PostgreSQL cleaned the table of the responses 31 times.
-- There is no rate limit for each patient, so the spike was served and not refused. Phase 9 adds limits for the public demo.
+- The tests run without the rate limits of the public demo, so the spike was served and not refused.
 
 ## Run it
 
 ```bash
-docker compose up --build --wait
+DEMO_WORKSPACES=false docker compose up --build --wait
 load/run.sh target                # 30 minutes; DURATION=1m for a short one
 load/run.sh limit
 load/run.sh spike
 ```
 
-For two instances: `docker compose up -d --scale api=2`. For an outage: `docker compose stop simulator`. The graphs are on the dashboard of Grafana, on <http://localhost:3000>. The runs write into the database of the demo, and `docker compose down --volumes` removes it.
+For two instances: `DEMO_WORKSPACES=false docker compose up -d --scale api=2`. For an outage: `docker compose stop simulator`. The graphs are on the dashboard of Grafana, on <http://localhost:3000>. The runs write into the database of the demo, and `docker compose down --volumes` removes it.

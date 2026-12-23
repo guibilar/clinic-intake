@@ -25,7 +25,8 @@ public static class IntakeModule
             .AddDbContext<IntakeDbContext>(options => IntakeDbContext.Configure(options, connectionString))
             .AddHttpContextAccessor()
             .AddScoped<PatientSessions>()
-            .AddScoped<IDeliveryContent, DeliveryContent>();
+            .AddScoped<IDeliveryContent, DeliveryContent>()
+            .AddScoped<IWorkspaceSeed, SampleResponses>();
     }
 
     public static IEndpointRouteBuilder MapIntakeModule(this IEndpointRouteBuilder endpoints)
@@ -67,10 +68,37 @@ public static class IntakeModule
 
     public static async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
+        await using var database = Open(connectionString);
+        await database.MigrateAloneAsync(cancellationToken);
+    }
+
+    /// <summary>The flags and patient sessions go with their response.</summary>
+    public static async Task DeleteWorkspaceAsync(string connectionString, Guid id, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        await database.Responses.Where(response => response.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Deletes the patient sessions that ended before this time, and the drafts that nobody can open any more: a draft
+    /// starts together with its only session.
+    /// </summary>
+    public static async Task DeleteExpiredAsync(
+        string connectionString, DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        var oldestStart = before - PatientSession.Lifetime;
+        await database.Responses
+            .Where(response => response.SubmittedAt == null && response.StartedAt < oldestStart)
+            .ExecuteDeleteAsync(cancellationToken);
+        await database.Sessions.Where(session => session.ExpiresAt < before).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    private static IntakeDbContext Open(string connectionString)
+    {
         var options = new DbContextOptionsBuilder<IntakeDbContext>();
         IntakeDbContext.Configure(options, connectionString);
-        await using var database = new IntakeDbContext(options.Options);
-        await database.MigrateAloneAsync(cancellationToken);
+        return new IntakeDbContext(options.Options);
     }
 
     private static async ValueTask<object?> MeasureSaveAsync(

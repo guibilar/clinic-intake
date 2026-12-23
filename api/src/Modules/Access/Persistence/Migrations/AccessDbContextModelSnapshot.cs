@@ -100,14 +100,29 @@ namespace ClinicIntake.Modules.Access.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<byte[]>("TokenHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
                     b.HasKey("Id")
                         .HasName("pk_workspace");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_workspace_expiry");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_workspace_token");
 
                     b.ToTable("workspace", "access");
 
@@ -125,7 +140,7 @@ namespace ClinicIntake.Modules.Access.Persistence.Migrations
                     b.HasOne("ClinicIntake.Modules.Access.Workspace", null)
                         .WithMany()
                         .HasForeignKey("WorkspaceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_staff_workspace");
                 });

@@ -32,6 +32,7 @@ export const MAX_DEPTH = 4;
 export const MIN_VALUE = 'http://hl7.org/fhir/StructureDefinition/minValue';
 export const MAX_VALUE = 'http://hl7.org/fhir/StructureDefinition/maxValue';
 export const NOT_IN_FUTURE = 'https://example.org/clinic-intake/fhir/not-in-future';
+export const AUTOFILL = 'https://example.org/clinic-intake/fhir/autofill';
 export const FLAG_RULE = 'https://example.org/clinic-intake/fhir/flag-rule';
 export const LOOKUP_SOURCE = 'https://example.org/clinic-intake/fhir/lookup-source';
 const SHARED_SECTION = 'https://example.org/clinic-intake/fhir/shared-section';
@@ -89,6 +90,8 @@ const isExtension: Check = (value) => {
       )(value);
     case NOT_IN_FUTURE:
       return value['valueBoolean'] === true && Object.keys(value).length === 2;
+    case AUTOFILL:
+      return value['valueCode'] === 'bday' && Object.keys(value).length === 2;
     case LOOKUP_SOURCE:
       return value['valueCode'] === 'medications' && Object.keys(value).length === 2;
     // The studio shows a flag, and only the JSON view changes it.
@@ -270,7 +273,7 @@ export function limitOf(item: DraftItem, url: string): string {
   return String(limit?.valueInteger ?? limit?.valueDecimal ?? limit?.valueDate ?? '');
 }
 
-const EXTENSION_ORDER = [MIN_VALUE, MAX_VALUE, NOT_IN_FUTURE];
+const EXTENSION_ORDER = [MIN_VALUE, MAX_VALUE, NOT_IN_FUTURE, AUTOFILL];
 
 /** Sets, replaces, or removes one extension. The limits come first and in a fixed order, as in the seeded forms. */
 export function withExtension(

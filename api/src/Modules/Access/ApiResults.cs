@@ -14,6 +14,9 @@ public static class Problems
         TypedResults.Problem(statusCode: status, extensions: [new("code", code), .. more]);
 
     public static ProblemHttpResult NotFound() => Of(StatusCodes.Status404NotFound, "not_found");
+
+    /// <summary>The public demo limits what one visitor can store.</summary>
+    public static ProblemHttpResult WorkspaceFull() => Of(StatusCodes.Status409Conflict, "workspace_full");
     public static ProblemHttpResult OldRevision() => Of(StatusCodes.Status412PreconditionFailed, "old_revision");
 
     /// <summary>A rule is broken. Each error has a code and the item, never the rejected value.</summary>

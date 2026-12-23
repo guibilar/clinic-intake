@@ -20,6 +20,10 @@ public static class ModuleDatabase
                 // Expected when two tabs save the same response. The caller handles it.
                 (CoreEventId.OptimisticConcurrencyException, LogLevel.Debug)));
 
+    /// <summary>PostgreSQL keeps microseconds. The first answer about a time must show it like all later ones.</summary>
+    public static DateTimeOffset AsStored(this DateTimeOffset time) =>
+        time.AddTicks(-(time.Ticks % TimeSpan.TicksPerMicrosecond));
+
     /// <summary>Any number that no other lock in this database uses.</summary>
     private const long MigrationLockId = 7_301_944_120_552;
 

@@ -31,10 +31,22 @@ public static class AuditModule
 
     public static async Task MigrateAsync(string connectionString, CancellationToken cancellationToken)
     {
+        await using var database = Open(connectionString);
+        await database.MigrateAloneAsync(cancellationToken);
+    }
+
+    /// <summary>The entries of a workspace end with it. Nothing else can delete one.</summary>
+    public static async Task DeleteWorkspaceAsync(string connectionString, Guid id, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        await database.Entries.Where(entry => entry.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    private static AuditDbContext Open(string connectionString)
+    {
         var options = new DbContextOptionsBuilder<AuditDbContext>();
         AuditDbContext.Configure(options, connectionString);
-        await using var database = new AuditDbContext(options.Options);
-        await database.MigrateAloneAsync(cancellationToken);
+        return new AuditDbContext(options.Options);
     }
 
     private static async Task<Ok<Page<AuditEntryView>>> ListAsync(

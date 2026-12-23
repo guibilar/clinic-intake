@@ -99,7 +99,12 @@ Everybody can call the report endpoint. A report with a type that no definition 
 
 ## Demo cleanup
 
-This alert arrives with the public demo in phase 9.
+Expired workspaces stay in the database, although visitors were told that they are deleted after 24 hours.
+
+1. *Time since the last cleanup* on the dashboard *Clinic Intake: integrations* shows since when. No line means that it never worked.
+2. Is the container there? `docker compose ps -a cleanup`, and then `docker compose logs cleanup`.
+3. An error about the password or a permission: the role `clinic_cleanup` is wrong or missing. The script `deploy/postgres/01-roles.sh` creates it only in a new database.
+4. After the repair, one run deletes everything that is late. The panel *Workspaces in an hour* shows it.
 
 ## Each alert was triggered once
 
@@ -116,5 +121,10 @@ On 22 and 23 December 2026, with the load test on and the real waiting times. Ea
 | Deliveries are late | The health record stopped for 30 minutes | 16 minutes |
 | Search is degraded | The medication search stopped for 30 minutes | 12 minutes |
 | Delivery needs attention | A wrong address for the health record | 40 seconds |
+| Demo cleanup | The system ran without the container `cleanup` | 10 minutes |
 
-All of them ended by themselves after the repair, except the last one: a delivery that needs attention waits for a person.
+The rule *API is silent* was tried again after the cleanup got its own process. At first both had the same service name, and the alert stayed quiet while the cleanup ran. Now the cleanup is `clinic-intake-cleanup`.
+
+For *Demo cleanup*, the rule had no value at all. The other case, a cleanup that worked before and stopped 2 hours ago, was not waited for.
+
+All of them ended by themselves after the repair, except one: a delivery that needs attention waits for a person.

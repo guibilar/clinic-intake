@@ -767,7 +767,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_instance_id) (db_client_connection_count{db_client_connection_state=\"used\"}) / sum by (service_instance_id) (db_client_connection_max)",
+          "expr": "sum by (service_instance_id) (db_client_connection_count{service_name=\"clinic-intake-api\",db_client_connection_state=\"used\"}) / sum by (service_instance_id) (db_client_connection_max{service_name=\"clinic-intake-api\"})",
           "legendFormat": "{{service_instance_id}}"
         }
       ]
@@ -863,7 +863,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(db_client_operation_duration_seconds_bucket{}[1m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(db_client_operation_duration_seconds_bucket{service_name=\"clinic-intake-api\"}[1m])))",
           "legendFormat": "p50"
         },
         {
@@ -872,7 +872,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(db_client_operation_duration_seconds_bucket{}[1m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(db_client_operation_duration_seconds_bucket{service_name=\"clinic-intake-api\"}[1m])))",
           "legendFormat": "p95"
         }
       ]
@@ -937,7 +937,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_instance_id) (rate(dotnet_process_cpu_time_seconds_total[1m]))",
+          "expr": "sum by (service_instance_id) (rate(dotnet_process_cpu_time_seconds_total{service_name=\"clinic-intake-api\"}[1m]))",
           "legendFormat": "{{service_instance_id}}"
         }
       ]
@@ -1205,7 +1205,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(dotnet_thread_pool_queue_length)",
+          "expr": "sum(dotnet_thread_pool_queue_length{service_name=\"clinic-intake-api\"})",
           "legendFormat": "Queue"
         }
       ]

@@ -1,12 +1,13 @@
 import { FormSummary } from '@clinic-intake/api-client';
-import { SEARCH_NOTICE } from '@clinic-intake/form-view';
+import { LIMITS, SEARCH_NOTICE } from '@clinic-intake/form-view';
 import { KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { ApiError, OpenForm, readForms, readOpenForm, Sender, startForm } from './api';
+import { ApiError, OpenForm, readForms, readOpenForm, Sender, startDemo, startForm } from './api';
 import { Items } from './item';
 import { useForm } from './use-form';
 
 type View =
   | { readonly kind: 'loading' }
+  | { readonly kind: 'start' }
   | { readonly kind: 'forms'; readonly forms: readonly FormSummary[] }
   | { readonly kind: 'form'; readonly open: OpenForm }
   | { readonly kind: 'sent'; readonly title: string };
@@ -14,6 +15,12 @@ type View =
 async function firstView(): Promise<View> {
   const open = await readOpenForm();
   return open ? { kind: 'form', open } : formsView();
+}
+
+/** A visitor of the public demo first needs a clinic. It can also end while the page is open. */
+function orStart(error: unknown): View {
+  if (error instanceof ApiError && error.code === 'no_workspace') return { kind: 'start' };
+  throw error;
 }
 
 async function formsView(): Promise<View> {
@@ -36,13 +43,14 @@ export function App() {
     loading.current = true;
     setError(null);
     load()
+      .catch(orStart)
       .then(setView, setError)
       .finally(() => {
         loading.current = false;
       });
   };
   useEffect(() => {
-    firstView().then(setView, setError);
+    firstView().catch(orStart).then(setView, setError);
   }, []);
 
   return (
@@ -58,6 +66,25 @@ export function App() {
       </header>
       <main>
         {view.kind === 'loading' && !error && <p role="status">Loading…</p>}
+        {view.kind === 'start' && (
+          <>
+            <Title text="Clinic Intake in React" />
+            <p>
+              You get a clinic of your own. After 24 hours, it is deleted with everything in it.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                show(async () => {
+                  await startDemo();
+                  return firstView();
+                });
+              }}
+            >
+              Start the demo
+            </button>
+          </>
+        )}
         {view.kind === 'forms' && (
           <>
             <Title text="Which visit do you have?" />
@@ -150,11 +177,11 @@ function Title({ text }: { readonly text: string }) {
 }
 
 function Problem({ error }: { readonly error: unknown }) {
-  const { status, traceId } = error instanceof ApiError ? error : new ApiError(0, null);
+  const { status, traceId, code } = error instanceof ApiError ? error : new ApiError(0, null);
   return (
     <div role="alert" className="note">
-      <p>{MESSAGES[status] ?? 'Something went wrong. Please try again.'}</p>
-      {traceId && <p>Error ID: {traceId}</p>}
+      <p>{LIMITS[code] ?? MESSAGES[status] ?? 'Something went wrong. Please try again.'}</p>
+      {traceId && !LIMITS[code] && <p>Error ID: {traceId}</p>}
     </div>
   );
 }

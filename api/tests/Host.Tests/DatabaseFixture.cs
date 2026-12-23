@@ -16,17 +16,22 @@ namespace ClinicIntake.Host.Tests;
 public class DatabaseFixture : IAsyncLifetime
 {
     private const string AppPassword = "test-app";
+    private const string CleanupPassword = "test-cleanup";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine")
         .WithDatabase("clinic")
         .WithUsername("clinic_owner")
         .WithEnvironment("APP_PASSWORD", AppPassword)
+        .WithEnvironment("CLEANUP_PASSWORD", CleanupPassword)
         .WithResourceMapping(FilePath.Of("01-roles.sh"), DirectoryPath.Of("/docker-entrypoint-initdb.d/"))
         .Build();
 
-    public string AppConnectionString =>
+    public string AppConnectionString => ConnectionStringOf("clinic_app", AppPassword);
+    public string CleanupConnectionString => ConnectionStringOf("clinic_cleanup", CleanupPassword);
+
+    private string ConnectionStringOf(string role, string password) =>
         $"Host={_container.Hostname};Port={_container.GetMappedPublicPort(5432)};Database=clinic;" +
-        $"Username=clinic_app;Password={AppPassword}";
+        $"Username={role};Password={password}";
 
     private string OwnerConnectionString => _container.GetConnectionString();
 
@@ -77,4 +82,11 @@ public class DatabaseFixture : IAsyncLifetime
         await _container.DisposeAsync();
         GC.SuppressFinalize(this);
     }
+}
+
+/// <summary>The newest version of each form in <c>contracts/forms</c>.</summary>
+internal static class SeededForms
+{
+    public const int Cardiology = 5;
+    public const int Dermatology = 4;
 }

@@ -38,7 +38,7 @@ internal static partial class ClientReports
     private static readonly HashSet<string> Routes = new(StringComparer.Ordinal)
     {
         "/", "/intake/:step", "/admin", "/admin/forms/:id", "/admin/sections/:id", "/admin/integrations", "/admin/audit",
-        "/clinic", "/clinic/responses/:id", "/diagnostics",
+        "/clinic", "/clinic/responses/:id", "/diagnostics", "/as/:role",
     };
     private const string OtherRoute = "other";
     private static readonly HashSet<string> Codes = new(StringComparer.Ordinal)
@@ -73,7 +73,7 @@ internal static partial class ClientReports
         app.MapPost("/api/client-errors", Receive)
             .WithName("reportClientErrors")
             .AllowAnonymous()
-            .WithMetadata(new RequestSizeLimitAttribute(MaxBytes))
+            .WithMetadata(new RequestSizeLimitAttribute(MaxBytes), WorkspaceOptional.Instance)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
     }

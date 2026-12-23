@@ -46,23 +46,27 @@ internal static partial class AdminEndpoints
             .ToListAsync(cancellationToken));
 
     public static async Task<Results<Created<CreatedDraft>, ProblemHttpResult>> CreateFormAsync(
-        CreateDraft request, FormsDbContext database, ICurrentWorkspace workspace, CancellationToken cancellationToken)
+        CreateDraft request, FormsDbContext database, ICurrentWorkspace workspace, WorkspaceLimits limits,
+        CancellationToken cancellationToken)
     {
         var id = Guid.CreateVersion7();
         database.Forms.Add(new Form { Id = id, WorkspaceId = workspace.Id, Slug = request.Slug });
         database.FormDrafts.Add(
             new FormDraft { OwnerId = id, WorkspaceId = workspace.Id, Title = request.Title, Item = "[]" });
-        return await CreateAsync(database, request, id, $"/api/admin/forms/{id}/draft", cancellationToken);
+        return await CreateAsync(
+            database, workspace.Id, limits, request, id, $"/api/admin/forms/{id}/draft", cancellationToken);
     }
 
     public static async Task<Results<Created<CreatedDraft>, ProblemHttpResult>> CreateSectionAsync(
-        CreateDraft request, FormsDbContext database, ICurrentWorkspace workspace, CancellationToken cancellationToken)
+        CreateDraft request, FormsDbContext database, ICurrentWorkspace workspace, WorkspaceLimits limits,
+        CancellationToken cancellationToken)
     {
         var id = Guid.CreateVersion7();
         database.Sections.Add(new Section { Id = id, WorkspaceId = workspace.Id, Slug = request.Slug });
         database.SectionDrafts.Add(
             new SectionDraft { OwnerId = id, WorkspaceId = workspace.Id, Title = request.Title, Item = "[]" });
-        return await CreateAsync(database, request, id, $"/api/admin/sections/{id}/draft", cancellationToken);
+        return await CreateAsync(
+            database, workspace.Id, limits, request, id, $"/api/admin/sections/{id}/draft", cancellationToken);
     }
 
     public static async Task<Results<Ok<DraftContent>, ProblemHttpResult>> GetDraftAsync<TDraft>(
@@ -153,7 +157,9 @@ internal static partial class AdminEndpoints
             draft => draft.OwnerId == ownerId && draft.WorkspaceId == workspace.Id, cancellationToken);
 
     private static async Task<Results<Created<CreatedDraft>, ProblemHttpResult>> CreateAsync(
-        FormsDbContext database, CreateDraft request, Guid id, string location, CancellationToken cancellationToken)
+        FormsDbContext database, Guid workspaceId, WorkspaceLimits limits, CreateDraft request, Guid id,
+        string location,
+        CancellationToken cancellationToken)
     {
         if (request.Slug.Length > Form.MaxSlugLength || !SlugPattern().IsMatch(request.Slug))
         {
@@ -162,6 +168,10 @@ internal static partial class AdminEndpoints
         if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Length > MaxNewTitleLength)
         {
             return Problems.Of(StatusCodes.Status422UnprocessableEntity, "title_rejected");
+        }
+        if (await IsFullAsync(database, workspaceId, limits, cancellationToken))
+        {
+            return Problems.WorkspaceFull();
         }
         try
         {
@@ -174,6 +184,13 @@ internal static partial class AdminEndpoints
         }
         return TypedResults.Created(location, new CreatedDraft(id));
     }
+
+    private static async Task<bool> IsFullAsync(
+        FormsDbContext database, Guid workspaceId, WorkspaceLimits limits, CancellationToken cancellationToken) =>
+        limits.Definitions != int.MaxValue
+        && await database.Forms.CountAsync(form => form.WorkspaceId == workspaceId, cancellationToken)
+            + await database.Sections.CountAsync(section => section.WorkspaceId == workspaceId, cancellationToken)
+            >= limits.Definitions;
 
     [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+)*\z")]
     private static partial Regex SlugPattern();

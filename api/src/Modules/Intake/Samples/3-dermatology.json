@@ -1,0 +1,136 @@
+{
+  "form": "dermatology",
+  "answers": [
+    {
+      "linkId": "about-you",
+      "item": [
+        {
+          "linkId": "birth-date",
+          "answer": [
+            {
+              "valueDate": "1978-02-17"
+            }
+          ]
+        },
+        {
+          "linkId": "skin-reaction",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "burns"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "skin-problem",
+      "item": [
+        {
+          "linkId": "problem-type",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "mole"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "body-areas",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "torso"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "noticed-on",
+          "answer": [
+            {
+              "valueDate": "2026-06-15"
+            }
+          ]
+        },
+        {
+          "linkId": "mole-details",
+          "item": [
+            {
+              "linkId": "mole-changed",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            },
+            {
+              "linkId": "mole-size",
+              "answer": [
+                {
+                  "valueDecimal": 7.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "history",
+      "item": [
+        {
+          "linkId": "sunscreen",
+          "answer": [
+            {
+              "valueBoolean": false
+            }
+          ]
+        },
+        {
+          "linkId": "family-skin-cancer",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications",
+      "item": [
+        {
+          "linkId": "takes-medication",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "medication-names",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                "code": "5640",
+                "display": "ibuprofen"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "has-allergy",
+          "answer": [
+            {
+              "valueBoolean": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

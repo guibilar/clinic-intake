@@ -4,9 +4,12 @@ namespace ClinicIntake.Modules.Access;
 public interface ICurrentWorkspace
 {
     Guid Id { get; }
+
+    /// <summary>False for a visitor of the public demo who has no workspace yet.</summary>
+    bool Exists => true;
 }
 
-/// <summary>Until visitors get their own workspace (phase 9), there is only the seeded one.</summary>
+/// <summary>Without the public demo, everybody shares the seeded workspace.</summary>
 internal sealed class SeededWorkspace : ICurrentWorkspace
 {
     public Guid Id => Workspace.SeededId;

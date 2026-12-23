@@ -23,7 +23,8 @@ public static class FormsModule
             .AddSingleton<FormVersionCache>()
             .AddScoped<IFormCatalog, FormCatalog>()
             .AddSingleton<FormsEvents>()
-            .AddScoped<PublishingEndpoints>();
+            .AddScoped<PublishingEndpoints>()
+            .AddScoped<IWorkspaceSeed, WorkspaceForms>();
 
     public static IEndpointRouteBuilder MapFormsModule(this IEndpointRouteBuilder endpoints)
     {
@@ -102,11 +103,20 @@ public static class FormsModule
         await database.MigrateAloneAsync(cancellationToken);
     }
 
-    /// <summary>Publishes the seeded sections and forms in one workspace. Needs the owner role.</summary>
+    /// <summary>Publishes the seeded sections and forms in one workspace.</summary>
     public static async Task SeedAsync(string connectionString, Guid workspaceId, CancellationToken cancellationToken)
     {
         await using var database = Open(connectionString);
         await new FormSeeder(database, workspaceId).SeedAsync(cancellationToken);
+    }
+
+    /// <summary>Deletes everything of one workspace. The versions, drafts, and links go with their form or section.</summary>
+    public static async Task DeleteWorkspaceAsync(string connectionString, Guid id, CancellationToken cancellationToken)
+    {
+        await using var database = Open(connectionString);
+        // The forms first, because their versions refer to the versions of sections.
+        await database.Forms.Where(form => form.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
+        await database.Sections.Where(section => section.WorkspaceId == id).ExecuteDeleteAsync(cancellationToken);
     }
 
     private static FormsDbContext Open(string connectionString)
@@ -117,23 +127,9 @@ public static class FormsModule
     }
 
     private static async Task<Ok<List<FormSummary>>> ListFormsAsync(
-        FormsDbContext database, IFormCatalog catalog, ICurrentWorkspace workspace, CancellationToken cancellationToken)
-    {
-        var ids = await database.Forms
-            .Where(form => form.WorkspaceId == workspace.Id && form.ActiveVersionId != null)
-            .OrderBy(form => form.Slug)
-            .Select(form => form.Id)
-            .ToListAsync(cancellationToken);
-        var forms = new List<FormSummary>(ids.Count);
-        foreach (var id in ids)
-        {
-            if (await catalog.FindActiveAsync(id, cancellationToken) is { } form)
-            {
-                forms.Add(new FormSummary(form.FormId, form.Definition.Title));
-            }
-        }
-        return TypedResults.Ok(forms);
-    }
+        IFormCatalog catalog, CancellationToken cancellationToken) =>
+        TypedResults.Ok((await catalog.ListActiveAsync(cancellationToken))
+            .Select(form => new FormSummary(form.FormId, form.Definition.Title)).ToList());
 
     private static async Task<IResult> GetVersionAsync(
         Guid id, IFormCatalog catalog, HttpResponse response, CancellationToken cancellationToken)

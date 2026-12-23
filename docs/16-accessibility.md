@@ -13,7 +13,7 @@ NFR-6: the patient pages meet WCAG 2.2 AA. This page records how each part was c
 | Point | State |
 | --- | --- |
 | A person with a real screen reader | **Not done.** The names, roles, states, and announcements were checked in the accessibility tree of the browser. This does not replace NVDA with Firefox, or VoiceOver on an iPhone. The script below takes about 15 minutes. |
-| 1.3.5 Identify input purpose | **Not met** for "What is your date of birth?". The browser could fill it in, but the form definition has no way to say what a question is for. This needs a new optional property of the format, and phase 8 does not change the contract. |
+| 1.3.5 Identify input purpose | The form says which question asks for the date of birth, and both clients pass that to the browser as `autocomplete="bday"`. No other seeded question asks for personal data of this kind. |
 
 ## Checklist for the patient pages
 

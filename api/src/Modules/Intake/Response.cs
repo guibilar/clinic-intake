@@ -1,3 +1,6 @@
+using ClinicIntake.FormEngine;
+using ClinicIntake.Modules.Access;
+
 namespace ClinicIntake.Modules.Intake;
 
 /// <summary>One patient's answers to one form version. It keeps that version until the end.</summary>
@@ -23,6 +26,20 @@ internal sealed class Response
     /// <summary>The name of the clinician.</summary>
     public string? ReviewedBy { get; init; }
     public List<ResponseFlag> Flags { get; } = [];
+
+    public void Submit(IEnumerable<Flag> flags, DateTimeOffset now)
+    {
+        SubmittedAt = now.AsStored();
+        Revision++;
+        Flags.AddRange(flags.Select((flag, position) => new ResponseFlag
+        {
+            ResponseId = Id,
+            Position = position,
+            LinkId = flag.LinkId,
+            Severity = flag.Severity,
+            Message = flag.Message,
+        }));
+    }
 }
 
 /// <summary>A copy of the flag at submission, so that it does not depend on the engine of the future.</summary>

@@ -31,9 +31,7 @@ internal static class StaffEndpoints
         AccessDbContext database,
         ICurrentWorkspace workspace,
         PasswordCheck passwords,
-        CookieSettings cookies,
-        TimeProvider time,
-        AccessEvents events,
+        StaffSessions sessions,
         HttpContext http,
         CancellationToken cancellationToken)
     {
@@ -53,19 +51,7 @@ internal static class StaffEndpoints
             return Problems.Of(StatusCodes.Status401Unauthorized, "wrong_credentials");
         }
 
-        var (token, hash) = SessionCookie.CreateToken();
-        var now = time.GetUtcNow();
-        var expiresAt = now + StaffSession.Lifetime;
-        database.StaffSessions.Add(new StaffSession { TokenHash = hash, StaffId = member!.Id, ExpiresAt = expiresAt });
-        await database.SaveChangesAsync(cancellationToken);
-        var earlier = StaffAuthentication.Cookie.ReadHash(http.Request);
-        await database.StaffSessions
-            .Where(session => session.TokenHash == earlier || (session.StaffId == member.Id && session.ExpiresAt <= now))
-            .ExecuteDeleteAsync(cancellationToken);
-
-        StaffAuthentication.Cookie.Send(http.Response, token, expiresAt, cookies);
-        events.SignedIn(workspace.Id, member.Id);
-        return TypedResults.Ok(new StaffView(member.Name, member.Role));
+        return TypedResults.Ok(await sessions.StartAsync(member!, cancellationToken));
     }
 
     /// <summary>204 when nobody is signed in: that is a normal answer, not an error.</summary>

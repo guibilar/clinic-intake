@@ -51,7 +51,7 @@ internal sealed class FormsDbContext(DbContextOptions<FormsDbContext> options) :
             version.HasIndex(entity => new { entity.FormId, entity.Number })
                 .IsUnique().HasDatabaseName("ux_form_version_form_number");
             version.HasOne<Form>().WithMany().HasForeignKey(entity => entity.FormId)
-                .HasConstraintName("fk_form_version_form").OnDelete(DeleteBehavior.Restrict);
+                .HasConstraintName("fk_form_version_form").OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<Section>(section =>
         {
@@ -77,7 +77,7 @@ internal sealed class FormsDbContext(DbContextOptions<FormsDbContext> options) :
             version.HasIndex(entity => new { entity.SectionId, entity.Number })
                 .IsUnique().HasDatabaseName("ux_section_version_section_number");
             version.HasOne<Section>().WithMany().HasForeignKey(entity => entity.SectionId)
-                .HasConstraintName("fk_section_version_section").OnDelete(DeleteBehavior.Restrict);
+                .HasConstraintName("fk_section_version_section").OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<FormVersionSection>(link =>
         {
@@ -88,7 +88,7 @@ internal sealed class FormsDbContext(DbContextOptions<FormsDbContext> options) :
             link.Property(entity => entity.SectionVersionId).HasColumnName("section_version_id");
             link.HasIndex(entity => entity.SectionVersionId).HasDatabaseName("ix_form_version_section_section_version");
             link.HasOne<FormVersion>().WithMany().HasForeignKey(entity => entity.FormVersionId)
-                .HasConstraintName("fk_form_version_section_form_version").OnDelete(DeleteBehavior.Restrict);
+                .HasConstraintName("fk_form_version_section_form_version").OnDelete(DeleteBehavior.Cascade);
             link.HasOne<SectionVersion>().WithMany().HasForeignKey(entity => entity.SectionVersionId)
                 .HasConstraintName("fk_form_version_section_section_version").OnDelete(DeleteBehavior.Restrict);
         });

@@ -23,7 +23,7 @@ The demo stores invented data, but the design treats every answer as sensitive.
 
 - **Patients** receive a random session token in a `Secure`, `HttpOnly`, `SameSite=Lax` cookie. The database stores only its hash. It expires 24 hours after the start of the form, and it ends when the same browser starts another form. Only a system without HTTPS, such as a local one, turns `Secure` off.
 - **Staff** sign in with an email address and a password, which is stored as a hash of ASP.NET Core Identity. They get the same kind of session as a patient, in a separate `SameSite=Strict` cookie, for 10 hours. The server reads it for each request, so a sign-out works at once. An account accepts 10 attempts each minute and instance, and an unknown address gets the same answer as a wrong password. Accounts exist only when `Demo:StaffPassword` is set during a migration.
-- **Demo visitors** receive a session for their own workspace and can switch roles only inside it.
+- **Demo visitors** receive a random token for their own workspace, in a cookie like the one of a patient. It ends after 24 hours. They can switch roles only inside it, and these workspaces have no passwords at all.
 
 ## Authorization
 
@@ -43,9 +43,27 @@ Each endpoint states who can use it, and a test fails when one does not. An admi
 - HTTPS everywhere, with HSTS and a strict Content Security Policy
 - Encryption at rest from the hosting provider
 - Secrets from environment configuration, never from the repository
-- Separate database roles for migrations, the application, and cleanup
+- Separate database roles for migrations, the application, and cleanup. The application cannot delete workspaces, forms, or responses, and the cleanup cannot read answers
 - Containers without root access
-- Dependency and secret scans in CI, and container scans from phase 9, when images are published
+- Dependency and secret scans in CI, and a scan of each image before it is published
+
+## Limits of the public demo
+
+| Limit | Value |
+| --- | --- |
+| Workspaces at the same time | 100 |
+| New workspaces for one address | 10 in an hour |
+| Requests of one address | 20 per second on average |
+| Requests of one workspace | 5 per second on average |
+| Contents of a workspace | 50 responses, 20 forms and sections, 60 versions |
+
+A short burst can be 40 seconds of the average. An IPv6 address counts as its /64 network. The counters are in the memory of each API instance, so two instances allow twice as much, and a restart forgets them. Addresses exist only in that memory: they are in no log and no table.
+
+The limits do not stop somebody with much patience: 10 workspaces in an hour from one address fill the demo in 10 hours. Then it refuses new visitors until workspaces end, and the panel *Workspaces in an hour* shows it.
+
+## Deletion
+
+The cleanup runs every 5 minutes. It deletes a workspace with all its data one minute after its end, and also old sessions and drafts. A backup can contain a deleted workspace for 3 more days, and the first page says so. After a restore, the cleanup deletes the expired workspaces again.
 
 ## What we do not claim
 

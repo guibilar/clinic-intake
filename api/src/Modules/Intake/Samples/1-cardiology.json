@@ -1,0 +1,181 @@
+{
+  "form": "cardiology",
+  "answers": [
+    {
+      "linkId": "about-you",
+      "item": [
+        {
+          "linkId": "birth-date",
+          "answer": [
+            {
+              "valueDate": "1961-04-12"
+            }
+          ]
+        },
+        {
+          "linkId": "height",
+          "answer": [
+            {
+              "valueInteger": 172
+            }
+          ]
+        },
+        {
+          "linkId": "weight",
+          "answer": [
+            {
+              "valueDecimal": 88.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "symptoms",
+      "item": [
+        {
+          "linkId": "visit-reason",
+          "answer": [
+            {
+              "valueString": "Pressure in my chest when I climb the stairs."
+            }
+          ]
+        },
+        {
+          "linkId": "any-symptoms",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "symptom-list",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "chest-pain"
+              }
+            },
+            {
+              "valueCoding": {
+                "code": "short-breath"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "chest-pain-details",
+          "item": [
+            {
+              "linkId": "chest-pain-since",
+              "answer": [
+                {
+                  "valueDate": "2026-11-02"
+                }
+              ]
+            },
+            {
+              "linkId": "chest-pain-at-rest",
+              "answer": [
+                {
+                  "valueBoolean": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "lifestyle",
+      "item": [
+        {
+          "linkId": "smokes",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "cigarettes-per-day",
+          "answer": [
+            {
+              "valueInteger": 15
+            }
+          ]
+        },
+        {
+          "linkId": "smoking-years",
+          "answer": [
+            {
+              "valueInteger": 30
+            }
+          ]
+        },
+        {
+          "linkId": "wants-to-quit",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "exercise",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "never"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "linkId": "medications",
+      "item": [
+        {
+          "linkId": "takes-medication",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "medication-names",
+          "answer": [
+            {
+              "valueCoding": {
+                "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                "code": "29046",
+                "display": "lisinopril"
+              }
+            }
+          ]
+        },
+        {
+          "linkId": "has-allergy",
+          "answer": [
+            {
+              "valueBoolean": true
+            }
+          ]
+        },
+        {
+          "linkId": "allergies",
+          "answer": [
+            {
+              "valueCoding": {
+                "code": "penicillin"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

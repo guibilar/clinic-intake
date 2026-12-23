@@ -281,7 +281,7 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                     b.HasOne("ClinicIntake.Modules.Forms.Form", null)
                         .WithMany()
                         .HasForeignKey("FormId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_form_version_form");
                 });
@@ -291,7 +291,7 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                     b.HasOne("ClinicIntake.Modules.Forms.FormVersion", null)
                         .WithMany()
                         .HasForeignKey("FormVersionId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_form_version_section_form_version");
 
@@ -318,7 +318,7 @@ namespace ClinicIntake.Modules.Forms.Persistence.Migrations
                     b.HasOne("ClinicIntake.Modules.Forms.Section", null)
                         .WithMany()
                         .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_section_version_section");
                 });

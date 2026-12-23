@@ -187,6 +187,15 @@
     />
     No date after today
   </label>
+  <label class="check">
+    <input
+      #birth
+      type="checkbox"
+      [checked]="isBirthDate()"
+      (change)="setBirthDate(birth.checked)"
+    />
+    The date of birth of the patient, which a browser can fill in
+  </label>
   } @if (isText()) {
   <label [for]="id('length')">Longest answer, in characters</label>
   <input

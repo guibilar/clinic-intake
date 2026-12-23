@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Visitor } from '../demo/visitor';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -20,7 +21,6 @@ describe('Home', () => {
 
   const element = () => page.nativeElement as HTMLElement;
   const answer = async (current: object | null) => {
-    api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
     api.expectOne('/api/forms').flush([{ id: 'f1', title: 'Cardiology intake' }]);
     api.expectOne('/api/responses/current').flush(current);
     await page.whenStable();
@@ -28,6 +28,8 @@ describe('Home', () => {
 
   it('shows the clinic and its forms', async () => {
     await answer(null);
+    TestBed.inject(Visitor).workspace.set({ name: 'Harbor Clinic' });
+    TestBed.tick();
     expect(element().querySelector('h1')?.textContent).toContain('Harbor Clinic');
     expect(element().querySelector('button')?.textContent).toContain('Cardiology intake');
     expect(element().textContent).not.toContain('Continue');
@@ -40,7 +42,6 @@ describe('Home', () => {
   });
 
   it('shows the error ID, and loads again on request', async () => {
-    api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
     api.expectOne('/api/responses/current').flush(null);
     api
       .expectOne('/api/forms')
@@ -55,6 +56,7 @@ describe('Home', () => {
     expect(element().textContent).toContain('Loading');
     expect(element().textContent).not.toContain('abc123');
     expect(document.activeElement).toBe(button);
+    api.expectOne('/api/workspace').flush({ name: 'Harbor Clinic' });
     await answer(null);
     expect(element().textContent).toContain('Cardiology intake');
     expect(document.activeElement?.tagName).toBe('H1');
