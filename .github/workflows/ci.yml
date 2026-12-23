@@ -107,11 +107,15 @@ jobs:
         working-directory: web/e2e
       - name: The public demo
         run: npm run e2e -- --project demo --project demo-iphone
-        working-directory: web
+        working-directory: web/e2e
       - name: Everything else, in one shared clinic
         run: |
           DEMO_WORKSPACES=false docker compose up --wait --force-recreate api web
-          npm run e2e --prefix web -- --project phone --project iphone --project firefox
+          npm run e2e -- --project phone --project iphone --project firefox
+        working-directory: web/e2e
+      - name: The pages of the failed browser tests, as text
+        if: failure()
+        run: find web/e2e/test-results -name error-context.md -print -exec cat {} +
       - if: failure()
         run: docker compose logs --no-color --tail 200
       - if: failure()
