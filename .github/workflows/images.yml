@@ -36,10 +36,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: "${{ env.COMMIT }}", persist-credentials: false }
       - name: Build
+        # The label connects each package to this repository, and with it to the permissions of the token.
         run: |
-          docker build --pull --build-context contracts=contracts -t "$PREFIX-api:$COMMIT" api
-          docker build --pull --target simulator -t "$PREFIX-simulator:$COMMIT" api
-          docker build --pull --no-cache --build-arg UPGRADE_PACKAGES=true -t "$PREFIX-web:$COMMIT" web
+          source="org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+          docker build --pull --label "$source" --build-context contracts=contracts -t "$PREFIX-api:$COMMIT" api
+          docker build --pull --label "$source" --target simulator -t "$PREFIX-simulator:$COMMIT" api
+          docker build --pull --label "$source" --no-cache --build-arg UPGRADE_PACKAGES=true -t "$PREFIX-web:$COMMIT" web
       # Only vulnerabilities with a repair, because we can do nothing about the others.
       - name: Scan for known vulnerabilities
         run: |

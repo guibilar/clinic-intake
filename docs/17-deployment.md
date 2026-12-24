@@ -47,7 +47,7 @@ The settings in `.env`:
 
 After CI passes on the main branch, the [Images](../.github/workflows/images.yml) workflow builds the three images, scans them, and publishes them on the GitHub container registry. A known serious vulnerability that has a repair stops the publication. A weekly run brings in the repairs of the base images.
 
-The first publication makes private packages. Make the three packages public once, on their pages on GitHub, so that the server needs no password for them.
+The packages are public, like the repository, so the server needs no password for them.
 
 ## Update and roll back
 

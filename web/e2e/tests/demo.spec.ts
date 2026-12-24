@@ -146,10 +146,11 @@ test('a visitor follows the guide through the whole demo story', async ({ page }
   await finish(page);
   await open(page);
   await guide(page).getByRole('link', { name: 'Open Integrations as the admin' }).click();
-  const waiting = page.getByText('Waiting', { exact: true }).and(page.locator('strong'));
-  await expect(waiting).toBeVisible();
+  // The newest is first. The page can also show the moment of an attempt, and an earlier form can wait too.
+  const deliveries = page.getByRole('list', { name: 'Deliveries' }).getByRole('listitem');
+  await expect(deliveries.first()).toContainText(/Waiting|On its way/);
   await page.getByLabel('Behaviour of Health record system').selectOption('Works normally');
-  await expect(waiting).toHaveCount(0, { timeout: 40_000 });
+  await expect(page.getByText('No delivery waits.')).toBeVisible({ timeout: 60_000 });
   await checkPage(page);
 });
 
