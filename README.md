@@ -6,6 +6,8 @@ A patient intake application whose forms are defined by the backend. Clinic staf
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
+<img src="docs/images/demo.gif" width="880" alt="A recording of 16 seconds: a patient answers that they smoke, and more questions appear. An admin adds the question Do you sleep well and publishes the form. A new patient gets that question in the React client.">
+
 ## What it demonstrates
 
 - **Server-driven UI:** the API sends a form definition; the client renders it from a fixed set of components.
