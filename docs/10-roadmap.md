@@ -125,7 +125,7 @@ Requirements: DEM-1 to DEM-3, DEM-5, NFR-5
 **Build:** visitor workspaces, role switch, quotas, cleanup, deployment, backups, a guided demo, and the final README with screenshots.
 
 **Exit criteria**
-- The complete demo story works on the public URL.
+- The complete demo story works on one machine with Docker Compose.
 - Expired workspaces are deleted, and a restore has been tested.
 - A visitor completes the demo story without help.
 

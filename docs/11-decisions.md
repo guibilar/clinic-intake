@@ -54,12 +54,11 @@ All decisions below were **accepted** at the end of phase 0. A changed decision 
 | D48 | Rate limits in the memory of the API | One instance is enough for the demo, and Redis would be one more part | Not exact with several instances |
 | D49 | The demo server also runs the all-in-one telemetry container, without a public port | The dashboards and alerts are a part of the demo, and one server stays cheap | It sees nothing when the whole server is down, so an outside check is needed |
 | D50 | One server with Docker Compose | It costs little, and it is the system that the tests already use | A new version means a few seconds without service |
+| D51 | No public URL for the demo | The demo runs with one command, and the README shows a recording | A reader must have Docker to try it |
 
 ## Open decisions
 
-| ID | Question | Proposal | Needed before |
-| --- | --- | --- | --- |
-| O5 | Hosting provider and monthly budget | Any provider with a Linux server with 2 cores and 4 GB of memory, as in [Deployment](17-deployment.md) | The public URL |
+None.
 
 ## Main risks
 

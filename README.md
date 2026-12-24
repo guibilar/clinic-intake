@@ -2,7 +2,7 @@
 
 A patient intake application whose forms are defined by the backend. Clinic staff change a form, publish it, and patients see the new version without a frontend release.
 
-> **Status: all nine phases are built.** The demo runs on your machine with one command, or on a [server of your own](docs/17-deployment.md). A public address comes next. See the [roadmap](docs/10-roadmap.md).
+> **Status: all nine phases are built.** The demo runs on your machine with one command, or on a [server of your own](docs/17-deployment.md). See the [roadmap](docs/10-roadmap.md).
 >
 > **Demo software.** Use invented patients only. This is not a medical device, gives no medical advice, and makes no compliance claim.
 
