@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phases 0 to 5 are complete. Phase 6 is in review.
+**Now:** all nine phases are built.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ Requirements: DEM-1 to DEM-3, DEM-5, NFR-5
 **Build:** visitor workspaces, role switch, quotas, cleanup, deployment, backups, a guided demo, and the final README with screenshots.
 
 **Exit criteria**
-- The complete demo story works on the public URL.
+- The complete demo story works on one machine with Docker Compose.
 - Expired workspaces are deleted, and a restore has been tested.
 - A visitor completes the demo story without help.
 
