@@ -2,7 +2,7 @@
 
 Each phase ends with something that works and can be shown. A phase is complete only when all its exit criteria are met. Size is relative effort, not a date.
 
-**Now:** phases 0 to 5 are complete. Phase 6 is in review.
+**Now:** all nine phases are built.
 
 | Phase | Result | Size | Depends on |
 | --- | --- | --- | --- |
