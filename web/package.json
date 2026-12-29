@@ -23,7 +23,7 @@
     "bundle:check": "node apps/clinic/check-bundle.mjs"
   },
   "devDependencies": {
-    "angular-eslint": "^22.8.0",
+    "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.8.1",
